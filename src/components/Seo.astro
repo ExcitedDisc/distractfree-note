@@ -1,0 +1,57 @@
+---
+import { SITE_NAME, DEFAULT_DESCRIPTION } from '../consts.js'
+
+const {
+  title,
+  description = DEFAULT_DESCRIPTION,
+  path = Astro.url.pathname,
+  image = '/og.png',
+  imageAlt = 'Distractfree Note: a calm, rounded note editor with code highlighting and exam-practice badges',
+  type = 'website',
+  noindex = false,
+  jsonld = [],
+  published,
+  modified,
+  rawTitle = false,
+  canonical = true,
+} = Astro.props
+
+const url = new URL(path, Astro.site).href
+const img = new URL(image, Astro.site).href
+const fullTitle = rawTitle ? title : title ? `${title} | ${SITE_NAME}` : SITE_NAME
+---
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content" />
+<title>{fullTitle}</title>
+<meta name="description" content={description} />
+{canonical && <link rel="canonical" href={url} />}
+<meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'} />
+<meta name="theme-color" content="#111111" />
+<meta name="color-scheme" content="dark light" />
+<meta name="application-name" content={SITE_NAME} />
+<meta name="apple-mobile-web-app-title" content={SITE_NAME} />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<link rel="manifest" href="/manifest.webmanifest" />
+<link rel="sitemap" href="/sitemap-index.xml" />
+<meta property="og:site_name" content={SITE_NAME} />
+<meta property="og:locale" content="en_GB" />
+<meta property="og:type" content={type} />
+<meta property="og:title" content={fullTitle} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={url} />
+<meta property="og:image" content={img} />
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content={imageAlt} />
+{published && <meta property="article:published_time" content={published} />}
+{modified && <meta property="article:modified_time" content={modified} />}
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={fullTitle} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={img} />
+<meta name="twitter:image:alt" content={imageAlt} />
+{jsonld.map((j) => <script type="application/ld+json" set:html={JSON.stringify(j)} />)}
+<script is:inline>try{const t=localStorage.getItem('writebox-theme')||'system';document.documentElement.dataset.theme=t==='system'?(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'):t}catch{document.documentElement.dataset.theme='dark'}</script>

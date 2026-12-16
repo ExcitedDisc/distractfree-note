@@ -1,0 +1,72 @@
+---
+import Site from '../../layouts/Site.astro'
+import GuideNext from '../../components/GuideNext.astro'
+import { GUIDES, articleLd, PUBLISHED } from '../../consts.js'
+
+const g = GUIDES[1]
+---
+<Site title={g.title} description={g.description} type="article" published={PUBLISHED} modified={PUBLISHED}
+  crumbs={[{ name: 'Guides', path: '/guides/' }, { name: g.title, path: g.path }]} jsonld={[articleLd(g)]}>
+  <article class="prose">
+    <h1>Practising exam questions</h1>
+    <p class="meta">Guide · about 4 minutes</p>
+    <p class="lead">Distractfree Note understands exam-style questions. Write them the way they appear on the paper and it tracks how much you have written for each one, then lets you test yourself.</p>
+
+    <nav class="toc" aria-label="On this page">
+      <b>On this page</b>
+      <ol>
+        <li><a href="#write">Write a question</a></li>
+        <li><a href="#badges">What the badges mean</a></li>
+        <li><a href="#self-test">Test yourself</a></li>
+        <li><a href="#templates">Templates</a></li>
+        <li><a href="#tips">Tips for better answers</a></li>
+      </ol>
+    </nav>
+
+    <h2 id="write">Write a question</h2>
+    <p>Start a line with the question number and the marks, for example:</p>
+    <blockquote><strong>Q1. (3 marks)</strong><br />Explain how a plastic rod becomes negatively charged when rubbed with a cloth.<br /><br />Electrons are transferred from the cloth to the rod…</blockquote>
+    <ol>
+      <li>The first line, <code>Q1. (3 marks)</code>, is the <strong>question header</strong>. Bold is optional; formats like <code>Q2 (4 marks)</code> and <code>Question 3. (6 marks)</code> also work.</li>
+      <li>The next paragraph is treated as the <strong>question itself</strong>.</li>
+      <li>Everything after that, up to the next question or main heading, is <strong>your answer</strong>.</li>
+    </ol>
+    <p>You can also choose <strong>Question</strong> from the <kbd>/</kbd> menu. It numbers itself automatically.</p>
+
+    <h2 id="badges">What the badges mean</h2>
+    <div class="badges">
+      <span class="badge b-none">Not answered · 2 marks</span>
+      <span class="badge b-short">8 words · 6 marks · a bit short</span>
+      <span class="badge b-ok">34 words · 3 marks</span>
+    </div>
+    <ul>
+      <li><strong>Red</strong>: nothing has been written under the question yet.</li>
+      <li><strong>Amber</strong>: the answer looks short for the marks available. The guide is roughly ten words per mark, so a 6-mark question with 8 words is flagged.</li>
+      <li><strong>Green</strong>: the answer has a reasonable length.</li>
+    </ul>
+    <p>Calculations are judged differently. If your answer contains working such as <code>R = 4 + 8 = 12 Ω</code>, it counts as answered however short it is. The badges are a nudge, not a mark scheme: a short answer that hits every marking point is still a good answer.</p>
+    <p>Open the <strong>Outline</strong> panel to see every question in the note with a coloured dot, and click one to jump to it.</p>
+
+    <h2 id="self-test">Test yourself</h2>
+    <p>Click the <strong>eye</strong> button in the top bar to start self-test mode. Your answers are blurred and the questions stay readable. Try to answer from memory, then click an answer to reveal it and compare. Press <kbd>Esc</kbd> to leave self-test mode.</p>
+
+    <h2 id="templates">Templates</h2>
+    <p>Click <strong>+</strong> next to “Notes” to start from a template:</p>
+    <ul>
+      <li><strong>Exam practice</strong>: three questions with marks, ready to fill in.</li>
+      <li><strong>Revision notes</strong>: key ideas, a key-terms table, an equations table, common mistakes and a checklist.</li>
+      <li><strong>Practical write-up</strong>: aim, variables, equipment, method, risk assessment, results, conclusion and evaluation.</li>
+    </ul>
+    <p>Use the folder chip next to the note title to group notes by subject, such as Physics or Chemistry.</p>
+
+    <h2 id="tips">Tips for better answers</h2>
+    <ul>
+      <li>Aim for one clear point per mark, and look at the command word: <em>state</em>, <em>describe</em> and <em>explain</em> ask for different things.</li>
+      <li>For calculations, write the equation, substitute the values, then give the answer with units. Type <code>\ohm</code> or <code>\squared</code> for symbols.</li>
+      <li>For 6-mark questions, plan with a quick bullet list first, then write it up in full sentences.</li>
+      <li>Use <strong>Version history</strong> to look back at an earlier attempt after you have improved an answer.</li>
+    </ul>
+
+    <GuideNext current={g.path} />
+  </article>
+</Site>

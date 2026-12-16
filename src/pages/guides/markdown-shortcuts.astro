@@ -1,0 +1,100 @@
+---
+import Site from '../../layouts/Site.astro'
+import GuideNext from '../../components/GuideNext.astro'
+import { GUIDES, articleLd, PUBLISHED } from '../../consts.js'
+
+const g = GUIDES[0]
+
+const typing = [
+  ['#  ##  ###', 'Heading 1, 2 or 3', 'At the start of a line, then a space'],
+  ['-  or  *', 'Bullet list', 'At the start of a line, then a space'],
+  ['1.', 'Numbered list', 'At the start of a line, then a space'],
+  ['[]', 'Checklist', 'At the start of a line, then a space'],
+  ['>', 'Quote', 'At the start of a line, then a space'],
+  ['```', 'Code block', 'Add a language, e.g. ```python, then Enter'],
+  ['---', 'Divider', 'At the start of a line, then a space'],
+  ['**text**', 'Bold', 'Formats when you type the closing **'],
+  ['*text*', 'Italic', 'Formats when you type the closing *'],
+  ['`text`', 'Inline code', 'Formats when you type the closing `'],
+  ['~~text~~', 'Strikethrough', 'Formats when you type the closing ~~'],
+  ['==text==', 'Highlight', 'Formats when you type the closing =='],
+]
+
+const keys = [
+  ['Ctrl + P', 'Command palette: every action, note and heading'],
+  ['Ctrl + O', 'Jump to another note'],
+  ['Ctrl + F  /  Ctrl + H', 'Find  /  find and replace'],
+  ['Ctrl + S', 'Save the note as Markdown (or to a linked file)'],
+  ['Ctrl + Z  /  Ctrl + Shift + Z', 'Undo  /  redo, including automatic formatting'],
+  ['Ctrl + B  /  Ctrl + I', 'Bold  /  italic'],
+  ['Ctrl + K', 'Add or edit a link'],
+  ['Ctrl + Shift + F', 'Focus mode: dims everything but the current paragraph'],
+  ['Ctrl + \\', 'Show or hide the notes sidebar'],
+  ['Ctrl + Shift + V', 'Paste without converting Markdown'],
+  ['Ctrl + /', 'Show every shortcut (comments lines inside code)'],
+  ['Tab  /  Shift + Tab', 'Indent a list, or move between table cells'],
+  ['Esc', 'Close menus, find, focus mode or self-test'],
+]
+
+const symbols = [['\\ohm', 'Ω'], ['\\micro', 'μ'], ['\\degree', '°'], ['\\squared', '²'], ['\\cubed', '³'], ['\\times', '×'], ['\\divide', '÷'], ['\\approx', '≈'], ['\\plusminus', '±'], ['\\delta', 'Δ'], ['\\theta', 'θ'], ['\\lambda', 'λ'], ['\\pi', 'π'], ['\\arrow', '→']]
+---
+<Site title={g.title} description={g.description} type="article" published={PUBLISHED} modified={PUBLISHED}
+  crumbs={[{ name: 'Guides', path: '/guides/' }, { name: g.title, path: g.path }]} jsonld={[articleLd(g)]}>
+  <article class="prose">
+    <h1>Markdown and keyboard shortcuts</h1>
+    <p class="meta">Guide · about 4 minutes</p>
+    <p class="lead">Distractfree Note formats your writing as you type, so you never have to reach for a toolbar. This page lists every shortcut in one place.</p>
+
+    <nav class="toc" aria-label="On this page">
+      <b>On this page</b>
+      <ol>
+        <li><a href="#typing">Markdown you can type</a></li>
+        <li><a href="#blocks">The / block menu</a></li>
+        <li><a href="#symbols">The \ symbol menu</a></li>
+        <li><a href="#keys">Keyboard shortcuts</a></li>
+        <li><a href="#paste">Pasting Markdown</a></li>
+        <li><a href="#undo">Undoing automatic formatting</a></li>
+      </ol>
+    </nav>
+
+    <h2 id="typing">Markdown you can type</h2>
+    <p>Type these characters and the line or word changes straight away. On a Mac, use <kbd>⌘</kbd> wherever this guide says <kbd>Ctrl</kbd>.</p>
+    <table>
+      <thead><tr><th>Type</th><th>You get</th><th>When</th></tr></thead>
+      <tbody>{typing.map(([t, r, w]) => <tr><td><code>{t}</code></td><td>{r}</td><td>{w}</td></tr>)}</tbody>
+    </table>
+    <p>Smart punctuation also turns straight quotes into curly ones, <code>--</code> into an en dash, <code>---</code> inside a sentence into an em dash, <code>-&gt;</code> into an arrow and <code>...</code> into an ellipsis. You can switch it off in Settings.</p>
+
+    <h2 id="blocks">The / block menu</h2>
+    <p>Type <kbd>/</kbd> at the start of an empty line to open a menu of blocks: headings, lists, checklists, quotes, code blocks, tables, dividers, maths, symbols and exam questions. Keep typing to filter it, then press <kbd>Enter</kbd>.</p>
+
+    <h2 id="symbols">The \ symbol menu</h2>
+    <p>Type a backslash followed by a name to insert a symbol, which is handy for science and maths notes. Press <kbd>Enter</kbd> or a space to insert it.</p>
+    <table>
+      <thead><tr><th>Type</th><th>Symbol</th><th>Type</th><th>Symbol</th></tr></thead>
+      <tbody>
+        {Array.from({ length: Math.ceil(symbols.length / 2) }, (_, i) => (
+          <tr>
+            <td><code>{symbols[i * 2][0]}</code></td><td>{symbols[i * 2][1]}</td>
+            <td>{symbols[i * 2 + 1] && <code>{symbols[i * 2 + 1][0]}</code>}</td><td>{symbols[i * 2 + 1]?.[1]}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    <p>For full formulas such as <code>{'\\frac{V}{I}'}</code>, choose <strong>Maths</strong> from the <kbd>/</kbd> menu and write LaTeX.</p>
+
+    <h2 id="keys">Keyboard shortcuts</h2>
+    <table>
+      <thead><tr><th>Keys</th><th>What it does</th></tr></thead>
+      <tbody>{keys.map(([k, d]) => <tr><td><kbd>{k}</kbd></td><td>{d}</td></tr>)}</tbody>
+    </table>
+
+    <h2 id="paste">Pasting Markdown</h2>
+    <p>When you paste text that contains Markdown, such as notes copied from another app, it is converted into formatted text: headings, lists, tables, code blocks and bold all come through. Use <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd> to paste it exactly as written instead.</p>
+
+    <h2 id="undo">Undoing automatic formatting</h2>
+    <p>Press <kbd>Backspace</kbd> straight after a shortcut to turn it back into the characters you typed. For example, <code>#</code> plus a space makes a heading, and Backspace turns it back into <code>#</code>. <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes any automatic change too.</p>
+
+    <GuideNext current={g.path} />
+  </article>
+</Site>

@@ -1,0 +1,28 @@
+---
+import Site from '../../layouts/Site.astro'
+import { GUIDES, SITE_URL } from '../../consts.js'
+
+const description = 'Guides for Distractfree Note: Markdown and keyboard shortcuts, exam practice with word-count badges, and writing highlighted code.'
+const jsonld = [{
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: 'Distractfree Note guides',
+  description,
+  url: `${SITE_URL}/guides/`,
+  hasPart: GUIDES.map((g) => ({ '@type': 'TechArticle', headline: g.title, url: new URL(g.path, SITE_URL).href })),
+}]
+---
+<Site title="Guides" description={description} crumbs={[{ name: 'Guides', path: '/guides/' }]} jsonld={jsonld}>
+  <div class="prose">
+    <h1>Guides</h1>
+    <p class="lead">Short, practical guides to getting the most out of Distractfree Note.</p>
+    <div class="grid" style="grid-template-columns:1fr">
+      {GUIDES.map((g) => (
+        <article class="card">
+          <h2 style="font-size:22px"><a href={g.path}>{g.title}</a></h2>
+          <p>{g.description}</p>
+        </article>
+      ))}
+    </div>
+  </div>
+</Site>

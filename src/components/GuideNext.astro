@@ -1,0 +1,9 @@
+---
+import { GUIDES } from '../consts.js'
+const { current } = Astro.props
+const others = GUIDES.filter((g) => g.path !== current)
+---
+<nav class="next" aria-label="More guides">
+  <a class="btn" href="/app/">Open the editor</a>
+  {others.map((g) => <a class="btn ghost" href={g.path}>{g.title}</a>)}
+</nav>

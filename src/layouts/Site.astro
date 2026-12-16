@@ -1,0 +1,68 @@
+---
+import '@fontsource-variable/nunito/wght.css'
+import '../styles/site.css'
+import Seo from '../components/Seo.astro'
+import { SITE_NAME, PUBLISHER } from '../consts.js'
+
+const { crumbs = [], jsonld = [], ...seo } = Astro.props
+const site = Astro.site
+const ld = [...jsonld]
+if (crumbs.length)
+  ld.push({
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [{ name: 'Home', path: '/' }, ...crumbs].map((c, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: c.name,
+      item: new URL(c.path, site).href,
+    })),
+  })
+const year = new Date().getFullYear()
+---
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <Seo {...seo} jsonld={ld} />
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="top">
+      <a class="brand" href="/" aria-label={`${SITE_NAME} home`}>
+        <img src="/favicon.svg" alt="" width="28" height="28" />
+        <span>{SITE_NAME}</span>
+      </a>
+      <nav aria-label="Main">
+        <a href="/guides/">Guides</a>
+        <a href="/privacy/">Privacy</a>
+        <a class="btn" href="/app/">Open editor</a>
+      </nav>
+    </header>
+    {crumbs.length > 0 && (
+      <nav class="crumbs wrap" aria-label="Breadcrumb">
+        <ol>
+          <li><a href="/">Home</a></li>
+          {crumbs.map((c, i) => (
+            <li>{i === crumbs.length - 1 ? <span aria-current="page">{c.name}</span> : <a href={c.path}>{c.name}</a>}</li>
+          ))}
+        </ol>
+      </nav>
+    )}
+    <main id="main">
+      <slot />
+    </main>
+    <footer class="foot">
+      <div class="wrap">
+        <nav aria-label="Footer">
+          <a href="/app/">Editor</a>
+          <a href="/guides/markdown-shortcuts/">Markdown shortcuts</a>
+          <a href="/guides/exam-practice/">Exam practice</a>
+          <a href="/guides/code-blocks/">Code blocks</a>
+          <a href="/privacy/">Privacy</a>
+        </nav>
+        <p>© {year} {PUBLISHER}. Notes stay in your browser.</p>
+      </div>
+    </footer>
+  </body>
+</html>

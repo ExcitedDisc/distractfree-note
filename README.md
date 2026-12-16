@@ -1,1 +1,56 @@
-# distractfree-note
+# Distractfree Note
+
+A free, distraction-free note editor that runs in the browser: Markdown as you type, syntax-highlighted code blocks, maths, exam-practice tools and offline support. Notes are stored only in the user's browser.
+
+Live at **https://notes.prolytex.com** · editor at **/app/**
+
+## Stack
+
+Astro (static output). No server or database: `npm run build` produces plain files in `dist/` that any static host can serve.
+
+## Scripts
+
+```bash
+npm install
+npm run dev       # http://localhost:4321
+npm run build     # static site in dist/
+npm run preview   # serve dist/ locally
+```
+
+Requires Node 20+.
+
+## Structure
+
+```
+src/pages/index.astro          landing page (SEO, FAQ, structured data)
+src/pages/app/index.astro      the editor (noindex)
+src/pages/guides/              guide articles
+src/pages/privacy.astro        privacy page
+src/pages/404.astro            not-found page
+src/layouts/Site.astro         layout for content pages (header, breadcrumbs, footer)
+src/components/Seo.astro       title, description, canonical, Open Graph, Twitter, JSON-LD
+src/scripts/main.js            editor logic
+src/styles/style.css           editor styles and themes
+src/styles/site.css            content page styles
+src/consts.js                  site name, URL, guide list, shared metadata
+public/                        robots.txt, llms.txt, _headers, manifest, service worker, icons, OG image
+```
+
+## SEO
+
+- Static HTML for every content page; the landing page ships no JavaScript apart from the theme and returning-user redirect
+- `@astrojs/sitemap` generates `sitemap-index.xml` (the editor and 404 are excluded); `robots.txt` points to it
+- Canonical URLs with trailing slashes, Open Graph and Twitter cards with a 1200×630 image
+- JSON-LD: `WebSite`, `WebApplication`, `FAQPage`, `TechArticle`, `BreadcrumbList`, `CollectionPage`
+- `/app/` is `noindex, follow` so search engines rank the content pages, not the empty editor
+- Visitors who already have notes are sent from `/` to `/app/`; use `/?home` to see the landing page
+
+To change the domain, edit `site` in `astro.config.mjs`, `SITE_URL` in `src/consts.js`, and the URLs in `public/robots.txt` and `public/llms.txt`.
+
+## Deploying
+
+Upload `dist/` to any static host (Cloudflare Pages, Netlify, Vercel, GitHub Pages, S3). Build command `npm run build`, output directory `dist`. `public/_headers` sets long-term caching for hashed assets on Cloudflare Pages and Netlify.
+
+## Licence
+
+MIT

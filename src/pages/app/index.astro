@@ -1,0 +1,145 @@
+---
+import '@fontsource-variable/nunito/wght.css';
+import '@fontsource-variable/nunito/wght-italic.css';
+import '../../styles/style.css';
+import Seo from '../../components/Seo.astro';
+---
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<Seo title="Editor" description="Write distraction-free notes with Markdown, code highlighting, maths and exam-practice tools. Notes are saved in your browser." path="/app/" noindex={true} />
+</head>
+<body>
+<aside id="side">
+<div class="sh"><b>Notes</b><button class="ib" id="newBtn" data-i="plus" title="New note"></button></div>
+<input id="q" type="search" placeholder="Search notes" aria-label="Search notes">
+<div id="docs"></div>
+<div class="sf"><button class="pill" id="backupBtn" title="Download every note as .md files in a .zip">Back up all</button><button class="pill" id="importBtn" title="Import a backup .zip or .md / .txt files">Import</button></div>
+<p class="hint">Saved in this browser · drop files to import</p>
+</aside>
+
+<main>
+<header id="bar">
+<button class="ib" id="sideBtn" data-i="menu" title="Notes (Ctrl+\)"></button>
+<input id="title" placeholder="Untitled" aria-label="Note title" autocomplete="off">
+<button id="folderBtn" title="Folder / subject"></button>
+<span id="saved" role="status"></span>
+<span id="fstat"></span>
+<button id="stat"><svg id="ring" viewBox="0 0 36 36"><circle class="bg" cx="18" cy="18" r="15"/><circle id="ringFg" cx="18" cy="18" r="15"/></svg><span id="stxt"></span></button>
+<button class="ib" id="palBtn" data-i="cmd" title="Commands (Ctrl+P)"></button>
+<button class="ib" id="findBtn" data-i="find" title="Find & replace (Ctrl+F)"></button>
+<button class="ib" id="olBtn" data-i="outline" title="Outline"></button>
+<button class="ib" id="quizBtn" data-i="eye" title="Self-test: hide answers"></button>
+<button class="ib hm" id="focusBtn" data-i="focus" title="Focus mode (Ctrl+Shift+F)"></button>
+<button class="ib hm" id="histBtn" data-i="hist" title="Version history"></button>
+<button class="ib hm" id="expBtn" data-i="exp" title="Export"></button>
+<button class="ib" id="setBtn" data-i="set" title="Settings"></button>
+<button class="ib" id="themeBtn" data-i="theme" title="Switch theme"></button>
+</header>
+
+<div id="find">
+<input id="fq" type="text" placeholder="Find" aria-label="Find">
+<span id="fcount"></span>
+<button class="pill" id="fcase" title="Match case">Aa</button>
+<button class="ib sm" id="fprev" data-i="up" title="Previous (Shift+Enter)"></button>
+<button class="ib sm" id="fnext" data-i="down" title="Next (Enter)"></button>
+<input id="fr" type="text" placeholder="Replace with" aria-label="Replace with">
+<button class="pill" id="frep">Replace</button>
+<button class="pill" id="fall">Replace all</button>
+<button class="ib sm" id="fclose" data-i="x" title="Close (Esc)"></button>
+</div>
+
+<div id="body">
+<div id="wrap"><div id="ed" contenteditable="true" spellcheck="true"></div></div>
+<nav id="outline"></nav>
+</div>
+</main>
+
+<div id="tb">
+<button data-c="h1" title="Heading 1">H1</button>
+<button data-c="h2" title="Heading 2">H2</button>
+<button data-c="h3" title="Heading 3">H3</button>
+<i class="sep"></i>
+<button data-c="bold" title="Bold (Ctrl+B)">B</button>
+<button data-c="italic" title="Italic (Ctrl+I)"><em>I</em></button>
+<button data-c="strikeThrough" title="Strikethrough"><s>S</s></button>
+<button data-c="mark" data-i="mark" title="Highlight"></button>
+<button data-c="code" data-i="code" title="Inline code"></button>
+<button data-c="link" data-i="link" title="Link (Ctrl+K)"></button>
+<button data-c="math" title="Maths (LaTeX)">∑</button>
+<i class="sep"></i>
+<button data-c="insertUnorderedList" data-i="ul" title="Bullet list"></button>
+<button data-c="insertOrderedList" data-i="ol" title="Numbered list"></button>
+<button data-c="task" data-i="task" title="Checklist"></button>
+<button data-c="quote" data-i="quote" title="Quote"></button>
+</div>
+<div id="mtb">
+<button data-m="undo" data-i="undo" title="Undo"></button>
+<button data-m="redo" data-i="redo" title="Redo"></button>
+<i class="sep"></i>
+<button data-m="h2" title="Heading">H</button>
+<button data-m="bold" title="Bold">B</button>
+<button data-m="italic" title="Italic"><em>I</em></button>
+<button data-m="mark" data-i="mark" title="Highlight"></button>
+<button data-m="insertUnorderedList" data-i="ul" title="Bullet list"></button>
+<button data-m="task" data-i="task" title="Checklist"></button>
+<button data-m="quote" data-i="quote" title="Quote"></button>
+<button data-m="slash" title="Insert block">/</button>
+<button data-m="sym" title="Symbol">Ω</button>
+<button data-m="link" data-i="link" title="Link"></button>
+<i class="sep"></i>
+<button data-m="done" data-i="kbd" title="Hide keyboard"></button>
+</div>
+<div class="pop menu" id="menu"></div>
+<div id="cbar"><button id="clang" title="Code language"></button><button id="ccopy" title="Copy code">Copy</button><button id="cdel" class="dg" title="Delete code block">Delete</button></div>
+<div id="tbar"><button data-t="row+">+ Row</button><button data-t="col+">+ Column</button><button data-t="row-">− Row</button><button data-t="col-">− Column</button><button data-t="del" class="dg">Delete table</button></div>
+<div class="pop menu" id="tpl">
+<button data-t="blank">Blank note</button>
+<button data-t="exam">Exam practice <small>Q + marks</small></button>
+<button data-t="rev">Revision notes <small>terms, equations</small></button>
+<button data-t="prac">Practical write-up <small>method, risks</small></button>
+</div>
+<div class="pop menu" id="exp">
+<button data-a="md">Save as Markdown <small>.md</small></button>
+<button data-a="txt">Save as plain text <small>.txt</small></button>
+<button data-a="html">Save as web page <small>.html</small></button>
+<button data-a="copy">Copy as Markdown</button>
+<button data-a="print">Print / save as PDF</button>
+<hr>
+<button data-a="link" id="linkBtn">Auto-save to a file on disk…</button>
+<button data-a="open">Open .md / .txt file…</button>
+<hr>
+<button data-a="backup">Back up all notes <small>.zip</small></button>
+<button data-a="import">Import notes <small>.zip .md .txt</small></button>
+</div>
+<div class="pop" id="set">
+<label>Theme<select id="sTheme"><option value="system">Follow system</option><option value="dark">Dark</option><option value="light">Light</option><option value="paper">Paper</option></select></label>
+<label>Font<select id="sFont"><option value="round">Rounded</option><option value="serif">Serif</option><option value="sans">Sans</option><option value="mono">Mono</option></select></label>
+<label>Text size <output id="oSize"></output><input type="range" id="sSize" min="14" max="28" step="1"></label>
+<label>Line width <output id="oWidth"></output><input type="range" id="sWidth" min="520" max="1200" step="20"></label>
+<label>Line spacing <output id="oLh"></output><input type="range" id="sLh" min="1.3" max="2.2" step="0.05"></label>
+<label>Paragraph spacing <output id="oPg"></output><input type="range" id="sPg" min="0" max="1.6" step="0.1"></label>
+<div class="two">
+<label>Word goal<input type="number" id="sGoal" min="0" step="50" inputmode="numeric" placeholder="Off"></label>
+<label>Language<select id="sLang"><option value="en-GB">English (UK)</option><option value="en-US">English (US)</option><option value="en-AU">English (AU)</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="es">Español</option></select></label>
+</div>
+<label class="row"><input type="checkbox" id="sSpell"> Spellcheck</label>
+<label class="row"><input type="checkbox" id="sSmart"> Smart punctuation <span class="muted">“ ” – — → …</span></label>
+<label class="row"><input type="checkbox" id="sAuto"> Auto-format Markdown as you type</label>
+<label class="row"><input type="checkbox" id="sSound"> Typing sound</label>
+<button class="pill" id="keysBtn" style="width:100%;margin-top:6px">Keyboard shortcuts</button>
+</div>
+<dialog id="dlg"><form id="dlgF"><b id="dT"></b><p id="dX"></p><input id="dI" autocomplete="off" list="dL"><datalist id="dL"></datalist><div class="df"><button type="button" class="pill" id="dC">Cancel</button><button class="pill pri" id="dO">OK</button></div></form></dialog>
+<dialog id="pal"><input id="pq" autocomplete="off" aria-label="Command palette"><div id="pl"></div></dialog>
+<dialog id="keys"><b class="t">Keyboard shortcuts</b><div id="kl"></div><div class="df" style="margin-top:16px"><button class="pill pri" id="kClose">Done</button></div></dialog>
+<dialog id="hist">
+<div class="hh"><b>Version history</b><span class="muted">A snapshot every 3 minutes while you write, plus before restores and switches. Last 40 kept.</span><button class="ib" id="hClose" data-i="x" title="Close"></button></div>
+<div class="hb"><div id="hList"></div><div id="hPrev"></div></div>
+<div class="hf"><button class="pill" id="hCancel">Cancel</button><button class="pill pri" id="hRestore">Restore this version</button></div>
+</dialog>
+<div id="toast" role="status"><span id="tmsg"></span><button id="tact" hidden></button></div>
+<input id="file" type="file" accept=".zip,.md,.markdown,.txt,text/*" multiple hidden>
+<style id="fstyle" is:inline></style>
+<script src="../../scripts/main.js"></script>
+</body>
+</html>

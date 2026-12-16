@@ -1,0 +1,13 @@
+# Distractfree Note
+
+> A free, distraction-free note editor that runs in the browser at https://notes.prolytex.com/app/. Markdown formatting as you type, syntax-highlighted code blocks (JavaScript/TypeScript, Python, Java, C/C++, C#, HTML, CSS, JSON, SQL, Bash), LaTeX maths, exam-practice word-count badges and a self-test mode. No account; notes are stored only in the user's browser and work offline.
+
+## Guides
+
+- [Markdown and keyboard shortcuts](https://notes.prolytex.com/guides/markdown-shortcuts/): every typing shortcut, block command and keyboard shortcut
+- [Practising exam questions](https://notes.prolytex.com/guides/exam-practice/): question headers, word-count badges and self-test mode
+- [Writing code in your notes](https://notes.prolytex.com/guides/code-blocks/): supported languages and editing shortcuts
+
+## Other
+
+- [Privacy](https://notes.prolytex.com/privacy/): notes are stored locally in the browser and never uploaded

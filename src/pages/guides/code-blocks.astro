@@ -1,0 +1,71 @@
+---
+import Site from '../../layouts/Site.astro'
+import GuideNext from '../../components/GuideNext.astro'
+import { GUIDES, articleLd, PUBLISHED } from '../../consts.js'
+
+const g = GUIDES[2]
+
+const langs = [
+  ['JavaScript / TypeScript', 'js, javascript, ts, typescript, jsx, tsx'],
+  ['Python', 'py, python'],
+  ['Java', 'java'],
+  ['C / C++', 'c, cpp, c++, h'],
+  ['C#', 'cs, csharp, c#'],
+  ['HTML / XML', 'html, xml, svg'],
+  ['CSS', 'css, scss, less'],
+  ['JSON', 'json'],
+  ['SQL', 'sql, mysql, postgres, sqlite'],
+  ['Bash / shell', 'sh, bash, shell, zsh'],
+]
+
+const keys = [
+  ['Enter', 'New line with the same indentation, plus one level after {, (, [ or a Python colon'],
+  ['Tab  /  Shift + Tab', 'Indent or outdent. Works on several selected lines at once'],
+  ['Backspace in leading spaces', 'Removes a whole indentation level'],
+  ['( [ { " \' `', 'Closes the pair for you, or wraps selected text'],
+  ['Ctrl + /', 'Comment or uncomment the selected lines'],
+  ['Ctrl + A', 'Selects just the code. Press again for the whole note'],
+  ['Shift + Enter', 'Leaves the code block (so does Enter on two empty lines at the end)'],
+  ['Backspace at the start, twice', 'Deletes the code block'],
+]
+---
+<Site title={g.title} description={g.description} type="article" published={PUBLISHED} modified={PUBLISHED}
+  crumbs={[{ name: 'Guides', path: '/guides/' }, { name: g.title, path: g.path }]} jsonld={[articleLd(g)]}>
+  <article class="prose">
+    <h1>Writing code in your notes</h1>
+    <p class="meta">Guide · about 3 minutes</p>
+    <p class="lead">Code blocks in Distractfree Note behave like a small code editor: syntax highlighting, line numbers, auto-indent and bracket pairing, without leaving your notes.</p>
+
+    <h2 id="create">Create a code block</h2>
+    <p>Type three backticks and a language name at the start of a line, then press <kbd>Enter</kbd>:</p>
+    <pre class="code">```python</pre>
+    <p>You can also choose <strong>Code block</strong> from the <kbd>/</kbd> menu, or paste Markdown that contains fenced code. Without a language, the block detects one automatically.</p>
+
+    <h2 id="languages">Supported languages</h2>
+    <table>
+      <thead><tr><th>Language</th><th>Names you can type after ```</th></tr></thead>
+      <tbody>{langs.map(([l, a]) => <tr><td>{l}</td><td><code>{a}</code></td></tr>)}</tbody>
+    </table>
+    <p>To change the language later, click inside the block and use the language button at its top-right. The same bar has <strong>Copy</strong> and <strong>Delete</strong> buttons.</p>
+
+    <h2 id="editing">Editing shortcuts</h2>
+    <table>
+      <thead><tr><th>Key</th><th>What it does</th></tr></thead>
+      <tbody>{keys.map(([k, d]) => <tr><td><kbd>{k}</kbd></td><td>{d}</td></tr>)}</tbody>
+    </table>
+    <p>Python, Java, C and C# indent with four spaces. The other languages use two. The bracket next to your cursor and its partner are highlighted so you can see what matches what.</p>
+
+    <h2 id="example">Example</h2>
+    <pre class="code" aria-label="Highlighted JavaScript example"><span class="k">function</span> <span class="f">current</span>(voltage, resistance) {'{'}
+  <span class="c">// I = V / R</span>
+  <span class="k">return</span> voltage / resistance
+{'}'}
+
+<span class="t">console</span>.<span class="f">log</span>(<span class="f">current</span>(<span class="n">12</span>, <span class="n">8</span>))</pre>
+
+    <h2 id="export">Exporting code</h2>
+    <p>When you save a note as Markdown, code blocks keep their language, for example <code>```python</code>, so they display correctly on GitHub and in other Markdown editors. Pasting into a code block always pastes plain text, so indentation is kept exactly.</p>
+
+    <GuideNext current={g.path} />
+  </article>
+</Site>

@@ -1,0 +1,152 @@
+---
+import Site from '../layouts/Site.astro'
+import { SITE_NAME, SITE_URL, PUBLISHER, DEFAULT_DESCRIPTION } from '../consts.js'
+
+const features = [
+  ['M4 6h16M4 12h10M4 18h14', 'Markdown as you type', 'Type # for a heading, - for a list or **bold** and it formats instantly. Paste Markdown and it converts.'],
+  ['M8 7l-5 5 5 5M16 7l5 5-5 5', 'Code like a mini IDE', 'Syntax highlighting for 10 languages, line numbers, auto-indent, bracket pairing and comment toggling.'],
+  ['M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11', 'Exam practice built in', 'Write “Q1. (3 marks)” and get a live word-count badge. Hide your answers and test yourself.'],
+  ['M5 19l14-14M7 5h.01M17 19h.01', 'Maths and symbols', 'LaTeX formulas with KaTeX, plus a \\ symbol menu for Ω, μ, °, ², ± and more.'],
+  ['M12 21a9 9 0 1 0 0-18zM12 3a9 9 0 0 1 0 18', 'Calm, rounded themes', 'Dark, light and paper themes. The toolbar hides until you need it, and focus mode dims everything else.'],
+  ['M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2', 'History and backups', 'Automatic version history, undo for everything, and one-click .zip backups of every note.'],
+  ['M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z', 'Private by design', 'No account and no upload. Your notes are stored in your own browser and never leave your device.'],
+  ['M12 3v12M7 10l5 5 5-5M5 21h14', 'Works offline', 'Install it as an app. After the first visit it opens without an internet connection.'],
+]
+
+const faq = [
+  ['Is Distractfree Note free?', 'Yes. It runs in your browser with no account, no sign-up and no paid tier needed to write, export or back up your notes.'],
+  ['Where are my notes stored?', 'In your browser’s local storage on your own device. Nothing is uploaded. Use “Back up all” to download every note as Markdown files in a .zip, and “Import” to restore them on another device.'],
+  ['Does it work offline?', 'Yes. After your first visit the editor is cached, so it opens without a connection. You can also install it as an app from your browser’s menu.'],
+  ['Can I export my notes?', 'You can save any note as Markdown (.md), plain text (.txt) or a web page (.html), copy it as Markdown, print it or save it as a PDF. Chrome and Edge can also auto-save a note to a file on your computer.'],
+  ['Which programming languages are highlighted?', 'JavaScript and TypeScript, Python, Java, C and C++, C#, HTML and XML, CSS, JSON, SQL and Bash. Each code block can auto-detect its language or be set by hand.'],
+  ['How do the exam-practice badges work?', 'Any line like “Q1. (3 marks)” becomes a question header. The badge counts the words in your answer and turns red when it is empty, amber when it looks short for the marks, and green when it is answered.'],
+]
+
+const jsonld = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: SITE_NAME,
+    url: `${SITE_URL}/`,
+    description: DEFAULT_DESCRIPTION,
+    inLanguage: 'en-GB',
+    publisher: { '@type': 'Organization', name: PUBLISHER },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: SITE_NAME,
+    url: `${SITE_URL}/app/`,
+    description: DEFAULT_DESCRIPTION,
+    applicationCategory: 'ProductivityApplication',
+    applicationSubCategory: 'Note-taking and writing',
+    operatingSystem: 'Any (web browser)',
+    browserRequirements: 'Requires JavaScript and a modern browser',
+    inLanguage: 'en-GB',
+    isAccessibleForFree: true,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'GBP' },
+    screenshot: `${SITE_URL}/screenshot.webp`,
+    image: `${SITE_URL}/og.png`,
+    featureList: features.map((f) => f[1]),
+    publisher: { '@type': 'Organization', name: PUBLISHER },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
+  },
+]
+---
+<Site
+  title="Distractfree Note: Free Distraction-Free Notes Editor"
+  rawTitle={true}
+  description={DEFAULT_DESCRIPTION}
+  path="/"
+  jsonld={jsonld}
+>
+  <script slot="head" is:inline>try{if(localStorage.getItem('wb-index')&&!/[?&]home\b/.test(location.search))location.replace('/app/')}catch{}</script>
+  <link slot="head" rel="preload" as="image" href="/screenshot.webp" type="image/webp" fetchpriority="high" />
+
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <h1>Distraction-free notes that stay out of your way</h1>
+        <p class="lead">A calm writing space in your browser with Markdown as you type, code highlighting, maths and exam-practice tools. No account. Your notes never leave your device.</p>
+        <div class="ctas">
+          <a class="btn" href="/app/">Start writing, it’s free</a>
+          <a class="btn ghost" href="/guides/">Read the guides</a>
+        </div>
+        <p class="note">Works offline · Dark, light and paper themes · Export to Markdown, PDF and more</p>
+      </div>
+      <figure class="shot">
+        <img src="/screenshot.webp" width="1280" height="800" alt="The Distractfree Note editor showing physics exam answers with word-count badges and a highlighted Python code block" fetchpriority="high" decoding="async" />
+      </figure>
+    </div>
+  </section>
+
+  <section aria-labelledby="features">
+    <div class="wrap">
+      <h2 id="features">Everything you need to write, nothing you don’t</h2>
+      <p class="lead">Formatting appears as you type, tools appear when you need them, and everything else disappears.</p>
+      <div class="grid">
+        {features.map(([d, t, p]) => (
+          <article class="card">
+            <div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d={d} /></svg></div>
+            <h3>{t}</h3>
+            <p>{p}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="exam">
+    <div class="wrap split">
+      <div>
+        <h2 id="exam">Built for revision and exam practice</h2>
+        <p>Write questions the way they appear on the paper. Every <code>Q1. (3 marks)</code> header gets a live badge that tells you whether your answer is missing, short or complete.</p>
+        <div class="badges" aria-label="Example badges">
+          <span class="badge b-ok">34 words · 3 marks</span>
+          <span class="badge b-short">8 words · 6 marks · a bit short</span>
+          <span class="badge b-none">Not answered · 2 marks</span>
+        </div>
+        <ul class="list">
+          <li>Self-test mode blurs your answers. Click one to reveal it.</li>
+          <li>Templates for exam practice, revision notes and practical write-ups.</li>
+          <li>An outline of every question, coloured by how complete it is.</li>
+        </ul>
+        <p style="margin-top:1.2em"><a href="/guides/exam-practice/">How to practise exam questions →</a></p>
+      </div>
+      <div>
+        <h2>Code blocks that behave like an editor</h2>
+        <pre class="code" aria-label="Example highlighted Python code"><span class="k">def</span> <span class="f">resistance</span>(v, i):
+    <span class="c"># Ohm's law: R = V / I</span>
+    <span class="k">return</span> v / i
+
+<span class="t">print</span>(<span class="f">resistance</span>(<span class="n">12</span>, <span class="n">1.5</span>), <span class="s">"ohms"</span>)</pre>
+        <p style="margin-top:1em">Type <code>```python</code> and press Enter. Tab indents, brackets close themselves and <kbd>Ctrl</kbd>+<kbd>/</kbd> comments lines.</p>
+        <p><a href="/guides/code-blocks/">Writing code in your notes →</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="faq" aria-labelledby="faq">
+    <div class="wrap" style="max-width:860px">
+      <h2 id="faq">Frequently asked questions</h2>
+      {faq.map(([q, a]) => (
+        <details>
+          <summary>{q}</summary>
+          <p>{a}</p>
+        </details>
+      ))}
+    </div>
+  </section>
+
+  <section class="final">
+    <div class="wrap">
+      <h2>Open a blank page and start writing</h2>
+      <p class="lead" style="margin:0 auto">No sign-up, no clutter. Your first note is one click away.</p>
+      <div class="ctas"><a class="btn" href="/app/">Open the editor</a></div>
+    </div>
+  </section>
+</Site>
