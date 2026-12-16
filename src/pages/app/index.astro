@@ -11,10 +11,11 @@ import Seo from '../../components/Seo.astro';
 </head>
 <body>
 <aside id="side">
-<div class="sh"><b>Notes</b><button class="ib" id="newBtn" data-i="plus" title="New note"></button></div>
+<div class="sh"><a class="home" href="/?home" title="Distractfree Note home page"><img src="/favicon.svg" alt="" width="24" height="24"><b>Notes</b></a><button class="ib" id="newBtn" data-i="plus" title="New note"></button></div>
 <input id="q" type="search" placeholder="Search notes" aria-label="Search notes">
 <div id="docs"></div>
 <div class="sf"><button class="pill" id="backupBtn" title="Download every note as .md files in a .zip">Back up all</button><button class="pill" id="importBtn" title="Import a backup .zip or .md / .txt files">Import</button></div>
+<nav class="sl" aria-label="Site"><a href="/?home">Home</a><a href="/guides/">Guides</a><a href="/privacy/">Privacy</a></nav>
 <p class="hint">Saved in this browser · drop files to import</p>
 </aside>
 
@@ -33,8 +34,9 @@ import Seo from '../../components/Seo.astro';
 <button class="ib hm" id="focusBtn" data-i="focus" title="Focus mode (Ctrl+Shift+F)"></button>
 <button class="ib hm" id="histBtn" data-i="hist" title="Version history"></button>
 <button class="ib hm" id="expBtn" data-i="exp" title="Export"></button>
+<a class="ib" id="helpBtn" href="/guides/" data-i="help" title="Guides and help" aria-label="Guides and help"></a>
 <button class="ib" id="setBtn" data-i="set" title="Settings"></button>
-<button class="ib" id="themeBtn" data-i="theme" title="Switch theme"></button>
+<button class="ib" id="themeBtn" title="Switch theme"></button>
 </header>
 
 <div id="find">
@@ -56,17 +58,17 @@ import Seo from '../../components/Seo.astro';
 </main>
 
 <div id="tb">
-<button data-c="h1" title="Heading 1">H1</button>
-<button data-c="h2" title="Heading 2">H2</button>
-<button data-c="h3" title="Heading 3">H3</button>
+<button data-c="h1" data-i="h1" title="Heading 1"></button>
+<button data-c="h2" data-i="h2" title="Heading 2"></button>
+<button data-c="h3" data-i="h3" title="Heading 3"></button>
 <i class="sep"></i>
-<button data-c="bold" title="Bold (Ctrl+B)">B</button>
-<button data-c="italic" title="Italic (Ctrl+I)"><em>I</em></button>
-<button data-c="strikeThrough" title="Strikethrough"><s>S</s></button>
+<button data-c="bold" data-i="bold" title="Bold (Ctrl+B)"></button>
+<button data-c="italic" data-i="italic" title="Italic (Ctrl+I)"></button>
+<button data-c="strikeThrough" data-i="strike" title="Strikethrough"></button>
 <button data-c="mark" data-i="mark" title="Highlight"></button>
 <button data-c="code" data-i="code" title="Inline code"></button>
 <button data-c="link" data-i="link" title="Link (Ctrl+K)"></button>
-<button data-c="math" title="Maths (LaTeX)">∑</button>
+<button data-c="math" data-i="sigma" title="Maths (LaTeX)"></button>
 <i class="sep"></i>
 <button data-c="insertUnorderedList" data-i="ul" title="Bullet list"></button>
 <button data-c="insertOrderedList" data-i="ol" title="Numbered list"></button>
@@ -77,15 +79,15 @@ import Seo from '../../components/Seo.astro';
 <button data-m="undo" data-i="undo" title="Undo"></button>
 <button data-m="redo" data-i="redo" title="Redo"></button>
 <i class="sep"></i>
-<button data-m="h2" title="Heading">H</button>
-<button data-m="bold" title="Bold">B</button>
-<button data-m="italic" title="Italic"><em>I</em></button>
+<button data-m="h2" data-i="heading" title="Heading"></button>
+<button data-m="bold" data-i="bold" title="Bold"></button>
+<button data-m="italic" data-i="italic" title="Italic"></button>
 <button data-m="mark" data-i="mark" title="Highlight"></button>
 <button data-m="insertUnorderedList" data-i="ul" title="Bullet list"></button>
 <button data-m="task" data-i="task" title="Checklist"></button>
 <button data-m="quote" data-i="quote" title="Quote"></button>
-<button data-m="slash" title="Insert block">/</button>
-<button data-m="sym" title="Symbol">Ω</button>
+<button data-m="slash" data-i="slash" title="Insert block"></button>
+<button data-m="sym" data-i="omega" title="Symbol"></button>
 <button data-m="link" data-i="link" title="Link"></button>
 <i class="sep"></i>
 <button data-m="done" data-i="kbd" title="Hide keyboard"></button>
@@ -127,11 +129,12 @@ import Seo from '../../components/Seo.astro';
 <label class="row"><input type="checkbox" id="sSmart"> Smart punctuation <span class="muted">“ ” – — → …</span></label>
 <label class="row"><input type="checkbox" id="sAuto"> Auto-format Markdown as you type</label>
 <label class="row"><input type="checkbox" id="sSound"> Typing sound</label>
+<label class="row" id="anRow"><input type="checkbox" id="sAnalytics"> Share anonymous usage analytics <span class="muted">never your notes</span></label>
 <button class="pill" id="keysBtn" style="width:100%;margin-top:6px">Keyboard shortcuts</button>
 </div>
 <dialog id="dlg"><form id="dlgF"><b id="dT"></b><p id="dX"></p><input id="dI" autocomplete="off" list="dL"><datalist id="dL"></datalist><div class="df"><button type="button" class="pill" id="dC">Cancel</button><button class="pill pri" id="dO">OK</button></div></form></dialog>
 <dialog id="pal"><input id="pq" autocomplete="off" aria-label="Command palette"><div id="pl"></div></dialog>
-<dialog id="keys"><b class="t">Keyboard shortcuts</b><div id="kl"></div><div class="df" style="margin-top:16px"><button class="pill pri" id="kClose">Done</button></div></dialog>
+<dialog id="keys"><b class="t">Keyboard shortcuts</b><div id="kl"></div><div class="df" style="margin-top:16px"><a class="pill" href="/guides/markdown-shortcuts/">Full guide</a><button class="pill pri" id="kClose">Done</button></div></dialog>
 <dialog id="hist">
 <div class="hh"><b>Version history</b><span class="muted">A snapshot every 3 minutes while you write, plus before restores and switches. Last 40 kept.</span><button class="ib" id="hClose" data-i="x" title="Close"></button></div>
 <div class="hb"><div id="hList"></div><div id="hPrev"></div></div>

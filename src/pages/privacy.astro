@@ -2,7 +2,7 @@
 import Site from '../layouts/Site.astro'
 import { SITE_URL } from '../consts.js'
 
-const description = 'Distractfree Note stores your notes only in your own browser. No account, no upload of your notes. How storage, backups and deletion work.'
+const description = 'Distractfree Note stores your notes only in your own browser and never uploads them. How storage, backups, anonymous analytics and deletion work.'
 const jsonld = [{ '@context': 'https://schema.org', '@type': 'WebPage', name: 'Privacy', description, url: `${SITE_URL}/privacy/` }]
 ---
 <Site title="Privacy" description={description} crumbs={[{ name: 'Privacy', path: '/privacy/' }]} jsonld={jsonld}>
@@ -21,6 +21,13 @@ const jsonld = [{ '@context': 'https://schema.org', '@type': 'WebPage', name: 'P
       <li>You will see a reminder if you have not backed up for a week.</li>
     </ul>
 
+    <h2 id="analytics">Anonymous usage analytics</h2>
+    <p>We use <a href="https://amplitude.com/">Amplitude</a>, hosted in the EU, to understand how the site and editor are used so we can improve them. It is set up so that it never sees what you write.</p>
+    <p><strong>Never collected:</strong> the text of your notes, note titles, folder names, headings, search or find terms, names of files you save, or your IP address. In the editor, session recordings hide all text and block the writing area, sidebar and dialogs completely.</p>
+    <p><strong>Collected:</strong> which pages you visit, clicks on the site’s and editor’s own buttons (for example “Export” or “Settings”), a random device ID, your browser, device type, approximate country and page-speed measurements.</p>
+    <p>Analytics are switched off automatically if your browser sends Global Privacy Control or Do Not Track. You can also turn them off here or in the editor’s Settings.</p>
+    <p><button class="btn ghost" id="anBtn" type="button" hidden></button> <span class="note" id="anState" role="status"></span></p>
+
     <h2>Maths, fonts and offline use</h2>
     <p>Fonts and the maths renderer are served from this website, not from third-party services. After your first visit the app is cached by your browser so it works offline.</p>
 
@@ -29,4 +36,17 @@ const jsonld = [{ '@context': 'https://schema.org', '@type': 'WebPage', name: 'P
 
     <p style="margin-top:2em"><a class="btn" href="/app/">Open the editor</a></p>
   </article>
+  <script>
+    import { analyticsEnabled, analyticsBlockedByBrowser, setAnalyticsEnabled } from '../scripts/analytics.js'
+    const btn = document.getElementById('anBtn'), state = document.getElementById('anState')
+    const render = () => {
+      if (analyticsBlockedByBrowser) { btn.hidden = true; state.textContent = 'Analytics are off because your browser asks sites not to track you.'; return }
+      const on = analyticsEnabled()
+      btn.hidden = false
+      btn.textContent = on ? 'Turn analytics off' : 'Turn analytics on'
+      state.textContent = on ? 'Analytics are on in this browser.' : 'Analytics are off in this browser.'
+    }
+    btn.addEventListener('click', () => { setAnalyticsEnabled(!analyticsEnabled()); render() })
+    render()
+  </script>
 </Site>

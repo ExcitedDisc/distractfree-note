@@ -1,0 +1,6 @@
+---
+import * as icons from 'lucide'
+const { name, size = 21 } = Astro.props
+const inner = (icons[name] || []).map(([t, a]) => `<${t} ${Object.entries(a).map(([k, v]) => `${k}="${v}"`).join(' ')}/>`).join('')
+---
+<svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" set:html={inner} />

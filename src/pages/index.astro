@@ -1,16 +1,17 @@
 ---
 import Site from '../layouts/Site.astro'
+import Icon from '../components/Icon.astro'
 import { SITE_NAME, SITE_URL, PUBLISHER, DEFAULT_DESCRIPTION } from '../consts.js'
 
 const features = [
-  ['M4 6h16M4 12h10M4 18h14', 'Markdown as you type', 'Type # for a heading, - for a list or **bold** and it formats instantly. Paste Markdown and it converts.'],
-  ['M8 7l-5 5 5 5M16 7l5 5-5 5', 'Code like a mini IDE', 'Syntax highlighting for 10 languages, line numbers, auto-indent, bracket pairing and comment toggling.'],
-  ['M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11', 'Exam practice built in', 'Write “Q1. (3 marks)” and get a live word-count badge. Hide your answers and test yourself.'],
-  ['M5 19l14-14M7 5h.01M17 19h.01', 'Maths and symbols', 'LaTeX formulas with KaTeX, plus a \\ symbol menu for Ω, μ, °, ², ± and more.'],
-  ['M12 21a9 9 0 1 0 0-18zM12 3a9 9 0 0 1 0 18', 'Calm, rounded themes', 'Dark, light and paper themes. The toolbar hides until you need it, and focus mode dims everything else.'],
-  ['M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2', 'History and backups', 'Automatic version history, undo for everything, and one-click .zip backups of every note.'],
-  ['M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z', 'Private by design', 'No account and no upload. Your notes are stored in your own browser and never leave your device.'],
-  ['M12 3v12M7 10l5 5 5-5M5 21h14', 'Works offline', 'Install it as an app. After the first visit it opens without an internet connection.'],
+  ['Type', 'Markdown as you type', 'Type # for a heading, - for a list or **bold** and it formats instantly. Paste Markdown and it converts.'],
+  ['CodeXml', 'Code like a mini IDE', 'Syntax highlighting for 10 languages, line numbers, auto-indent, bracket pairing and comment toggling.'],
+  ['ClipboardCheck', 'Exam practice built in', 'Write “Q1. (3 marks)” and get a live word-count badge. Hide your answers and test yourself.'],
+  ['Sigma', 'Maths and symbols', 'LaTeX formulas with KaTeX, plus a \\ symbol menu for Ω, μ, °, ², ± and more.'],
+  ['Palette', 'Calm, rounded themes', 'Dark, light and paper themes. The toolbar hides until you need it, and focus mode dims everything else.'],
+  ['History', 'History and backups', 'Automatic version history, undo for everything, and one-click .zip backups of every note.'],
+  ['ShieldCheck', 'Private by design', 'No account and no upload. Your notes are stored in your own browser and never leave your device.'],
+  ['WifiOff', 'Works offline', 'Install it as an app. After the first visit it opens without an internet connection.'],
 ]
 
 const faq = [
@@ -91,7 +92,7 @@ const jsonld = [
       <div class="grid">
         {features.map(([d, t, p]) => (
           <article class="card">
-            <div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d={d} /></svg></div>
+            <div class="ic" aria-hidden="true"><Icon name={d} /></div>
             <h3>{t}</h3>
             <p>{p}</p>
           </article>

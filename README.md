@@ -47,6 +47,18 @@ public/                        robots.txt, llms.txt, _headers, manifest, service
 
 To change the domain, edit `site` in `astro.config.mjs`, `SITE_URL` in `src/consts.js`, and the URLs in `public/robots.txt` and `public/llms.txt`.
 
+## Analytics (Amplitude, EU)
+
+`src/scripts/analytics.js` loads `@amplitude/unified` after the first interaction or 4 s, so it never slows the first paint. It is built so that no note content leaves the browser:
+
+- Never sent: note text, titles, folder names, headings, search or find terms, download file names, IP addresses
+- On `/app/`: the page title is replaced with "Editor", click tracking is limited to the app's own controls with element text stripped, and form, file-download and frustration capture are off
+- Session Replay masks all text on `/app/` and blocks the editor, sidebar and dialogs
+- Disabled entirely by Global Privacy Control, Do Not Track, or the switch in Settings and on `/privacy/`
+- One custom event: `Opened Editor`, on editor load
+
+Keep the Session Replay privacy settings in the Amplitude dashboard at least as strict as these: remote settings can override them.
+
 ## Deploying
 
 Upload `dist/` to any static host (Cloudflare Pages, Netlify, Vercel, GitHub Pages, S3). Build command `npm run build`, output directory `dist`. `public/_headers` sets long-term caching for hashed assets on Cloudflare Pages and Netlify.
