@@ -135,6 +135,12 @@ body.ol #outline{display:block}
 .menu button:hover,.menu button.sel,#pl button:hover,#pl button.sel{background:var(--tbHov)}
 .menu small,#pl small{color:var(--muted);font-weight:500;font-size:12px}
 .menu hr{border:0;height:1px;background:var(--sep);margin:4px 8px}
+#ai{width:270px}
+#ai .ph{margin:0;padding:8px 14px;font-size:12px;color:var(--muted);white-space:normal}
+#ai label{display:grid;gap:6px;padding:6px 14px;font-size:13px;font-weight:700;color:var(--muted)}
+#ai select{width:100%;background:var(--bar);border:0;border-radius:999px;padding:8px 14px;color:var(--ink);font-size:15px}
+.menu button[hidden]{display:none}
+.pop.menu{max-height:calc(100vh - 80px);overflow-y:auto}
 #menu{width:250px;max-height:330px;overflow-y:auto}
 #set{width:300px;padding:16px;max-height:calc(100vh - 80px);overflow-y:auto}
 #set label{display:grid;gap:6px;margin-bottom:14px;font-size:13px;font-weight:700;color:var(--muted)}

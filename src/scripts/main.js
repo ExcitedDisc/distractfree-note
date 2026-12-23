@@ -1,5 +1,5 @@
 import { analyticsEnabled, analyticsBlockedByBrowser, setAnalyticsEnabled } from './analytics.js';
-import { PanelLeft, Search, TableOfContents, Focus, History, SlidersHorizontal, Download, Plus, X, ChevronUp, ChevronDown, Highlighter, Code, Link, List, ListOrdered, ListChecks, TextQuote, Trash2, Pin, Command, Eye, Undo2, Redo2, KeyboardOff, CircleHelp, Heading1, Heading2, Heading3, Heading, Bold, Italic, Strikethrough, Sigma, Omega, SquareSlash, Moon, Sun, BookOpen } from 'lucide';
+import { PanelLeft, Search, TableOfContents, Focus, History, SlidersHorizontal, Download, Plus, X, ChevronUp, ChevronDown, Highlighter, Code, Link, List, ListOrdered, ListChecks, TextQuote, Trash2, Pin, Command, Eye, Undo2, Redo2, KeyboardOff, CircleHelp, Heading1, Heading2, Heading3, Heading, Bold, Italic, Strikethrough, Sigma, Omega, SquareSlash, Moon, Sun, BookOpen, Sparkles } from 'lucide';
 const $=i=>document.getElementById(i),ed=$('ed'),wrap=$('wrap'),tb=$('tb'),root=document.documentElement,B=document.body;
 const MAC=/Mac|iP(hone|ad)/.test(navigator.platform),MK=MAC?'⌘':'Ctrl';
 const toastEl=$('toast'),tmsg=$('tmsg'),tact=$('tact');let tt;
@@ -23,7 +23,7 @@ const okUrl=u=>/^(https?:|mailto:|#|\/)/i.test(u);
 const plain=h=>h.replace(/<[^>]+>/g,' ').replace(/&nbsp;/g,' ').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&');
 const plainBlocks=h=>plain(h.replace(/<\/(p|h\d|li|div|pre|blockquote|tr)>|<br\s*\/?>/gi,'\n'));
 
-const I={menu:PanelLeft,find:Search,outline:TableOfContents,focus:Focus,hist:History,set:SlidersHorizontal,exp:Download,plus:Plus,x:X,up:ChevronUp,down:ChevronDown,mark:Highlighter,code:Code,link:Link,ul:List,ol:ListOrdered,task:ListChecks,quote:TextQuote,trash:Trash2,pin:Pin,cmd:Command,eye:Eye,undo:Undo2,redo:Redo2,kbd:KeyboardOff,help:CircleHelp,h1:Heading1,h2:Heading2,h3:Heading3,heading:Heading,bold:Bold,italic:Italic,strike:Strikethrough,sigma:Sigma,omega:Omega,slash:SquareSlash,dark:Moon,light:Sun,paper:BookOpen};
+const I={menu:PanelLeft,find:Search,outline:TableOfContents,focus:Focus,hist:History,set:SlidersHorizontal,exp:Download,plus:Plus,x:X,up:ChevronUp,down:ChevronDown,mark:Highlighter,code:Code,link:Link,ul:List,ol:ListOrdered,task:ListChecks,quote:TextQuote,trash:Trash2,pin:Pin,cmd:Command,eye:Eye,undo:Undo2,redo:Redo2,kbd:KeyboardOff,help:CircleHelp,h1:Heading1,h2:Heading2,h3:Heading3,heading:Heading,bold:Bold,italic:Italic,strike:Strikethrough,sigma:Sigma,omega:Omega,slash:SquareSlash,dark:Moon,light:Sun,paper:BookOpen,ai:Sparkles};
 const svg=n=>`<svg class="lc" viewBox="0 0 24 24" aria-hidden="true">${(n||[]).map(([t,a])=>`<${t} ${Object.entries(a).map(([k,v])=>`${k}="${v}"`).join(' ')}/>`).join('')}</svg>`;
 document.querySelectorAll('[data-i]').forEach(b=>{if(I[b.dataset.i])b.innerHTML=svg(I[b.dataset.i])});
 
@@ -37,9 +37,15 @@ const inl=s=>{
   return s.replace(/\u0001(\d+)\u0001/g,(m,i)=>T[i]);
 };
 const mdToHtml=src=>{
-  const lines=src.replace(/\r/g,'').split('\n'),out=[];let L=null;
-  const close=()=>{if(L){out.push(L==='ol'?'</ol>':'</ul>');L=null}};
-  const open=k=>{if(L!==k){close();out.push(k==='task'?'<ul class="task">':`<${k}>`);L=k}};
+  const lines=src.replace(/\r/g,'').split('\n'),out=[],L=[];
+  const shut=()=>out.push(L.pop().k==='ol'?'</ol>':'</ul>'),close=()=>{while(L.length)shut()};
+  const open=(k,line)=>{
+    const n=line.match(/^\s*/)[0].replace(/\t/g,'    ').length;
+    while(L.length>1&&n<L[L.length-1].n)shut();
+    const top=L[L.length-1],deeper=top&&n>top.n+1;
+    if(top&&!deeper&&top.k!==k)shut();
+    if(!L.length||deeper||top.k!==k){out.push(k==='task'?'<ul class="task">':`<${k}>`);L.push({k,n})}
+  };
   const row=l=>l.trim().replace(/^\||\|$/g,'').split(/(?<!\\)\|/).map(c=>inl(c.trim().replace(/\\\|/g,'|')));
   for(let i=0;i<lines.length;i++){
     const line=lines[i];let m;
@@ -49,12 +55,12 @@ const mdToHtml=src=>{
       out.push(`<table><thead><tr>${h.map(c=>`<th>${c||'<br>'}</th>`).join('')}</tr></thead><tbody>${rest.map(r=>`<tr>${r.map(c=>`<td>${c||'<br>'}</td>`).join('')}</tr>`).join('')}</tbody></table>`)}
     else if(/^\s*([-*_])(\s*\1){2,}\s*$/.test(line)){close();out.push('<hr>')}
     else if(m=line.match(/^(#{1,6})\s+(.*)/)){close();const n=Math.min(3,m[1].length);out.push(`<h${n}>${inl(m[2])||'<br>'}</h${n}>`)}
-    else if(m=line.match(/^\s*[-*+]\s+\[([ xX])\]\s*(.*)/)){open('task');out.push(`<li data-checked="${m[1]!==' '}">${inl(m[2])||'<br>'}</li>`)}
-    else if(m=line.match(/^\s*[-*+]\s+(.*)/)){open('ul');out.push(`<li>${inl(m[1])||'<br>'}</li>`)}
-    else if(m=line.match(/^\s*\d+[.)]\s+(.*)/)){open('ol');out.push(`<li>${inl(m[1])||'<br>'}</li>`)}
+    else if(m=line.match(/^\s*[-*+]\s+\[([ xX])\]\s*(.*)/)){open('task',line);out.push(`<li data-checked="${m[1]!==' '}">${inl(m[2])||'<br>'}</li>`)}
+    else if(m=line.match(/^\s*[-*+]\s+(.*)/)){open('ul',line);out.push(`<li>${inl(m[1])||'<br>'}</li>`)}
+    else if(m=line.match(/^\s*\d+[.)]\s+(.*)/)){open('ol',line);out.push(`<li>${inl(m[1])||'<br>'}</li>`)}
     else if(m=line.match(/^>\s?(.*)/)){close();out.push(`<blockquote>${inl(m[1])||'<br>'}</blockquote>`)}
     else if(!line.trim()){let j=i+1;while(j<lines.length&&!lines[j].trim())j++;const nx=lines[j]||'';
-      const k=/^\s*[-*+]\s+\[[ xX]\]/.test(nx)?'task':/^\s*[-*+]\s/.test(nx)?'ul':/^\s*\d+[.)]\s/.test(nx)?'ol':null;if(k!==L)close()}
+      const k=/^\s*[-*+]\s+\[[ xX]\]/.test(nx)?'task':/^\s*[-*+]\s/.test(nx)?'ul':/^\s*\d+[.)]\s/.test(nx)?'ol':null;if(!k||(L[0]?.k!==k&&!/^\s{2,}/.test(nx)))close()}
     else{close();out.push(`<p>${inl(line)}</p>`)}
   }
   close();return out.join('').replace(/<\/blockquote><blockquote>/g,'<br>');
@@ -769,7 +775,7 @@ $('ccopy').onclick=()=>{if(cbPre){const t=codeText(cbPre);(navigator.clipboard?.
 let ac;
 const click=k=>{try{ac=ac||new AudioContext();const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=k==='Enter'?700:k==='Backspace'?1000:1400+Math.random()*500;g.gain.setValueAtTime(.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+.045);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.05)}catch{}};
 const shortcuts={'#':'h1','##':'h2','###':'h3','-':'insertUnorderedList','*':'insertUnorderedList','1.':'insertOrderedList','>':'quote','[]':'task','[ ]':'task','```':'pre','---':'hr','—':'hr','–-':'hr'};
-let lastSc=null,plainPaste=false;
+let lastSc=null,plainPaste=false,pasting=false;
 ed.addEventListener('keydown',e=>{
   const mod=e.ctrlKey||e.metaKey,k=e.key.toLowerCase();
   if(B.classList.contains('quiz')&&!mod)return;
@@ -820,7 +826,7 @@ ed.addEventListener('keydown',e=>{
 const LIVE=[[/\*\*([^*\s](?:[^*]*[^*\s])?)\*\*$/,'b'],[/__([^_\s](?:[^_]*[^_\s])?)__$/,'b'],[/(?:^|[^*\w])\*([^*\s](?:[^*]*[^*\s])?)\*$/,'i'],[/(?:^|[^_\w])_([^_\s](?:[^_]*[^_\s])?)_$/,'i'],[/`([^`]+)`$/,'code'],[/~~([^~\s](?:[^~]*[^~\s])?)~~$/,'strike'],[/==([^=\s](?:[^=]*[^=\s])?)==$/,'mark']];
 const replaceBefore=(n,o,k,txt)=>{const r=document.createRange();r.setStart(n,o-k);r.setEnd(n,o);const s=sel();s.removeAllRanges();s.addRange(r);ex('insertText',txt)};
 const transform=e=>{
-  if(e.inputType!=='insertText'||!e.data)return;
+  if(e.inputType!=='insertText'||!e.data||pasting)return;
   const s=sel();if(!s.isCollapsed||!s.rangeCount)return;const n=s.anchorNode,o=s.anchorOffset;
   if(n.nodeType!==3||n.parentElement.closest('code,pre,.math'))return;
   const before=n.data.slice(0,o),d=e.data;
@@ -860,11 +866,11 @@ ed.addEventListener('click',e=>{
   if(li&&e.target===li&&e.clientX-li.getBoundingClientRect().left<28){manual(()=>{li.dataset.checked=li.dataset.checked!=='true'});schedule();return}
   const a=e.target.closest('a');if(a&&(e.ctrlKey||e.metaKey))window.open(a.href,'_blank','noopener');
 });
-const MDRE=/(^|\n)\s*(#{1,6}\s|[-*+]\s|\d+[.)]\s|>\s?|```|\|.*\|)|\*\*[^*\n]+\*\*|`[^`\n]+`|~~[^~\n]+~~|==[^=\n]+==|\[[^\]\n]+\]\([^)\s]+\)|\\[*_`#|]/;
+const MDRE=/(^|\n)\s*(#{1,6}\s|[-*+]\s|\d+[.)]\s|>\s?|```|\|.*\|)|\*\*[^*\n]+\*\*|(?:^|[^*\w])\*[^*\s](?:[^*\n]*[^*\s])?\*(?![*\w])|`[^`\n]+`|~~[^~\n]+~~|==[^=\n]+==|\[[^\]\n]+\]\([^)\s]+\)|\\[*_`#|]/;
 ed.addEventListener('paste',e=>{
   e.preventDefault();
   const t=e.clipboardData.getData('text/plain').replace(/\r/g,'');
-  if(plainPaste||up('PRE')||!S.auto||!MDRE.test(t)){plainPaste=false;ex('insertText',t);return}
+  if(plainPaste||up('PRE')||!S.auto||!MDRE.test(t)){plainPaste=false;pasting=true;ex('insertText',t);pasting=false;return}
   const block=t.includes('\n')||/^\s*(#{1,6}\s|[-*+]\s|\d+[.)]\s|>|```|\|)/.test(t);
   manual(()=>{ex('insertHTML',block?mdToHtml(t):inl(t));normalize();fix();renderMath()});
   refreshSoon();schedule();
@@ -973,13 +979,65 @@ $('setBtn').onclick=()=>openPop($('set'),$('setBtn'));
 const fname=()=>(titleOf(doc()).replace(/[^\w\- ]/g,'').trim().slice(0,50)||'untitled');
 const saveBlob=(name,blob)=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1500)};
 const download=(ext,data,type='text/plain')=>saveBlob(fname()+'.'+ext,new Blob([data],{type:type+';charset=utf-8'}));
-const htmlExport=()=>{
-  const c=cleanClone();c.removeAttribute('id');c.removeAttribute('contenteditable');c.removeAttribute('spellcheck');c.removeAttribute('class');
+const exportClone=async()=>{
+  const c=cleanClone();for(const a of ['id','contenteditable','spellcheck','class'])c.removeAttribute(a);
   c.querySelectorAll('[contenteditable]').forEach(n=>n.removeAttribute('contenteditable'));
+  return c;
+};
+const htmlExport=async()=>{
+  const c=await exportClone();
   const m=c.querySelector('.math')?`<link rel="stylesheet" href="${KV}katex.min.css">`:'';
   return `<!DOCTYPE html><html lang="${esc(S.lang)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(titleOf(doc()))}</title>${m}<style>body{max-width:760px;margin:48px auto;padding:0 20px;font:17px/1.7 system-ui,sans-serif;color:#222}h1,h2,h3{line-height:1.25}code,pre{font-family:ui-monospace,Menlo,Consolas,monospace;background:#f3f1ec;border-radius:6px}code{padding:.1em .4em;font-size:.9em}pre{padding:14px 18px;white-space:pre;overflow-x:auto}blockquote{margin:0;padding:.4em 1em;background:#f5f5f5;border-radius:12px;color:#555}mark{background:#ffe58a}table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:6px 10px;text-align:left}ul.task{list-style:none;padding-left:.2em}ul.task li::before{content:"☐ "}ul.task li[data-checked=true]::before{content:"☑ "}ul.task li[data-checked=true]{color:#888;text-decoration:line-through}hr{border:0;border-top:2px solid #ddd}</style></head><body>${c.innerHTML.replace(/​/g,'')}</body></html>`;
 };
-const copyText=t=>{(navigator.clipboard?.writeText(t)||Promise.reject()).then(()=>toast('Markdown copied'),()=>{const ta=document.createElement('textarea');ta.value=t;document.body.append(ta);ta.select();document.execCommand('copy');ta.remove();toast('Markdown copied')})};
+const copySync=t=>{const r=keepSel(),ta=document.createElement('textarea');ta.value=t;ta.style.cssText='position:fixed;top:0;opacity:0';document.body.append(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch{}ta.remove();if(r)restoreSel(r);return ok};
+const copyText=(t,msg='Markdown copied')=>{(navigator.clipboard?.writeText(t)||Promise.reject()).then(()=>toast(msg),()=>toast(copySync(t)?msg:'Could not copy'))};
+// Google Docs, Word and Notion read the HTML; plain-text apps get Markdown.
+const copyRich=()=>{
+  const html=(async()=>{
+    const c=await exportClone();
+    c.querySelectorAll('.math').forEach(m=>m.replaceWith('$'+m.dataset.tex+'$'));
+    c.querySelectorAll('ul.task>li').forEach(li=>li.prepend(li.dataset.checked==='true'?'☑ ':'☐ '));
+    c.querySelectorAll('table').forEach(t=>{t.border='1';t.style.borderCollapse='collapse'});
+    return new Blob([c.innerHTML.replace(/\u200b/g,'')],{type:'text/html'});
+  })();
+  if(!window.ClipboardItem||!navigator.clipboard?.write)return copyText(toMd(ed));
+  navigator.clipboard.write([new ClipboardItem({'text/html':html,'text/plain':new Blob([toMd(ed)],{type:'text/plain'})})]).then(()=>toast('Copied with formatting'),()=>copyText(toMd(ed)));
+};
+const share=()=>navigator.share({title:titleOf(doc()),text:toMd(ed)}).catch(e=>{if(e.name!=='AbortError')toast('Could not share this note')});
+const saveDocx=async()=>{
+  try{const {docxFiles}=await import('./docx.js');saveBlob(fname()+'.docx',new Blob([makeZip(await docxFiles(cleanClone(),{title:titleOf(doc()),codeText}))],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}))}
+  catch{toast('Could not create the Word file')}
+};
+
+// send to an AI service: always copied, and prefilled when the service supports it and the link is short enough
+const AI={claude:['Claude','https://claude.ai/new','q'],chatgpt:['ChatGPT','https://chatgpt.com/','q'],gemini:['Gemini','https://gemini.google.com/app'],perplexity:['Perplexity','https://www.perplexity.ai/','q']};
+const AI_MAX=6000;
+const PROMPTS={
+  none:['Just the note',''],
+  sum:['Summarise it','Summarise the note below in a few short bullet points, then list anything that looks wrong or missing.'],
+  quiz:['Quiz me on it','Quiz me on the note below. Ask one question at a time, wait for my answer, then tell me what I got right and what I missed.'],
+  mark:['Mark my answers','The note below has exam questions with the marks available, followed by my answers. Mark each answer out of the marks shown, explain where I lost marks and show how to improve it.'],
+  simple:['Explain it simply','Explain the note below in simple words with an everyday example for each main idea.']
+};
+let aiSel=null;
+const aiText=()=>{
+  let md;if(aiSel){const d=document.createElement('div');d.append(aiSel.cloneContents());md=toMd(d)}else{const n=doc().name;md=(n?`# ${n}\n\n`:'')+toMd(ed)}
+  const p=(PROMPTS[S.ai]||PROMPTS.none)[1];return (p?p+'\n\n---\n\n':'')+md.trim();
+};
+const sendAI=k=>{
+  const [name,url,param]=AI[k],t=aiText();closePops();saveNow();
+  if(!count(t)){toast('Write something first');return}
+  const copied=copySync(t),q=encodeURIComponent(t),fill=param&&q.length<=AI_MAX;
+  window.open(url+(fill?`?${param}=${q}`:''),'_blank','noopener,noreferrer');
+  toast(!copied?(fill?`Opened ${name}`:'Could not copy the note: use Copy as Markdown'):fill?`Opened ${name}. If the box is empty, press ${MK}+V`:`Copied. Press ${MK}+V in ${name}`);
+};
+const openAI=()=>{const r=keepSel();aiSel=r&&!r.collapsed?r:null;$('aiWhat').textContent=aiSel?'Send the selected text to':'Send this note to';openPop($('ai'),$('aiBtn'))};
+$('aiP').innerHTML=Object.entries(PROMPTS).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('');
+$('aiP').value=PROMPTS[S.ai]?S.ai:'none';
+$('aiP').onchange=e=>{S.ai=e.target.value;saveSet()};
+$('ai').onclick=e=>{const k=e.target.closest('button')?.dataset.ai;if(k)sendAI(k)};
+$('aiBtn').onclick=openAI;
+$('shareBtn').hidden=!navigator.share;
 
 let fh=null,fhDoc=null;
 const updLink=()=>{const on=fh&&fhDoc===cur;$('linkBtn').textContent=on?`Stop auto-saving to ${fh.name}`:'Auto-save to a file on disk…';$('fstat').textContent=on?'↻ '+fh.name:''};
@@ -998,7 +1056,7 @@ const makeZip=files=>{
   const enc=new TextEncoder(),parts=[],cd=[],d=new Date();let off=0;
   const dt=((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate(),tm=(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1);
   for(const f of files){
-    const nm=enc.encode(f.name),data=enc.encode(f.text),crc=crc32(data);
+    const nm=enc.encode(f.name),data=f.data||enc.encode(f.text),crc=crc32(data);
     const h=new DataView(new ArrayBuffer(30));
     [[0,0x04034b50,4],[4,20,2],[6,0x0800,2],[8,0,2],[10,tm,2],[12,dt,2],[14,crc,4],[18,data.length,4],[22,data.length,4],[26,nm.length,2],[28,0,2]].forEach(([o,v,s])=>s===4?h.setUint32(o,v,true):h.setUint16(o,v,true));
     const c=new DataView(new ArrayBuffer(46));
@@ -1060,8 +1118,11 @@ const expo=a=>{
   closePops();saveNow();
   if(a==='md')download('md',toMd(ed),'text/markdown');
   else if(a==='txt')download('txt',textOf());
-  else if(a==='html')download('html',htmlExport(),'text/html');
+  else if(a==='html')htmlExport().then(h=>download('html',h,'text/html'));
+  else if(a==='docx')saveDocx();
   else if(a==='copy')copyText(toMd(ed));
+  else if(a==='rich')copyRich();
+  else if(a==='share')share();
   else if(a==='print'){if(B.classList.contains('quiz'))toggleQuiz(false);setTimeout(()=>window.print(),50)}
   else if(a==='link')linkFile();
   else if(a==='open'||a==='import')fileIn.click();
@@ -1078,6 +1139,8 @@ const commandList=()=>[
   ['Set folder for this note','',setFolder],['Pin / unpin this note','',()=>togglePin()],['Delete this note','',()=>delDoc(cur)],['Expand all folded headings','',unfoldAll],
   ['Insert question','Q + marks',()=>run('question')],['Insert table','',()=>run('table')],['Insert maths','LaTeX',()=>run('math')],['Insert code block','',()=>run('pre')],['Insert divider','',()=>run('hr')],['Insert checklist','',()=>run('task')],
   ['Save as Markdown (.md)',MK+'+S',()=>expo('md')],['Save as plain text (.txt)','',()=>expo('txt')],['Save as web page (.html)','',()=>expo('html')],['Copy as Markdown','',()=>expo('copy')],['Print / save as PDF','',()=>expo('print')],
+  ['Save as Word (.docx)','',()=>expo('docx')],['Copy with formatting','for Docs, Word, Notion',()=>expo('rich')],...(navigator.share?[['Share this note','',()=>expo('share')]]:[]),
+  ...Object.entries(AI).map(([k,v])=>['Send to '+v[0],'AI',()=>{const r=keepSel();aiSel=r&&!r.collapsed?r:null;sendAI(k)}]),
   ['Auto-save to a file on disk','',linkFile],['Back up all notes (.zip)','',backupAll],['Import notes (.zip, .md, .txt)','',()=>fileIn.click()],['Keyboard shortcuts',MK+'+/',()=>openKeys()],['Guides and help','',()=>{saveNow();location.href='/guides/'}],['Home page','',()=>{saveNow();location.href='/?home'}]
 ];
 const palRender=()=>{

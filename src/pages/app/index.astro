@@ -33,7 +33,8 @@ import Seo from '../../components/Seo.astro';
 <button class="ib" id="quizBtn" data-i="eye" title="Self-test: hide answers"></button>
 <button class="ib hm" id="focusBtn" data-i="focus" title="Focus mode (Ctrl+Shift+F)"></button>
 <button class="ib hm" id="histBtn" data-i="hist" title="Version history"></button>
-<button class="ib hm" id="expBtn" data-i="exp" title="Export"></button>
+<button class="ib" id="aiBtn" data-i="ai" title="Send to Claude, ChatGPT, Gemini…"></button>
+<button class="ib" id="expBtn" data-i="exp" title="Export"></button>
 <a class="ib" id="helpBtn" href="/guides/" data-i="help" title="Guides and help" aria-label="Guides and help"></a>
 <button class="ib" id="setBtn" data-i="set" title="Settings"></button>
 <button class="ib" id="themeBtn" title="Switch theme"></button>
@@ -105,7 +106,10 @@ import Seo from '../../components/Seo.astro';
 <button data-a="md">Save as Markdown <small>.md</small></button>
 <button data-a="txt">Save as plain text <small>.txt</small></button>
 <button data-a="html">Save as web page <small>.html</small></button>
+<button data-a="docx">Save as Word <small>.docx</small></button>
 <button data-a="copy">Copy as Markdown</button>
+<button data-a="rich">Copy with formatting <small>Docs, Notion</small></button>
+<button data-a="share" id="shareBtn" hidden>Share…</button>
 <button data-a="print">Print / save as PDF</button>
 <hr>
 <button data-a="link" id="linkBtn">Auto-save to a file on disk…</button>
@@ -113,6 +117,16 @@ import Seo from '../../components/Seo.astro';
 <hr>
 <button data-a="backup">Back up all notes <small>.zip</small></button>
 <button data-a="import">Import notes <small>.zip .md .txt</small></button>
+</div>
+<div class="pop menu" id="ai">
+<p class="ph" id="aiWhat">Send this note to</p>
+<button data-ai="claude">Claude</button>
+<button data-ai="chatgpt">ChatGPT</button>
+<button data-ai="gemini">Gemini <small>paste to send</small></button>
+<button data-ai="perplexity">Perplexity</button>
+<hr>
+<label>Ask it to<select id="aiP"></select></label>
+<p class="ph">This copies the text and shares it with the service you pick. Short notes also go in the link, so they appear in your browser history.</p>
 </div>
 <div class="pop" id="set">
 <label>Theme<select id="sTheme"><option value="system">Follow system</option><option value="dark">Dark</option><option value="light">Light</option><option value="paper">Paper</option></select></label>

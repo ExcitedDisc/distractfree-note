@@ -12,7 +12,7 @@ const isApp = location.pathname.startsWith('/app')
 
 // Controls in the editor whose clicks are useful and contain no user content.
 const APP_CONTROLS = [
-  '#bar button', '#bar a', '#tb button', '#mtb button', '#exp button', '#tpl button', '#cbar button', '#tbar button',
+  '#bar button', '#bar a', '#tb button', '#mtb button', '#exp button', '#ai button', '#tpl button', '#cbar button', '#tbar button',
   '#find button', '#hist .hf button', '#set input[type=checkbox]', '#set select', '#keysBtn', '#keys a', '#kClose',
   '#newBtn', '#backupBtn', '#importBtn', '#side .home', '.sl a',
 ]
