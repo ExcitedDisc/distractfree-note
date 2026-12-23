@@ -24,7 +24,7 @@ const aiText=()=>build(A.S.ai);
 const sendAI=async k=>{
   A.closePops();A.saveNow();
   if(!A.count(source())){A.toast('Write something first');return}
-  if(k==='key')return A.need('aikey').then(m=>m.open()).catch(e=>{console.error(e);A.toast('Claude could not start')});
+  if(k==='key')return A.need('aikey').then(m=>m.open()).catch(e=>{console.error(e);A.toast('The AI service could not start')});
   const [name,url,param]=AI[k],t=await review(A,aiText(),name);if(t===null)return;
   const copied=A.copySync(t),q=encodeURIComponent(t),fill=param&&q.length<=AI_MAX;
   window.open(url+(fill?`?${param}=${q}`:''),'_blank','noopener,noreferrer');

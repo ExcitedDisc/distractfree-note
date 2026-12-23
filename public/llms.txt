@@ -9,7 +9,7 @@ Key facts:
 - Import: .md, .txt, .csv, .xlsx, .docx, .zip backups, Obsidian vaults, Notion exports, ChatGPT and Claude chat exports. Export: Markdown, Word (.docx), HTML, plain text, PDF (via print, one or several notes), slideshow, share links, .zip of all notes
 - Tables: paste from Excel or Google Sheets, .csv import, sorting, checkbox/date/select columns and a board view
 - Organising: [[note links]] with backlinks, #tags, nested folders, templates, daily notes and a 30-day trash
-- AI: one click opens a note in Claude, ChatGPT, Gemini or Perplexity; only when the user clicks, after a check for personal details. Optional: Claude with the user's own API key, and on-device summaries and semantic search
+- AI: one click opens a note in Claude, ChatGPT, Gemini or Perplexity; only when the user clicks, after a check for personal details. Optional: answers from any OpenAI- or Anthropic-compatible API the user sets up, and on-device summaries and semantic search
 - Study: spaced-repetition flashcards (FSRS), Anki import and export, timed exams, revision timetables
 - STEM and code: function graphs, scientific calculator, periodic table, Mermaid diagrams, sandboxed JavaScript, Python and SQL
 - Media and planning: PDF reader with highlights, whiteboard, OCR, voice recordings, mind maps, tasks and calendar, focus timer

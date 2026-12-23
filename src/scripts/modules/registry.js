@@ -45,6 +45,6 @@ export const MODS={
   sync:{cat:'io',i:FolderSync,n:'Folder and WebDAV sync',d:'Keeps notes as .md files in a folder, or on your own WebDAV server such as Nextcloud',kb:11,off:true,eager:true,cmds:[['Sync settings','folder, WebDAV','home'],['Sync now','','now']],load:()=>import('./sync.js')},
   docx:{cat:'io',i:FileText,n:'Word export',d:'Save notes as .docx',kb:4,load:()=>import('./docx.js')},
   ai:{cat:'ai',i:Sparkles,n:'Send to AI',d:'Claude, ChatGPT, Gemini and Perplexity, with your own prompts and a check for personal details',kb:6,eager:true,load:()=>import('./ai.js')},
-  aikey:{cat:'ai',i:KeyRound,n:'Ask Claude with an API key',d:'Answers inside the editor. Needs your own key, and sends the text you choose to Anthropic',kb:480,off:true,cmds:[['Ask Claude about this note','API key','open']],load:()=>import('./aikey.js')},
+  aikey:{cat:'ai',i:KeyRound,n:'Ask AI with your own service',d:'Answers inside the editor, from any OpenAI- or Anthropic-compatible address, including local servers',kb:9,off:true,cmds:[['Ask AI about this note','your own service','open'],['AI service settings','address, key, model','settings']],load:()=>import('./aikey.js')},
   localai:{cat:'ai',i:Cpu,n:'On-device AI',d:'Summaries and search by meaning that run in this browser. Downloads models from huggingface.co (23 to 285 MB)',kb:14500,off:true,vendor:'ort',cmds:[['Summarise on this device','','summary'],['Search by meaning','on this device','meaning'],['Delete downloaded AI models','','forget']],load:()=>import('./localai.js')}
 };
