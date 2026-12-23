@@ -31,7 +31,7 @@ src/pages/404.astro            not-found page
 src/layouts/Site.astro         layout for content pages (header, breadcrumbs, footer)
 src/components/Seo.astro       title, description, canonical, Open Graph, Twitter, JSON-LD
 src/scripts/main.js            editor logic
-src/scripts/modules/           optional features, loaded only when ticked in Settings → Modules and analytics
+src/scripts/modules/           optional features, loaded only when switched on under Modules
 src/styles/style.css           editor styles and themes
 src/styles/site.css            content page styles
 src/consts.js                  site name, URL, guide and topic lists, page dates, JSON-LD helpers
@@ -40,9 +40,30 @@ public/                        robots.txt, llms.txt, _headers, manifest, service
 
 ## Modules
 
-`MODS` in `main.js` lists the optional features. Each is a file in `src/scripts/modules/` loaded with `import()`; `eager` ones load at start, the rest on first use. Gate any UI for a module with `data-mod="name"` or `on('name')`. The page tells the service worker which modules are off, and it drops their files from the offline cache (matched by file name, so keep file and module names the same).
+`MODS` in `src/scripts/modules/registry.js` lists the optional features. Each is a file in `src/scripts/modules/` loaded with `import()`; `eager` ones load at start, the rest on first use. Gate any UI for a module with `data-mod="name"` or `on('name')`. The page tells the service worker which modules are off, and it drops files only they use from the offline cache (it finds a module by its `mod-NAME` build file, so keep file and module names the same).
 
-Storage: notes and settings are in `localStorage` (`wb-*`), images in IndexedDB (`dfn-images`). Notes in the trash (`wb-trash`) keep their `wb-d-ID` and `wb-h-ID` keys until they are purged.
+Set `off:true` on heavy modules (over about 100 KB) so they start off. `wb-mods` stores only the user's own choices; `offer('name')` suggests a module when a note needs one that is off.
+
+Other registry fields:
+
+- `cmds`, `slash`: commands and `/` menu items shown before the module loads, as `[title, hint, exportedFunction]`
+- `fence`: code block languages the module draws a preview for, with `preview(text, shadowRoot)`. Previews are never saved, so notes stay plain Markdown
+- `code`: `[label, function, languages]` adds a button to code blocks
+- `vendor`: a folder in `dist/vendor/` to drop from the offline cache with the module
+
+Modules get `api` in `init(api)`. `api.hook('load' | 'save' | 'refresh' | 'mods', fn)` reacts to the editor.
+
+`vendor.mjs` copies files that libraries fetch by name (PDF.js, Tesseract, ONNX Runtime) to `dist/vendor/` at build, so those modules don't work in `npm run dev`; use `npm run build && npm run preview`. Keep every file under 25 MiB for Cloudflare Pages: `astro.config.mjs` points ONNX Runtime at its smaller build for this reason.
+
+Code run from notes (`src/scripts/sandbox.js`) runs in a worker inside a sandboxed iframe with no network and no access to notes.
+
+`sync.js` never overwrites a file or note it hasn't seen: writes are conditional on the version it last read, and a note changed on both sides is kept twice.
+
+Storage (`src/scripts/store.js`): the note index and settings are in `localStorage` (`wb-*`). Note text (`wb-d-ID`) and versions (`wb-h-ID`) are in IndexedDB (`dfn-notes`, store `kv`) and mirrored in memory so `get`/`set` stay synchronous. Each save also goes to a `wb-j-*` key until IndexedDB confirms it, so closing the page can't lose it. Notes from before the move are copied and checked, and the old copies are kept for 30 days. Module data goes in `store.misc`, large files in `store.files` (OPFS). Images are in IndexedDB (`dfn-images`).
+
+Encrypted notes hold `enc1:` + ciphertext (PBKDF2-SHA-256, AES-256-GCM, `src/scripts/crypt.js`); titles, folders and images are not encrypted.
+
+Module screens use `api.view(title, render)`; commands for modules that aren't loaded yet go in `cmds` in the registry. Notes in the trash (`wb-trash`) keep their `wb-d-ID` and `wb-h-ID` keys until they are purged.
 
 ## SEO
 
@@ -62,8 +83,8 @@ To change the domain, edit `site` in `astro.config.mjs`, `SITE_URL` in `src/cons
 - Never sent: note text, titles, folder names, headings, search or find terms, download file names, IP addresses
 - On `/app/`: the page title is replaced with "Editor", click tracking is limited to the app's own controls with element text stripped, and form, file-download and frustration capture are off
 - Session Replay masks all text on `/app/` and blocks the editor, sidebar and dialogs
-- Disabled entirely by Global Privacy Control, Do Not Track, or the tick box in Settings → Modules and analytics and on `/privacy/`
-- Session Replay has its own tick box; when it is off, the recorder is never downloaded
+- Disabled entirely by Global Privacy Control, Do Not Track, or the switch under Modules and on `/privacy/`
+- Session Replay has its own switch; when it is off, the recorder is never downloaded
 - One custom event: `Opened Editor`, on editor load
 
 Keep the Session Replay privacy settings in the Amplitude dashboard at least as strict as these: remote settings can override them.

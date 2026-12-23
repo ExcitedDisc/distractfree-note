@@ -1,0 +1,14 @@
+// Focus timer: work, short breaks and a long break after four rounds.
+let A,h=null,end=0,mode='',left=0,round=0,ac=null;
+const conf=()=>({work:25,rest:5,long:15,...JSON.parse(A.get('wb-pomo')||'{}')});
+const show=()=>{const b=A.$('pomoB');b.hidden=!mode;if(!mode)return;const s=h?Math.max(0,Math.round((end-Date.now())/1000)):left;b.textContent=`${mode==='work'?'Focus':'Break'} ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}${h?'':' · paused'}`;if(h&&!s)done()};
+const beep=()=>{try{ac??=new AudioContext();[0,.25,.5].forEach(t=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=660;g.gain.setValueAtTime(.12,ac.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+t+.2);o.connect(g).connect(ac.destination);o.start(ac.currentTime+t);o.stop(ac.currentTime+t+.2)})}catch{}};
+const go=(m,s)=>{mode=m;end=Date.now()+s*1000;clearInterval(h);h=setInterval(show,500);show()};
+const done=()=>{clearInterval(h);h=null;left=0;beep();const c=conf();if(mode==='work'){round++;const D=JSON.parse(A.get('wb-pomos')||'{}'),k=new Date().toDateString();A.set('wb-pomos',JSON.stringify({[k]:(D[k]||0)+1}));const m=round%4?c.rest:c.long;left=m*60;mode='rest';A.toast(`Focus session done. Take ${m} minutes`,{label:'Start break',fn:()=>go('rest',left)})}else{left=c.work*60;mode='work';A.toast('Break over',{label:'Start focus',fn:()=>go('work',left)})}show()};
+export const toggle=()=>{try{ac??=new AudioContext()}catch{}if(h){left=Math.max(1,Math.round((end-Date.now())/1000));clearInterval(h);h=null;show()}else if(mode)go(mode,left);else go('work',conf().work*60)};
+export const openTimer=()=>A.view('Focus timer',el=>{const c=conf(),n=JSON.parse(A.get('wb-pomos')||'{}')[new Date().toDateString()]||0;
+  el.innerHTML=`<p>${n} session${n===1?'':'s'} finished today.</p><div class="acts"><button class="pill pri" data-a="go">${h?'Pause':mode?'Resume':'Start focus'}</button>${mode?'<button class="pill" data-a="stop">Stop</button><button class="pill" data-a="skip">Skip to next</button>':''}</div><div class="acts">${[['work','Focus'],['rest','Break'],['long','Long break']].map(([k,t])=>`<label>${t} <input type="number" min="1" max="180" data-k="${k}" value="${c[k]}"> min</label>`).join('')}</div>`;
+  el.onchange=e=>{const v=Math.round(+e.target.value);if(v>0&&v<=180)A.set('wb-pomo',JSON.stringify({...conf(),[e.target.dataset.k]:v}))};
+  el.onclick=e=>{const a=e.target.dataset.a;if(!a)return;if(a==='go')toggle();else if(a==='stop'){clearInterval(h);h=null;mode='';show()}else{clearInterval(h);h=null;mode==='work'?go('rest',conf().rest*60):go('work',conf().work*60)}if(a==='stop')openTimer();else A.$('mp').close()}});
+export const clear=()=>{clearInterval(h);h=null;mode='';show()};
+export const init=a=>{A=a;A.$('pomoB').onclick=openTimer;A.hook('mods',()=>{if(!A.on('pomodoro'))clear()})};
