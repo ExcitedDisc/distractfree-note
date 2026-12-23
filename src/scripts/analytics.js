@@ -19,7 +19,7 @@ const APP_CONTROLS = [
 ]
 
 // Everything that can show a note's content, title, folder, headings or search terms.
-const PRIVATE_SELECTORS = ['title', '#ed', '#title', '#folderBtn', '#stat', '#docs', '#q', '#outline', '#find', '#hist', '#pal', '#menu', '#dlg', '#tb', '#cbar', '#board', '#dp', '#tags', '#tplU', '#trash']
+const PRIVATE_SELECTORS = ['title', '#ed', '#title', '#folderBtn', '#stat', '#docs', '#q', '#outline', '#find', '#hist', '#pal', '#menu', '#dlg', '#tb', '#cbar', '#board', '#dp', '#tags', '#tplU', '#trash', '#mp']
 
 const STRIP_ON_APP = /Element (Text|Aria Label|Attributes|Hierarchy|Parent Label)|Message|File Name|Link Text/i
 

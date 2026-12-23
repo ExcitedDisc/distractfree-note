@@ -232,6 +232,11 @@ dialog::backdrop{background:#0009}
 #mods input{appearance:none;position:relative;width:46px;height:26px;margin:0;flex:none;border-radius:999px;background:var(--box);cursor:inherit;transition:background .15s}
 #mods input::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0006;transition:transform .15s}
 #mods input:checked{background:var(--acc)}#mods input:checked::after{transform:translateX(20px)}#mods input:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+#mp{width:min(560px,94vw);max-height:88vh;padding:22px;overflow-y:auto}#mp.wide{width:min(1200px,96vw);height:90vh}#mp .mh b{flex:1;font-size:17px;color:var(--strong)}
+#mp h3{margin:16px 0 6px;font-size:14px;color:var(--strong)}#mp p{margin:0 0 8px;font-size:14px;color:var(--muted)}#mp label{font-size:14px}
+#mp :is(select,input:not([type=checkbox],[type=range],[type=color]),textarea){border:0;border-radius:14px;background:var(--bar);color:var(--ink);padding:8px 12px;font-size:15px;outline-offset:2px}#mp .pill:not(.pri,.on){background:var(--bar)}
+.acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:6px 0 10px}.meter{height:10px;margin:6px 0;border-radius:999px;background:var(--bar);overflow:hidden}.meter i{display:block;height:100%;background:var(--acc)}.meter i.full{background:var(--bad)}
+#lock{display:none;text-align:center;padding:18vh 20px}body.locked #lock{display:block}body.locked :is(#ed,#outline){display:none}.dt .lc{width:13px;height:13px;margin-right:5px;vertical-align:-1px}
 #modsBtn2{display:flex;align-items:center;gap:7px;height:34px;padding:0 6px 0 12px;margin:0 4px;border:0;border-radius:999px;background:var(--actBg);color:var(--act);font-size:13px;font-weight:800}#modsBtn2:hover{box-shadow:0 0 0 2px var(--acc)}
 #modsBtn2 i{display:grid}#modsBtn2 svg{width:17px;height:17px}#modsBtn2 b{min-width:22px;padding:2px 6px;border-radius:999px;background:var(--card);font-size:12px;text-align:center}
 @media (max-width:900px){#modsBtn2 span{display:none}}

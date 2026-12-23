@@ -1,9 +1,11 @@
 // Optional features. eager modules load at start; the rest load the first time they are used.
 // off:true marks heavy modules, which stay off until the user turns them on.
-import { Code, Sigma, GraduationCap, Sparkles, FileText, Image, Link, Columns3 } from 'lucide';
+import { Code, Sigma, GraduationCap, Sparkles, FileText, Image, Link, Columns3, LockKeyhole, HardDrive } from 'lucide';
 
-export const CATS={write:'Writing and notes',study:'Study',stem:'Maths and science',dev:'Programming',media:'Media',io:'Import and export',ai:'AI'};
+export const CATS={store:'Storage and privacy',write:'Writing and notes',study:'Study',stem:'Maths and science',dev:'Programming',media:'Media',io:'Import and export',ai:'AI'};
 export const MODS={
+  backup:{cat:'store',i:HardDrive,n:'Storage and backups',d:'Automatic backups to a folder, encrypted backups and space used',kb:3,eager:true,load:()=>import('./backup.js')},
+  vault:{cat:'store',i:LockKeyhole,n:'Encrypted notes',d:'Lock chosen notes with a password. Locks itself when you’re away',kb:3,cmds:[['Encrypt or decrypt this note','password','toggle']],load:()=>import('./vault.js')},
   links:{cat:'write',i:Link,n:'Links and tags',d:'[[Note links]], what links here, and #tags in the sidebar',kb:2,eager:true,load:()=>import('./links.js')},
   board:{cat:'write',i:Columns3,n:'Board view',d:'Shows a table as cards you can drag between columns',kb:2,load:()=>import('./board.js')},
   exam:{cat:'study',i:GraduationCap,n:'Exam practice',d:'Word-count badges, self-test and question templates',kb:1,eager:true,load:()=>import('./exam.js')},

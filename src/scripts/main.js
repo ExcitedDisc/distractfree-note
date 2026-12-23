@@ -1,16 +1,19 @@
 import { analyticsEnabled, analyticsBlockedByBrowser, setAnalyticsEnabled, replayEnabled, setReplayEnabled } from './analytics.js';
 import { MODS, CATS } from './modules/registry.js';
-import { PanelLeft, Search, TableOfContents, Focus, History, SlidersHorizontal, Download, Plus, X, ChevronUp, ChevronDown, Highlighter, Code, Link, List, ListOrdered, ListChecks, TextQuote, Trash2, Pin, Command, Eye, Undo2, Redo2, KeyboardOff, CircleHelp, Heading1, Heading2, Heading3, Heading, Bold, Italic, Strikethrough, Sigma, Omega, SquareSlash, Moon, Sun, BookOpen, Sparkles, GripVertical, ChevronRight, Blocks } from 'lucide';
+import * as store from './store.js';
+import { PanelLeft, Search, TableOfContents, Focus, History, SlidersHorizontal, Download, Plus, X, ChevronUp, ChevronDown, Highlighter, Code, Link, List, ListOrdered, ListChecks, TextQuote, Trash2, Pin, Command, Eye, Undo2, Redo2, KeyboardOff, CircleHelp, Heading1, Heading2, Heading3, Heading, Bold, Italic, Strikethrough, Sigma, Omega, SquareSlash, Moon, Sun, BookOpen, Sparkles, GripVertical, ChevronRight, Blocks, Lock } from 'lucide';
 const $=i=>document.getElementById(i),ed=$('ed'),wrap=$('wrap'),tb=$('tb'),root=document.documentElement,B=document.body;
 const MAC=/Mac|iP(hone|ad)/.test(navigator.platform),MK=MAC?'⌘':'Ctrl';
 const toastEl=$('toast'),tmsg=$('tmsg'),tact=$('tact');let tt;
 const hideToast=()=>toastEl.classList.remove('on');
 const toast=(m,act)=>{tmsg.textContent=m;tact.hidden=!act;if(act){tact.textContent=act.label;tact.onclick=()=>{hideToast();act.fn()}}toastEl.classList.add('on');clearTimeout(tt);tt=setTimeout(hideToast,act?7000:2600)};
-const get=(k,d=null)=>{try{const v=localStorage.getItem(k);return v===null?d:v}catch{return d}};
+if(!await store.boot()){B.innerHTML='<p style="margin:20vh auto;max-width:420px;padding:20px">Your notes are safe, but this browser couldn’t open them. Close other tabs of the editor, then <a href="">reload</a>.</p>';throw new Error('Note storage could not be opened')}
+const get=(k,d=null)=>{try{const v=store.isBig(k)?store.read(k):localStorage.getItem(k);return v===null?d:v}catch{return d}};
 // when storage is full, the oldest note in the trash makes room first
 const dropOldest=()=>{const T=getJ('wb-trash',[]);if(!T.length)return false;const x=T.shift();del('wb-d-'+x.d.id);del('wb-h-'+x.d.id);try{localStorage.setItem('wb-trash',JSON.stringify(T))}catch{}return true};
-const set=(k,v,room=true)=>{for(;;){try{localStorage.setItem(k,v);return true}catch{if(room&&dropOldest())continue;toast('Browser storage is full: back up, then delete some notes');return false}}};
-const del=k=>{try{localStorage.removeItem(k)}catch{}};
+const set=(k,v,room=true)=>{if(store.isBig(k))return store.save(k,v);for(;;){try{localStorage.setItem(k,v);return true}catch{if(store.dropCopies()||room&&dropOldest())continue;toast('Browser storage is full: back up, then delete some notes');return false}}};
+const del=k=>{if(store.isBig(k))return store.drop(k);try{localStorage.removeItem(k)}catch{}};
+store.setErrorHandler(async e=>{if(e?.name==='QuotaExceededError'&&dropOldest())return true;savedUI('err');toast('Could not save: this device may be out of space. Back up your notes');return false});
 const getJ=(k,d)=>{try{return JSON.parse(get(k))??d}catch{return d}};
 const setJ=(k,v,room)=>set(k,JSON.stringify(v),room);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -26,7 +29,7 @@ const okUrl=u=>/^(https?:|mailto:|#|\/)/i.test(u);
 const plain=h=>h.replace(/<[^>]+>/g,' ').replace(/&nbsp;/g,' ').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&');
 const plainBlocks=h=>plain(h.replace(/<\/(p|h\d|li|div|pre|blockquote|tr)>|<br\s*\/?>/gi,'\n'));
 
-const I={menu:PanelLeft,find:Search,outline:TableOfContents,focus:Focus,hist:History,set:SlidersHorizontal,exp:Download,plus:Plus,x:X,up:ChevronUp,down:ChevronDown,mark:Highlighter,code:Code,link:Link,ul:List,ol:ListOrdered,task:ListChecks,quote:TextQuote,trash:Trash2,pin:Pin,cmd:Command,eye:Eye,undo:Undo2,redo:Redo2,kbd:KeyboardOff,help:CircleHelp,h1:Heading1,h2:Heading2,h3:Heading3,heading:Heading,bold:Bold,italic:Italic,strike:Strikethrough,sigma:Sigma,omega:Omega,slash:SquareSlash,dark:Moon,light:Sun,paper:BookOpen,ai:Sparkles,grip:GripVertical,chev:ChevronRight,mods:Blocks};
+const I={menu:PanelLeft,find:Search,outline:TableOfContents,focus:Focus,hist:History,set:SlidersHorizontal,exp:Download,plus:Plus,x:X,up:ChevronUp,down:ChevronDown,mark:Highlighter,code:Code,link:Link,ul:List,ol:ListOrdered,task:ListChecks,quote:TextQuote,trash:Trash2,pin:Pin,cmd:Command,eye:Eye,undo:Undo2,redo:Redo2,kbd:KeyboardOff,help:CircleHelp,h1:Heading1,h2:Heading2,h3:Heading3,heading:Heading,bold:Bold,italic:Italic,strike:Strikethrough,sigma:Sigma,omega:Omega,slash:SquareSlash,dark:Moon,light:Sun,paper:BookOpen,ai:Sparkles,grip:GripVertical,chev:ChevronRight,mods:Blocks,lock:Lock};
 const svg=n=>`<svg class="lc" viewBox="0 0 24 24" aria-hidden="true">${(n||[]).map(([t,a])=>`<${t} ${Object.entries(a).map(([k,v])=>`${k}="${v}"`).join(' ')}/>`).join('')}</svg>`;
 document.querySelectorAll('[data-i]').forEach(b=>{if(I[b.dataset.i])b.innerHTML=svg(I[b.dataset.i])});
 
@@ -203,7 +206,9 @@ const PICK=getJ('wb-mods',null)??(()=>{
 })();
 const MX={},MODK=Object.keys(MODS),on=k=>PICK[k]??!MODS[k].off;
 const need=async k=>{if(MX[k])return MX[k];const m=await MODS[k].load();if(!MX[k]){MX[k]=m;m.init?.(api)}return m};
-const modCommands=()=>Object.keys(MX).filter(on).flatMap(k=>MX[k].commands?.()||[]);
+// a module lists its commands in the registry, or builds them itself once loaded
+const call=(k,f,...a)=>need(k).then(m=>m[f](...a)).catch(e=>{console.error(e);toast(`${MODS[k].n} could not start`)});
+const modCommands=()=>MODK.filter(on).flatMap(k=>MX[k]?.commands?.()||(MODS[k].cmds||[]).map(([t,h,f])=>[t,h,()=>call(k,f)]));
 // Tells the service worker which module files to keep for offline use.
 const syncOffline=()=>{if(import.meta.env.PROD)navigator.serviceWorker?.ready.then(r=>r.active?.postMessage({type:'modules',off:MODK.filter(k=>!on(k)),all:MODK}))};
 const applyMods=async()=>{
@@ -266,9 +271,9 @@ matchMedia('(prefers-color-scheme: light)').addEventListener?.('change',()=>{if(
 
 // ---------- in-page dialogs ----------
 const dlg=$('dlg');
-const ask=({title,text='',input=false,value='',ok='OK',danger=false,list=[],placeholder='',cancel=true})=>new Promise(res=>{
+const ask=({type='text',title,text='',input=false,value='',ok='OK',danger=false,list=[],placeholder='',cancel=true})=>new Promise(res=>{
   $('dT').textContent=title;$('dX').textContent=text;$('dX').hidden=!text;
-  const di=$('dI');di.hidden=!input;di.value=value;di.placeholder=placeholder;
+  const di=$('dI');di.hidden=!input;di.type=type;di.value=value;di.placeholder=placeholder;
   $('dL').innerHTML=list.map(x=>`<option value="${esc(x)}">`).join('');
   $('dO').textContent=ok;$('dO').classList.toggle('danger',danger);$('dO').classList.toggle('pri',!danger);$('dC').hidden=!cancel;
   let done=false;const fin=v=>{if(done)return;done=true;dlg.close();res(v)};
@@ -276,6 +281,17 @@ const ask=({title,text='',input=false,value='',ok='OK',danger=false,list=[],plac
   $('dC').onclick=()=>fin(null);dlg.oncancel=e=>{e.preventDefault();fin(null)};dlg.onclick=e=>{if(e.target===dlg)fin(null)};
   dlg.showModal();if(input){di.focus();di.select()}else $('dO').focus();
 });
+
+// one dialog shared by every module's own screen
+const view=async(title,render,{wide=false,onclose}={})=>{
+  const d=$('mp'),same=d.open&&$('mpT').textContent===title,b=$('mpB').cloneNode(false);
+  if(!same){d.dataset.x='';viewEnd?.();viewEnd=null}
+  viewEnd=onclose||viewEnd;closePops();$('mpT').textContent=title;d.classList.toggle('wide',wide);
+  $('mpB').replaceWith(b);if(!d.open)d.showModal();await render(b);return b;
+};
+let viewEnd=null;
+$('mp').addEventListener('close',()=>{viewEnd?.();viewEnd=null;$('mpB').replaceChildren()});
+$('mp').addEventListener('click',e=>{if(e.target===$('mp')||e.target.closest('#mpX'))$('mp').close()});
 
 // ---------- selection helpers ----------
 const sel=()=>getSelection();
@@ -319,7 +335,7 @@ const folders=()=>[...new Set(idx.map(d=>d.folder).filter(Boolean))].sort((a,b)=
 
 const renderList=()=>{
   const q=$('q').value.trim().toLowerCase(),sorted=[...idx].sort((a,b)=>b.updated-a.updated);
-  const row=d=>`<div class="doc${d.id===cur?' on':''}" draggable="true" data-id="${esc(d.id)}"><button class="dt"><span>${esc(titleOf(d))}</span><small>${esc(fmt(d.updated))}${q&&d.folder?' · '+esc(d.folder):''}</small></button><button class="ib sm${d.pin?' on':''}" data-pin title="${d.pin?'Unpin':'Pin to top'}">${svg(I.pin)}</button><button class="ib sm" data-del title="Delete note">${svg(I.trash)}</button></div>`;
+  const row=d=>`<div class="doc${d.id===cur?' on':''}" draggable="true" data-id="${esc(d.id)}"><button class="dt"><span>${d.enc?svg(I.lock):''}${esc(titleOf(d))}</span><small>${esc(fmt(d.updated))}${q&&d.folder?' · '+esc(d.folder):''}</small></button><button class="ib sm${d.pin?' on':''}" data-pin title="${d.pin?'Unpin':'Pin to top'}">${svg(I.pin)}</button><button class="ib sm" data-del title="Delete note">${svg(I.trash)}</button></div>`;
   const grp=t=>`<div class="grp" data-f="">${esc(t)}</div>`;
   let h='';
   const L=on('links')&&MX.links;if(L)L.tagBar();
@@ -374,12 +390,14 @@ const savedUI=st=>{savedEl.className=st;savedEl.textContent=st==='ok'?'✓ Saved
 const saveNow=()=>{
   clearTimeout(saveT);
   if(!cur||!dirty)return;
-  dirty=false;
+  dirty=false;if(store.isLocked(cur))return;
   const h=serialize(),d=doc();
-  const ok=set('wb-d-'+cur,h);d.updated=Date.now();d.first=firstLine(ed.innerText);setJ('wb-index',idx);
-  savedUI(ok?'ok':'err');
+  const ok=set('wb-d-'+cur,h);d.updated=Date.now();d.first=d.enc?'':firstLine(ed.innerText);setJ('wb-index',idx);
+  savedUI(ok?'ok':'err');protect();
   snap(h,false);renderList();renderOutline();titleUI();writeFile();
 };
+// Firefox asks the user, so there it waits for the button in Storage and backups
+const protect=()=>{if(get('wb-kept')||/Firefox/.test(navigator.userAgent))return;set('wb-kept','1');navigator.storage?.persist?.().catch(()=>{})};
 const schedule=()=>{dirty=true;savedUI('busy');clearTimeout(saveT);saveT=setTimeout(saveNow,400)};
 const savePos=()=>{if(!cur)return;P[cur]={s:Math.round(wrap.scrollTop),c:caretPath()||lastCaret};setJ('wb-pos',P)};
 const titleUI=()=>{const d=doc();if(!d)return;$('title').value=d.name||'';$('title').placeholder=d.first||'Untitled';$('folderBtn').textContent=d.folder||'+ Folder';document.title=titleOf(d)+' · Distractfree Note'};
@@ -387,6 +405,7 @@ const titleUI=()=>{const d=doc();if(!d)return;$('title').value=d.name||'';$('tit
 const load=id=>{
   if(loaded&&cur&&doc()){saveNow();snap(serialize(),true);savePos()}
   cur=id;set('wb-cur',id);U.length=0;R.length=0;lastCaret=null;
+  const shut=store.isLocked(id);B.classList.toggle('locked',shut);ed.contentEditable=!shut;
   ed.innerHTML=get('wb-d-'+id,'');normalize();fix();renderMath();
   if(B.classList.contains('quiz'))toggleQuiz(false);
   titleUI();refresh();renderList();renderOutline();updLink();savedUI('ok');
@@ -458,6 +477,7 @@ $('tpl').onclick=e=>{
   else newFromTpl(b.dataset.t)};
 $('title').oninput=e=>{const d=doc();d.name=e.target.value.trim();d.updated=Date.now();setJ('wb-index',idx);renderList();document.title=titleOf(d)+' · Distractfree Note'};
 $('title').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ed.focus()}};
+$('lockB').onclick=async()=>{if(!on('vault')&&!await setMod('vault',true))return;if(await (await need('vault')).unlock())load(cur)};
 const setFolder=async()=>{
   const d=doc(),f=await ask({title:'Folder',text:'Use / for folders inside folders, e.g. Physics/Electricity. Leave empty for none.',input:true,value:d.folder||'',list:folders(),placeholder:'Physics',ok:'Save'});
   if(f===null)return;d.folder=normF(f);setJ('wb-index',idx);titleUI();renderList();
@@ -1070,7 +1090,8 @@ grip.addEventListener('pointerup',e=>endDrag(e,true));grip.addEventListener('poi
 const addImages=files=>{const f=[...files].filter(x=>x.type.startsWith('image/'));if(!f.length)return false;if(!on('images')){offer('images',true);return true}need('images').then(m=>m.insertFiles(f),()=>toast('Could not add that image'));return true};
 $('imgFile').onchange=e=>{addImages(e.target.files);e.target.value=''};
 const imgIds=h=>[...h.matchAll(/data-img=\\?"([\w.-]+)/g)].map(m=>m[1]);
-const cleanImages=()=>{const used=new Set();for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('wb-'))imgIds(get(k,'')).forEach(x=>used.add(x))}return need('images').then(m=>m.clean(used)).catch(()=>{})};
+// pictures in encrypted notes can't be seen here, so nothing is cleaned while there are any
+const cleanImages=()=>{if(store.anyEnc())return;const used=new Set();for(const k of store.keys()){if(k.startsWith('wb-'))imgIds(get(k,'')).forEach(x=>used.add(x))}return need('images').then(m=>m.clean(used)).catch(()=>{})};
 // code bar: language picker + copy
 const cbar=$('cbar');let cbPre=null;
 const LANG_LIST=[['auto','Auto-detect'],...Object.entries(LANGS).map(([k,v])=>[k,v.n])];
@@ -1308,6 +1329,7 @@ const closePops=()=>{document.querySelectorAll('.pop.on:not(#menu)').forEach(p=>
 const openPop=(p,btn)=>{const was=p.classList.contains('on');closePops();if(was)return;p.classList.add('on');btn.classList.add('on');popBtn=btn;if(btn.closest('#bar'))B.classList.add('barpin');const r=btn.getBoundingClientRect();p.style.top=Math.min(r.bottom+8,innerHeight-p.offsetHeight-8)+'px';p.style.left=Math.max(8,Math.min(innerWidth-p.offsetWidth-8,r.left+r.width/2-p.offsetWidth/2))+'px'};
 document.addEventListener('mousedown',e=>{if(!e.target.closest('.pop')&&!(popBtn&&popBtn.contains(e.target)))closePops()});
 $('bar').addEventListener('mousedown',e=>{if(e.target.closest('button'))e.preventDefault()});
+$('storeBtn').onclick=async()=>{closePops();if(on('backup')||await setMod('backup',true))call('backup','openPanel')};
 $('expBtn').onclick=()=>openPop($('exp'),$('expBtn'));
 $('setBtn').onclick=()=>openPop($('set'),$('setBtn'));
 
@@ -1400,20 +1422,25 @@ const readZip=async buf=>{
   }
   return out;
 };
-const backupAll=async()=>{
+const buildBackup=async()=>{
   saveNow();const used=new Set(),clean=s=>s.replace(/[\\/:*?"<>|]/g,'').trim();
   const pathFor=(t,f)=>{const base=clean(t).slice(0,60)||'Untitled',dir=normF((f||'').split('/').map(clean).join('/')),pre=dir?dir+'/':'';let nm=pre+base,i=2;while(used.has(nm.toLowerCase()))nm=`${pre}${base} ${i++}`;used.add(nm.toLowerCase());return nm};
   const T=userTpl(),paths=new Map(idx.map(d=>[d.id,pathFor(titleOf(d),d.folder)])),bases=[...paths.values()].map(p=>p.split('/').pop().toLowerCase());
   // links use the file name, with its folder only when two notes share a name
   const names=new Map([...paths].map(([id,p])=>{const b=p.split('/').pop();return [id,bases.filter(x=>x===b.toLowerCase()).length>1?p:b]}));
   const md=(h,name)=>{const div=document.createElement('div');div.innerHTML=h;return {name:name+'.md',text:toMd(div,{file:true,names})}};
-  const files=idx.map(d=>md(get('wb-d-'+d.id,''),paths.get(d.id))),notes=files.length;
+  const files=idx.filter(d=>!d.enc).map(d=>md(get('wb-d-'+d.id,''),paths.get(d.id))),notes=idx.length;
+  // encrypted notes stay encrypted in the backup
+  for(const d of idx.filter(d=>d.enc)){await store.settle();const x=(await need('vault')).exportNote(d.id);if(!x)throw new Error('No key details for an encrypted note');files.push({name:`.encrypted/${d.id}.json`,text:JSON.stringify({...x,name:d.name,folder:d.folder})})}
   T.forEach(t=>files.push(md(t.h,pathFor(t.n,'.templates'))));
-  const ids=new Set([...idx.map(d=>get('wb-d-'+d.id,'')),...T.map(t=>t.h)].flatMap(imgIds));
+  const ids=new Set([...idx.map(d=>d.enc?'':get('wb-d-'+d.id,'')),...T.map(t=>t.h)].flatMap(imgIds));
   if(ids.size){const im=await need('images').then(m=>m.zipFiles(ids)).catch(()=>[]);files.push(...im);if(im.length<ids.size)toast('Some images could not be added to the backup')}
   const t=new Date(),ds=`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`;
-  saveBlob(`distractfree-note-backup-${ds}.zip`,makeZip(files));set('wb-lastBackup',String(Date.now()));
-  toast(`Backed up ${notes} note${notes>1?'s':''}`);
+  return {blob:makeZip(files),name:`distractfree-note-backup-${ds}.zip`,notes};
+};
+const backupAll=async()=>{
+  try{const {blob,name,notes}=await buildBackup();saveBlob(name,blob);set('wb-lastBackup',String(Date.now()));toast(`Backed up ${notes} note${notes>1?'s':''}`)}
+  catch(e){toast('The backup could not be made: '+(e?.message||'unknown problem'))}
 };
 const importFiles=async files=>{
   let n=0,nt=0,last=null;const added=[];saveNow();
@@ -1422,11 +1449,17 @@ const importFiles=async files=>{
     if(parts[0]==='.templates'){if(/\.md$/i.test(file)){const T=userTpl(),nm=file.slice(0,-3),h=mdToHtml(text);if(!T.some(t=>t.n===nm&&t.h===h)){T.push({id:nid(),n:nm,h});if(setJ('wb-tpl',T))nt++}}return}
     if(!/\.(md|markdown|txt|text|csv|tsv)$/i.test(file))return;
     last=addDoc(/\.(md|markdown)$/i.test(file)?mdToHtml(text):/\.[ct]sv$/i.test(file)?rowsHtml(parseSep(text.replace(/^\ufeff|\r/g,''),/\.csv$/i.test(file)?',':'\t')):txtToHtml(text),file.replace(/\.[^.]+$/,''),folder);added.push(last);n++};
-  for(const f of files){
-    try{if(/\.zip$/i.test(f.name)||f.type==='application/zip'){
+  for(let f of files){
+    try{
+      if(/\.dfnbackup$/i.test(f.name)){
+        const {unsealFile}=await import('./crypt.js'),p=await ask({title:'Password for this backup',input:true,type:'password',ok:'Open'});if(p===null)continue;
+        try{f=new File([await unsealFile(p,await f.arrayBuffer())],'backup.zip')}catch{toast('That password didn’t work, or the file is damaged');return}
+      }
+      if(/\.zip$/i.test(f.name)||f.type==='application/zip'){
         const all=await readZip(await f.arrayBuffer()),im=all.filter(x=>/(^|\/)images\/[^/]+\.(png|jpe?g|gif)$/i.test(x.name)),map=[];
         for(const x of im){const was=x.name.split('/').pop();try{const now=await (await need('images')).restore(was,x.data);if(now!==was)map.push([`(images/${was})`,`(images/${now})`])}catch{toast(`Couldn't read ${was}`)}}
-        for(const x of all)if(!im.includes(x))add(x.name,map.reduce((s,[a,b])=>s.split(a).join(b),x.text))}
+        for(const x of all.filter(x=>/^\.encrypted\/[^/]+\.json$/.test(x.name))){try{const o=JSON.parse(x.text),h=await (await need('vault')).importNote(o);if(h===null)break;last=addDoc(h,String(o.name||''),normF(String(o.folder||'')));added.push(last);n++}catch{toast('An encrypted note could not be opened');break}}
+        for(const x of all)if(!im.includes(x)&&!x.name.startsWith('.encrypted/'))add(x.name,map.reduce((s,[a,b])=>s.split(a).join(b),x.text))}
       else if(/\.(md|markdown|txt|text|csv|tsv)$/i.test(f.name)||f.type.startsWith('text/'))add(f.name,await f.text())}
     catch{toast(`Couldn't read ${f.name}`)}
   }
@@ -1530,7 +1563,7 @@ document.addEventListener('click',e=>{if(e.target.closest('a[href^="/"]')){saveN
 document.addEventListener('visibilitychange',()=>{if(document.hidden){saveNow();savePos()}});
 
 // ---------- init ----------
-const api={keep:()=>set('wb-d-'+cur,serialize()),get,plainBlocks,titleOf,linkKey,findNote,inTrash,addDoc,renderList:()=>renderList(),docs:()=>idx,nid,set,insBlock,restoreSel,$,esc,ask,manual,schedule,refreshSoon,refresh,colsOf,setCols,bodyRows,cellText,setCell,optsOf,caretTo,ed,S,MK,saveSet,doc,toMd,count,toast,copySync,keepSel,openPop,closePops,saveNow};
+const api={keep:()=>set('wb-d-'+cur,serialize()),get,plainBlocks,titleOf,linkKey,findNote,inTrash,addDoc,renderList:()=>renderList(),docs:()=>idx,nid,set,insBlock,restoreSel,$,esc,ask,manual,schedule,refreshSoon,refresh,colsOf,setCols,bodyRows,cellText,setCell,optsOf,caretTo,ed,S,MK,saveSet,doc,toMd,count,toast,copySync,keepSel,openPop,closePops,saveNow,store,on,need,setMod,view,load,titleUI,saveIndex:()=>setJ('wb-index',idx),buildBackup,backupAll,saveBlob,pickFiles:()=>fileIn.click()};
 ed.dataset.k=MK+'+P';
 if(!Array.isArray(idx)||!idx.length){
   const oldH=get('writebox-dark-html'),oldT=get('writebox-dark');
@@ -1555,4 +1588,5 @@ if(!get('wb-since'))set('wb-since',String(Date.now()));
   if(hasWords&&now-Math.max(lb,since)>7*864e5&&now-nag>864e5){set('wb-nag',String(now));setTimeout(()=>toast(lb?'It’s been a week since your last backup':'Back up your notes? Browser storage can be cleared',{label:'Back up',fn:backupAll}),1500)}
 }
 
-if(import.meta.env.PROD&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
+// opening the notes can take longer than the page itself, so load may already have happened
+if(import.meta.env.PROD&&'serviceWorker' in navigator){const reg=()=>navigator.serviceWorker.register('/sw.js').catch(()=>{});if(document.readyState==='complete')reg();else addEventListener('load',reg)}

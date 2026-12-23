@@ -44,7 +44,11 @@ public/                        robots.txt, llms.txt, _headers, manifest, service
 
 Set `off:true` on heavy modules (over about 100 KB) so they start off. `wb-mods` stores only the user's own choices; `offer('name')` suggests a module when a note needs one that is off.
 
-Storage: notes and settings are in `localStorage` (`wb-*`), images in IndexedDB (`dfn-images`). Notes in the trash (`wb-trash`) keep their `wb-d-ID` and `wb-h-ID` keys until they are purged.
+Storage (`src/scripts/store.js`): the note index and settings are in `localStorage` (`wb-*`). Note text (`wb-d-ID`) and versions (`wb-h-ID`) are in IndexedDB (`dfn-notes`, store `kv`) and mirrored in memory so `get`/`set` stay synchronous. Each save also goes to a `wb-j-*` key until IndexedDB confirms it, so closing the page can't lose it. Notes from before the move are copied and checked, and the old copies are kept for 30 days. Module data goes in `store.misc`, large files in `store.files` (OPFS). Images are in IndexedDB (`dfn-images`).
+
+Encrypted notes hold `enc1:` + ciphertext (PBKDF2-SHA-256, AES-256-GCM, `src/scripts/crypt.js`); titles, folders and images are not encrypted.
+
+Module screens use `api.view(title, render)`; commands for modules that aren't loaded yet go in `cmds` in the registry. Notes in the trash (`wb-trash`) keep their `wb-d-ID` and `wb-h-ID` keys until they are purged.
 
 ## SEO
 
