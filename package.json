@@ -16,7 +16,8 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
-    "preview": "astro preview"
+    "preview": "astro preview",
+    "test": "playwright test"
   },
   "engines": {
     "node": ">=20"
@@ -43,5 +44,8 @@
     "sql.js": "^1.17.0",
     "tesseract.js": "^7.0.0",
     "ts-fsrs": "^5.4.2"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0"
   }
 }
