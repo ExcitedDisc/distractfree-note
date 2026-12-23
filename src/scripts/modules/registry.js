@@ -48,3 +48,13 @@ export const MODS={
   aikey:{cat:'ai',i:KeyRound,n:'Ask AI with your own service',d:'Answers inside the editor, from any OpenAI- or Anthropic-compatible address, including local servers',kb:9,off:true,cmds:[['Ask AI about this note','your own service','open'],['AI service settings','address, key, model','settings']],load:()=>import('./aikey.js')},
   localai:{cat:'ai',i:Cpu,n:'On-device AI',d:'Summaries and search by meaning that run in this browser. Downloads models from huggingface.co (23 to 285 MB)',kb:14500,off:true,vendor:'ort',cmds:[['Summarise on this device','','summary'],['Search by meaning','on this device','meaning'],['Delete downloaded AI models','','forget']],load:()=>import('./localai.js')}
 };
+
+// Starting points. Each lists the optional modules it turns on; anything in KEEP is never changed by a preset.
+export const KEEP=['backup','vault','sync','images','importer','wordin','docx','present','links','spaces'];
+export const PRESETS={
+  minimal:{n:'Minimal',d:'Just the page and your notes',on:[]},
+  student:{n:'Student',d:'Maths, exams, flashcards, revision',on:['search','exam','cards','revise','tasks','pomodoro','maths','plots','chem','cite','compare','writing','mind','code','ai']},
+  developer:{n:'Developer',d:'Code, running it, diagrams',on:['search','code','runner','sqlrun','format','diagrams','compare','keys','tabs','board','tasks']},
+  writer:{n:'Writer',d:'Goals, style checks, a scratchpad',on:['search','writing','scratch','compare','pomodoro','cite','tabs']},
+  researcher:{n:'Researcher',d:'Citations, PDFs, linked notes',on:['search','cite','pdf','graph','tabs','compare','writing','tasks','ai']},
+};

@@ -13,13 +13,13 @@ const isApp = location.pathname.startsWith('/app')
 
 // Controls in the editor whose clicks are useful and contain no user content.
 const APP_CONTROLS = [
-  '#bar button', '#bar a', '#tb button', '#mtb button', '#exp button', '#ai button', '#tpl > button', '#cbar button', '#tbar button',
-  '#find button', '#hist .hf button', '#set input[type=checkbox]', '#mods input', '#set select', '#keysBtn', '#keys a', '#kClose',
-  '#pomoB', '#newBtn', '#backupBtn', '#importBtn', '#trashBtn', '#side .home', '.sl a',
+  '#bar button', '#more button', '#helpM button', '#helpM a', '#tb button', '#mtb button', '#exp button', '#ai button', '#tpl > button', '#cbar button',
+  '#tbar button', '#find button', '#hist .hf button', '#set input[type=checkbox]', '#set select', '#set button', '#set a', '#mods input', '#mods button',
+  '#keys a', '#kClose', '#pomoB', '#brandBtn', '.nw button', '#views button', '.sf button', '#start button', '#fx button',
 ]
 
 // Everything that can show a note's content, title, folder, headings or search terms.
-const PRIVATE_SELECTORS = ['title', '#ed', '#title', '#folderBtn', '#stat', '#docs', '#q', '#outline', '#find', '#hist', '#pal', '#menu', '#dlg', '#tb', '#cbar', '#board', '#dp', '#tags', '#tplU', '#trash', '#mp', '#tabs', '#split', '#fns', '#ws', '#examB', '#show', '#printAll', '#pii']
+const PRIVATE_SELECTORS = ['title', '#ed', '#dh', '#title', '.crumb', '#folderBtn', '#foot', '#stat', '#tip', '#docs', '#q', '#outline', '#find', '#hist', '#pal', '#menu', '#dlg', '#tb', '#cbar', '#board', '#dp', '#tags', '#tplU', '#trash', '#mp', '#tabs', '#split', '#fns', '#ws', '#examB', '#show', '#printAll', '#pii']
 
 const STRIP_ON_APP = /Element (Text|Aria Label|Attributes|Hierarchy|Parent Label)|Message|File Name|Link Text/i
 

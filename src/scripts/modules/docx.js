@@ -3,7 +3,7 @@ const x = (s) => String(s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u200
 const NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"'
 const HEAD = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
 const REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'
-const FMT = { B: 'b', STRONG: 'b', I: 'i', EM: 'i', S: 'strike', STRIKE: 'strike', DEL: 'strike', MARK: 'mark', CODE: 'code' }
+const FMT = { B: 'b', STRONG: 'b', I: 'i', EM: 'i', S: 'strike', STRIKE: 'strike', DEL: 'strike', MARK: 'mark', U: 'u', CODE: 'code' }
 const EXT = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/gif': 'gif' }
 
 // getImage(id) resolves to { blob, w, h } or null; codeText(pre) returns a code block's text.
@@ -20,7 +20,7 @@ export const docxFiles = async (root, { title, codeText, getImage }) => {
 
   const run = (t, f) => {
     if (!t) return ''
-    const pr = (f.link ? '<w:rStyle w:val="Hyperlink"/>' : '') + (f.code ? '<w:rFonts w:ascii="Consolas" w:hAnsi="Consolas" w:cs="Consolas"/>' : '') + (f.b ? '<w:b/>' : '') + (f.i ? '<w:i/>' : '') + (f.strike ? '<w:strike/>' : '') + (f.mark ? '<w:highlight w:val="yellow"/>' : '')
+    const pr = (f.link ? '<w:rStyle w:val="Hyperlink"/>' : '') + (f.code ? '<w:rFonts w:ascii="Consolas" w:hAnsi="Consolas" w:cs="Consolas"/>' : '') + (f.b ? '<w:b/>' : '') + (f.i ? '<w:i/>' : '') + (f.strike ? '<w:strike/>' : '') + (f.mark ? '<w:highlight w:val="yellow"/>' : '') + (f.u ? '<w:u w:val="single"/>' : '')
     return `<w:r>${pr ? `<w:rPr>${pr}</w:rPr>` : ''}<w:t xml:space="preserve">${x(t)}</w:t></w:r>`
   }
   let pid = 0

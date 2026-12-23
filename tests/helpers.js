@@ -7,7 +7,7 @@ export const test = base.extend({
   page: async ({ page }, use) => {
     const errors = []
     page.on('pageerror', (e) => errors.push(e.message))
-    await page.addInitScript(() => localStorage.setItem('dfn-analytics', 'off'))
+    await page.addInitScript(() => { try { localStorage.setItem('dfn-analytics', 'off') } catch {} })
     await use(page)
     expect(errors).toEqual([])
   },
@@ -15,7 +15,7 @@ export const test = base.extend({
 
 export const open = async (page, data = {}) => {
   await page.addInitScript((d) => {
-    if (sessionStorage.seeded) return
+    if (top !== self || sessionStorage.seeded) return
     sessionStorage.seeded = 1
     for (const [k, v] of Object.entries(d)) localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v))
   }, data)
