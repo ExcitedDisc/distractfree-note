@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "vgpu": {
+      "commit": "1d29e4a845824dc07c121cca5d55cf822f89785b",
+      "computedHash": "d9afe5984947096c55200a214345e826b8070559bf8a177514fdd02901562daf",
+      "skillPath": "skills/vgpu/SKILL.md",
+      "source": "vercel-labs/vgpu",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

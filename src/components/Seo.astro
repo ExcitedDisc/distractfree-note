@@ -6,7 +6,7 @@ const {
   description = DEFAULT_DESCRIPTION,
   path = Astro.url.pathname,
   image = '/og.png',
-  imageAlt = 'Distractfree Note: a calm, rounded note editor with code highlighting and exam-practice badges',
+  imageAlt = 'Distractfree Note: a calm note editor with code highlighting and exam-practice badges',
   type = 'website',
   noindex = false,
   jsonld = [],
@@ -26,7 +26,7 @@ const fullTitle = rawTitle ? title : title ? `${title} | ${SITE_NAME}` : SITE_NA
 <meta name="description" content={description} />
 {canonical && <link rel="canonical" href={url} />}
 <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'} />
-<meta name="theme-color" content="#111111" />
+<meta name="theme-color" content="#141416" />
 <meta name="color-scheme" content="dark light" />
 <meta name="application-name" content={SITE_NAME} />
 <meta name="apple-mobile-web-app-title" content={SITE_NAME} />

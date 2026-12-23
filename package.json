@@ -31,6 +31,8 @@
     "@fontsource-variable/source-serif-4": "5.3.2",
     "@huggingface/transformers": "^4.3.2",
     "@tesseract.js-data/eng": "^1.0.0",
+    "@vgpu/wgsl": "0.7.1",
+    "@vgpu/wgsl-std": "0.7.1",
     "astro": "^7.5.2",
     "cytoscape": "^3.35.1",
     "diff": "^9.0.0",
@@ -46,7 +48,8 @@
     "pyodide": "^314.0.8",
     "sql.js": "^1.17.0",
     "tesseract.js": "^7.0.0",
-    "ts-fsrs": "^5.4.2"
+    "ts-fsrs": "^5.4.2",
+    "vgpu": "0.7.1"
   },
   "devDependencies": {
     "@playwright/test": "1.63.0"

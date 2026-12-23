@@ -15,6 +15,7 @@ npm install
 npm run dev       # http://localhost:4321
 npm run build     # static site in dist/
 npm run preview   # serve dist/ locally
+npm test          # Playwright tests against dist/, so build first
 ```
 
 Requires Node 20+.
@@ -31,9 +32,12 @@ src/pages/404.astro            not-found page
 src/layouts/Site.astro         layout for content pages (header, breadcrumbs, footer)
 src/components/Seo.astro       title, description, canonical, Open Graph, Twitter, JSON-LD
 src/scripts/main.js            editor logic
+src/scripts/ui/                notes list, module library and settings dialog
+src/scripts/hero.js, hero.wgsl WebGPU background of the index page, with a CSS fallback
 src/scripts/modules/           optional features, loaded only when switched on under Modules
-src/styles/style.css           editor styles and themes
-src/styles/site.css            content page styles
+src/styles/tokens.css          themes, type and radii shared by the editor and the site
+src/styles/style.css           editor styles
+src/styles/site.css, home.css  content page and index page styles
 src/consts.js                  site name, URL, guide and topic lists, page dates, JSON-LD helpers
 public/                        robots.txt, llms.txt, _headers, manifest, service worker, icons, OG image
 ```
@@ -43,6 +47,8 @@ public/                        robots.txt, llms.txt, _headers, manifest, service
 `MODS` in `src/scripts/modules/registry.js` lists the optional features. Each is a file in `src/scripts/modules/` loaded with `import()`; `eager` ones load at start, the rest on first use. Gate any UI for a module with `data-mod="name"` or `on('name')`. The page tells the service worker which modules are off, and it drops files only they use from the offline cache (it finds a module by its `mod-NAME` build file, so keep file and module names the same).
 
 Set `off:true` on heavy modules (over about 100 KB) so they start off. `wb-mods` stores only the user's own choices; `offer('name')` suggests a module when a note needs one that is off.
+
+`PRESETS` in the same file lists the modules each preset turns on; `KEEP` lists those a preset never changes. The index page reads module names and icons from this file as text, so keep one module per line.
 
 Other registry fields:
 
@@ -83,7 +89,7 @@ To change the domain, edit `site` in `astro.config.mjs`, `SITE_URL` in `src/cons
 - Never sent: note text, titles, folder names, headings, search or find terms, download file names, IP addresses
 - On `/app/`: the page title is replaced with "Editor", click tracking is limited to the app's own controls with element text stripped, and form, file-download and frustration capture are off
 - Session Replay masks all text on `/app/` and blocks the editor, sidebar and dialogs
-- Disabled entirely by Global Privacy Control, Do Not Track, or the switch under Modules and on `/privacy/`
+- Disabled entirely by Global Privacy Control, Do Not Track, or the switch under Settings > Privacy and on `/privacy/`
 - Session Replay has its own switch; when it is off, the recorder is never downloaded
 - One custom event: `Opened Editor`, on editor load
 

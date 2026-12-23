@@ -14,7 +14,7 @@ Key facts:
 - STEM and code: function graphs, scientific calculator, periodic table, Mermaid diagrams, sandboxed JavaScript, Python and SQL
 - Media and planning: PDF reader with highlights, whiteboard, OCR, voice recordings, mind maps, tasks and calendar, focus timer
 - Storage: notes are kept in the browser's IndexedDB; optional password-encrypted notes and backups, and automatic backups to a folder (Chrome and Edge)
-- Modules: more than 40 features can each be turned on or off from the toolbar; modules that are off are not downloaded, and heavy ones start off
+- Modules: more than 40 features can each be turned on or off, or set up from a preset; modules that are off are not downloaded, and heavy ones start off
 - Limitations: no built-in sync service (optional sync through a folder in Chrome and Edge, or a WebDAV server that allows browser requests), no collaboration, and clearing browser data deletes notes that are not backed up
 - Privacy: note content is never uploaded unless the user sends or syncs a note to another service; anonymous usage analytics and session recording can each be turned off
 

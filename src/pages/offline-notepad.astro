@@ -5,7 +5,7 @@ import { TOPICS } from '../consts.js'
 const topic = TOPICS.find((t) => t.path === '/offline-notepad/')
 const faq = [
   ['Can I use the notepad without Wi-Fi?', 'Yes, once you have opened it with a connection. Your browser keeps a copy of the app, so it opens and saves notes with no internet.'],
-  ['Will my notes sync to my phone?', 'No. Notes stay in the browser where you wrote them. To move them, download a backup with “Back up all” and import the .zip on the other device.'],
+  ['Will my notes sync to my phone?', 'No. Notes stay in the browser where you wrote them. To move them, download a backup with “Back up all notes” and import the .zip on the other device.'],
   ['What happens if I clear my browser data?', 'Clearing this site’s data deletes the notes stored in that browser. Download a backup first. The app reminds you if you have not backed up for a week.'],
   ['Are my notes uploaded anywhere?', 'Not unless you choose to send one, for example with the Send to AI button. Otherwise note text and titles stay on your device. The site collects anonymous usage analytics that never include what you write, and you can turn them off.'],
 ]
@@ -26,7 +26,7 @@ const faq = [
   <p>They are saved in your browser’s storage, along with version history. That keeps them private to that browser on that device, but it also means a different browser, a private window or another computer will not show them. Read the <a href="/privacy/">privacy page</a> for the details.</p>
 
   <h2>How do I back up my notes?</h2>
-  <p>Click <strong>Back up all</strong> in the sidebar. You get a .zip with one Markdown file per note, which you can keep anywhere and open in other apps. Use <strong>Import</strong> to restore it. Folders, images and templates are included; notes in the trash are not.</p>
+  <p>Open the <strong>Distractfree</strong> menu at the top of the sidebar and choose <strong>Back up all notes</strong>. You get a .zip with one Markdown file per note, which you can keep anywhere and open in other apps. Use <strong>Import notes</strong> to restore it. Folders, images and templates are included; notes in the trash are not.</p>
 
   <h2>When is an offline notepad a good choice?</h2>
   <ul>
