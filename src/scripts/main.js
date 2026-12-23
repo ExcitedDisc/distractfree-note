@@ -1,5 +1,5 @@
 import { analyticsEnabled, analyticsBlockedByBrowser, setAnalyticsEnabled, replayEnabled, setReplayEnabled } from './analytics.js';
-import { PanelLeft, Search, TableOfContents, Focus, History, SlidersHorizontal, Download, Plus, X, ChevronUp, ChevronDown, Highlighter, Code, Link, List, ListOrdered, ListChecks, TextQuote, Trash2, Pin, Command, Eye, Undo2, Redo2, KeyboardOff, CircleHelp, Heading1, Heading2, Heading3, Heading, Bold, Italic, Strikethrough, Sigma, Omega, SquareSlash, Moon, Sun, BookOpen, Sparkles } from 'lucide';
+import { PanelLeft, Search, TableOfContents, Focus, History, SlidersHorizontal, Download, Plus, X, ChevronUp, ChevronDown, Highlighter, Code, Link, List, ListOrdered, ListChecks, TextQuote, Trash2, Pin, Command, Eye, Undo2, Redo2, KeyboardOff, CircleHelp, Heading1, Heading2, Heading3, Heading, Bold, Italic, Strikethrough, Sigma, Omega, SquareSlash, Moon, Sun, BookOpen, Sparkles, GripVertical } from 'lucide';
 const $=i=>document.getElementById(i),ed=$('ed'),wrap=$('wrap'),tb=$('tb'),root=document.documentElement,B=document.body;
 const MAC=/Mac|iP(hone|ad)/.test(navigator.platform),MK=MAC?'⌘':'Ctrl';
 const toastEl=$('toast'),tmsg=$('tmsg'),tact=$('tact');let tt;
@@ -23,7 +23,7 @@ const okUrl=u=>/^(https?:|mailto:|#|\/)/i.test(u);
 const plain=h=>h.replace(/<[^>]+>/g,' ').replace(/&nbsp;/g,' ').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&');
 const plainBlocks=h=>plain(h.replace(/<\/(p|h\d|li|div|pre|blockquote|tr)>|<br\s*\/?>/gi,'\n'));
 
-const I={menu:PanelLeft,find:Search,outline:TableOfContents,focus:Focus,hist:History,set:SlidersHorizontal,exp:Download,plus:Plus,x:X,up:ChevronUp,down:ChevronDown,mark:Highlighter,code:Code,link:Link,ul:List,ol:ListOrdered,task:ListChecks,quote:TextQuote,trash:Trash2,pin:Pin,cmd:Command,eye:Eye,undo:Undo2,redo:Redo2,kbd:KeyboardOff,help:CircleHelp,h1:Heading1,h2:Heading2,h3:Heading3,heading:Heading,bold:Bold,italic:Italic,strike:Strikethrough,sigma:Sigma,omega:Omega,slash:SquareSlash,dark:Moon,light:Sun,paper:BookOpen,ai:Sparkles};
+const I={menu:PanelLeft,find:Search,outline:TableOfContents,focus:Focus,hist:History,set:SlidersHorizontal,exp:Download,plus:Plus,x:X,up:ChevronUp,down:ChevronDown,mark:Highlighter,code:Code,link:Link,ul:List,ol:ListOrdered,task:ListChecks,quote:TextQuote,trash:Trash2,pin:Pin,cmd:Command,eye:Eye,undo:Undo2,redo:Redo2,kbd:KeyboardOff,help:CircleHelp,h1:Heading1,h2:Heading2,h3:Heading3,heading:Heading,bold:Bold,italic:Italic,strike:Strikethrough,sigma:Sigma,omega:Omega,slash:SquareSlash,dark:Moon,light:Sun,paper:BookOpen,ai:Sparkles,grip:GripVertical};
 const svg=n=>`<svg class="lc" viewBox="0 0 24 24" aria-hidden="true">${(n||[]).map(([t,a])=>`<${t} ${Object.entries(a).map(([k,v])=>`${k}="${v}"`).join(' ')}/>`).join('')}</svg>`;
 document.querySelectorAll('[data-i]').forEach(b=>{if(I[b.dataset.i])b.innerHTML=svg(I[b.dataset.i])});
 
@@ -33,9 +33,12 @@ const inl=s=>{
   s=s.replace(/\\([\\`*_{}\[\]()#+\-.!|=~$>])|`([^`]+)`|\$(?!\s)([^$\n]+?)(?<!\s)\$/g,(m,e,c,t)=>(T.push(e!=null?esc(e):c!=null?`<code>${esc(c)}</code>`:`<span class="math" contenteditable="false" data-tex="${esc(t)}"></span>`),`\u0001${T.length-1}\u0001`));
   s=esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/__(.+?)__/g,'<b>$1</b>').replace(/~~(.+?)~~/g,'<strike>$1</strike>').replace(/==(.+?)==/g,'<mark>$1</mark>')
     .replace(/(^|[^*\w])\*([^*\s][^*]*?)\*/g,'$1<i>$2</i>').replace(/(^|\W)_([^_\s][^_]*?)_(?=\W|$)/g,'$1<i>$2</i>')
+    .replace(/!\[([^\]|]*)(?:\|(\d+))?\]\(images\/([\w-]+\.(?:png|jpg|gif))\)/g,(m,t,w,id)=>`<img data-img="${id}" alt="${t}"${w?` data-w="${w}"`:''}>`).replace(/!(?=\[[^\]]+\]\()/g,'')
     .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g,(m,t,u)=>okUrl(u)?`<a href="${u}">${t}</a>`:m);
   return s.replace(/\u0001(\d+)\u0001/g,(m,i)=>T[i]);
 };
+const CALL={note:'Note',tip:'Tip',important:'Important',warning:'Warning'};
+const TOC='<div class="toc" data-toc="" contenteditable="false"></div>';
 const mdToHtml=src=>{
   const lines=src.replace(/\r/g,'').split('\n'),out=[],L=[];
   const shut=()=>out.push(L.pop().k==='ol'?'</ol>':'</ul>'),close=()=>{while(L.length)shut()};
@@ -62,12 +65,19 @@ const mdToHtml=src=>{
     else if(m=line.match(/^\s*[-*+]\s+\[([ xX])\]\s*(.*)/)){open('task',line);out.push(`<li data-checked="${m[1]!==' '}">${inl(m[2])||'<br>'}</li>`)}
     else if(m=line.match(/^\s*[-*+]\s+(.*)/)){open('ul',line);out.push(`<li>${inl(m[1])||'<br>'}</li>`)}
     else if(m=line.match(/^\s*\d+[.)]\s+(.*)/)){open('ol',line);out.push(`<li>${inl(m[1])||'<br>'}</li>`)}
-    else if(m=line.match(/^>\s?(.*)/)){close();out.push(`<blockquote>${inl(m[1])||'<br>'}</blockquote>`)}
+    else if(/^>/.test(line)){close();const q=[];while(i<lines.length&&/^>/.test(lines[i]))q.push(lines[i++].replace(/^>\s?/,''));i--;
+      const c=q[0].match(/^\[!(\w+)\]\s*(.*)/),k=c&&CALL[c[1].toLowerCase()]?c[1].toLowerCase():'';if(k){q.shift();if(c[2])q.unshift(c[2])}
+      out.push(`<blockquote${k?` data-callout="${k}"`:''}>${q.map(inl).join('<br>')||'<br>'}</blockquote>`)}
+    else if((m=line.match(/^\s*<details( open)?>\s*(?:<summary>(.*)<\/summary>)?\s*$/))&&(()=>{let d=0;for(let j=i;j<lines.length;j++){if(/^\s*<details/.test(lines[j]))d++;if(/<\/details>\s*$/.test(lines[j])&&!--d)return m.end=j}return 0})()){
+      close();const body=lines.slice(i+1,m.end);let t=m[2];if(t==null){const s=(body[0]||'').match(/^\s*<summary>(.*)<\/summary>\s*$/);t=s?(body.shift(),s[1]):'Details'}
+      while(body.length&&!body[0].trim())body.shift();while(body.length&&!body.at(-1).trim())body.pop();
+      out.push(`<div class="tog"${m[1]?' data-open="1"':''}><p>${inl(t)||'<br>'}</p>${body.length?mdToHtml(body.join('\n')):'<p><br></p>'}</div>`);i=m.end}
+    else if(/^\s*\[TOC\]\s*$/i.test(line)){close();out.push(TOC)}
     else if(!line.trim()){let j=i+1;while(j<lines.length&&!lines[j].trim())j++;const nx=lines[j]||'';
       const k=/^\s*[-*+]\s+\[[ xX]\]/.test(nx)?'task':/^\s*[-*+]\s/.test(nx)?'ul':/^\s*\d+[.)]\s/.test(nx)?'ol':null;if(!k||(L[0]?.k!==k&&!/^\s{2,}/.test(nx)))close()}
     else{close();out.push(`<p>${inl(line)}</p>`)}
   }
-  close();return out.join('').replace(/<\/blockquote><blockquote>/g,'<br>');
+  close();return out.join('');
 };
 
 // ---------- Markdown out ----------
@@ -77,6 +87,7 @@ const toMd=(rootEl,{file=false}={})=>{
     if(c.nodeType===3)return c.textContent.replace(/ /g,' ').replace(/​/g,'');
     if(c.nodeType!==1)return '';
     if(c.classList.contains('math'))return '$'+c.dataset.tex+'$';
+    if(c.dataset.img)return file?`![${c.alt}${c.dataset.w?'|'+c.dataset.w:''}](images/${c.dataset.img})`:`[Image${c.alt?': '+c.alt:''}]`;
     const t=c.tagName;
     if(t==='BR')return '\n';if(t==='HR')return '\n\n---\n\n';if(t==='UL'||t==='OL')return '';
     const x=il(c);if(!x.trim())return x;
@@ -109,7 +120,10 @@ const toMd=(rootEl,{file=false}={})=>{
       if(file&&cols.some(c=>c.t))rows.unshift(`<!-- cols: ${JSON.stringify(cols.map(({t,o})=>({t,o}))).replace(/>/g,'\\u003e')} -->`);
       return rows.join('\n')}
     if(t==='BLOCKQUOTE'){const nested=[...el.children].some(c=>/^(P|DIV|H\d|UL|OL|PRE|TABLE)$/.test(c.tagName));
+      if(el.dataset.callout)return `> [!${el.dataset.callout.toUpperCase()}]\n`+il(el).trim().split('\n').map(l=>'> '+l).join('\n');
       return (nested?[...el.childNodes].map(block).filter(s=>s.trim()).join('\n\n'):il(el).trim()).split('\n').map(l=>'> '+l).join('\n')}
+    if('toc' in el.dataset)return file?'[TOC]':'';
+    if(el.classList.contains('tog')){const [h,...rest]=el.childNodes;return `<details${el.dataset.open?' open':''}>\n<summary>${h?il(h.nodeType===1?h:el).trim().replace(/\n/g,' '):''}</summary>\n\n${rest.map(block).filter(s=>s.trim()).join('\n\n')}\n\n</details>`}
     if(t==='DIV'&&el.querySelector('p,h1,h2,h3,ul,ol,pre,table,blockquote'))return [...el.childNodes].map(block).filter(s=>s.trim()).join('\n\n');
     return il(el).replace(/\n+$/,'');
   };
@@ -139,6 +153,7 @@ const syncTable=t=>{
 // ---------- maths (KaTeX, loaded on demand) ----------
 const KV='https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/';
 const renderMath=(r=ed)=>{
+  if(on('images')&&r.querySelector('img[data-img]:not([src])'))need('images').then(m=>m.hydrate(r),()=>{});
   const ms=r.querySelectorAll('.math');if(!ms.length)return;
   const raw=m=>m.textContent='$'+m.dataset.tex+'$';
   if(!on('maths')){ms.forEach(raw);return}
@@ -150,6 +165,7 @@ const cleanClone=()=>{
   const c=ed.cloneNode(true);
   c.querySelectorAll('.fh,.ans,.rev').forEach(n=>{n.classList.remove('fh','ans','rev');if(!n.classList.length)n.removeAttribute('class')});
   c.querySelectorAll('[data-badge],[data-st],[data-ln]').forEach(n=>{n.removeAttribute('data-badge');n.removeAttribute('data-st');n.removeAttribute('data-ln')});
+  c.querySelectorAll('img[data-img]').forEach(n=>n.removeAttribute('src'));c.querySelectorAll('[data-toc]').forEach(n=>n.textContent='');
   return c;
 };
 const serialize=()=>{const c=cleanClone();c.querySelectorAll('.math').forEach(m=>m.textContent='');return c.innerHTML.replace(/​/g,'')};
@@ -179,6 +195,7 @@ const MODS={
   exam:{n:'Exam practice',d:'Word-count badges, self-test and question templates',kb:1,eager:true,load:()=>import('./modules/exam.js')},
   ai:{n:'Send to AI',d:'Claude, ChatGPT, Gemini and Perplexity',kb:2,eager:true,load:()=>import('./modules/ai.js')},
   docx:{n:'Word export',d:'Save notes as .docx',kb:4,load:()=>import('./modules/docx.js')},
+  images:{n:'Images',d:'Paste or drop pictures into notes',kb:2,load:()=>import('./modules/images.js')},
   board:{n:'Board view',d:'Shows a table as cards you can drag between columns',kb:2,load:()=>import('./modules/board.js')}
 };
 const MX={},OFF=new Set(getJ('wb-mods-off',[])),on=k=>!OFF.has(k);
@@ -366,7 +383,8 @@ $('sideBtn').onclick=()=>toggleSide();
 
 // ---------- editor structure ----------
 ex('defaultParagraphSeparator','p');
-const fix=()=>{if(!ed.firstChild||ed.innerHTML==='<br>')ed.innerHTML='<p><br></p>';const l=ed.lastElementChild;if(l&&/^(PRE|TABLE|HR)$/.test(l.tagName)){const p=document.createElement('p');p.innerHTML='<br>';ed.append(p)}};
+const fix=()=>{if(!ed.firstChild||ed.innerHTML==='<br>')ed.innerHTML='<p><br></p>';const l=ed.lastElementChild;if(l&&(/^(PRE|TABLE|HR)$/.test(l.tagName)||l.matches('.tog,.toc'))){const p=document.createElement('p');p.innerHTML='<br>';ed.append(p)}
+  ed.querySelectorAll('.tog').forEach(t=>{const e=t.lastElementChild;if(!e||/^(PRE|TABLE|HR)$/.test(e.tagName)){const p=document.createElement('p');p.innerHTML='<br>';t.append(p)}})};
 const BLK=/^(UL|OL|PRE|TABLE|BLOCKQUOTE|P|H1|H2|H3|HR|DIV)$/;
 const normalize=()=>{
   let bad;try{bad=[...ed.querySelectorAll(':is(p,h1,h2,h3):has(> :is(ul,ol,pre,table,blockquote,p,h1,h2,h3,hr,div))')].reverse()}catch{return}
@@ -413,7 +431,7 @@ const analyze=()=>{QS=MX.exam&&on('exam')?MX.exam.analyze(ed,count,setA):[]};
 // stats
 const ring=$('ringFg'),C=94.25;
 const stats=()=>{
-  let s;if(ed.querySelector('.fh')){ed.classList.add('cnt');s=ed.innerText;ed.classList.remove('cnt')}else s=ed.innerText;
+  let s;if(ed.querySelector('.fh,.tog:not([data-open])')){ed.classList.add('cnt');s=ed.innerText;ed.classList.remove('cnt')}else s=ed.innerText;
   s=s.replace(/​/g,'');
   const w=count(s),sl=sel();
   ed.classList.toggle('empty',!s.trim()&&!ed.querySelector('li,h1,h2,h3,blockquote,pre,table,hr,img,.math'));
@@ -427,7 +445,7 @@ const stats=()=>{
   $('stat').title=tip+' · click to set a word goal';
 };
 let rq=0;
-const refresh=()=>{rq=0;ed.querySelectorAll('table').forEach(syncTable);applyFolds();analyze();hlAll();stats()};
+const refresh=()=>{rq=0;syncToc();ed.querySelectorAll('table').forEach(syncTable);applyFolds();analyze();hlAll();stats()};
 const refreshSoon=()=>{if(!rq)rq=requestAnimationFrame(refresh)};
 $('stat').onclick=()=>{openPop($('set'),$('setBtn'));$('sGoal').focus();$('sGoal').select()};
 
@@ -452,6 +470,11 @@ const cmds={
   mark:()=>wrapInline('mark'),
   hr:()=>ex('insertHorizontalRule'),
   sym:()=>ex('insertText','\\'),
+  callout:()=>{const q=document.createElement('blockquote');q.dataset.callout='note';q.innerHTML='<br>';insBlock(q);caretTo(q)},
+  toggle:()=>{const d=document.createElement('div');d.className='tog';d.dataset.open='1';d.innerHTML='<p><br></p><p><br></p>';insBlock(d);caretTo(d.firstChild)},
+  toc:()=>{const d=document.createElement('div');d.innerHTML=TOC;const t=insBlock(d.firstChild);caretTo(t.nextElementSibling,false)},
+  date:()=>ex('insertText',new Date().toLocaleDateString(S.lang,{day:'numeric',month:'long',year:'numeric'})),
+  image:()=>{$('imgFile').click()},
   question:()=>{analyze();ex('insertHTML',`<p><b>Q${QS.length+1}. (3 marks)</b></p><p>Write the question here.</p><p><br></p>`)},
   table:()=>{ex('insertHTML','<table><thead><tr><th><br></th><th><br></th><th><br></th></tr></thead><tbody><tr><td><br></td><td><br></td><td><br></td></tr><tr><td><br></td><td><br></td><td><br></td></tr></tbody></table><p><br></p>');
     normalize();const ts=[...ed.querySelectorAll('table')];const t=ts.find(x=>x.nextElementSibling&&x.nextElementSibling.contains(sel().anchorNode))||ts[ts.length-1];const th=t?.querySelector('th');if(th)caretTo(th)},
@@ -540,7 +563,7 @@ wrap.addEventListener('scroll',()=>{place();placeCbar();placeTbar();if(M)renderM
 addEventListener('resize',place);
 
 // ---------- block menu (/) and symbol menu (\) ----------
-const SL=[['Heading 1','#','h1'],['Heading 2','##','h2'],['Heading 3','###','h3'],['Question','Q + marks','question','exam'],['Bullet list','-','insertUnorderedList'],['Numbered list','1.','insertOrderedList'],['Checklist','[]','task'],['Quote','>','quote'],['Code block','```','pre'],['Table','3 × 3','table'],['Divider','---','hr'],['Maths','LaTeX','math','maths'],['Symbol','\\','sym']];
+const SL=[['Heading 1','#','h1'],['Heading 2','##','h2'],['Heading 3','###','h3'],['Question','Q + marks','question','exam'],['Bullet list','-','insertUnorderedList'],['Numbered list','1.','insertOrderedList'],['Checklist','[]','task'],['Quote','>','quote'],['Code block','```','pre'],['Table','3 × 3','table'],['Divider','---','hr'],['Callout','note, tip','callout'],['Toggle','hide and show','toggle'],['Image','','image','images'],['Today’s date','','date'],['Table of contents','','toc'],['Maths','LaTeX','math','maths'],['Symbol','\\','sym']];
 const SYM=[['ohm','Ω'],['micro','μ'],['degree','°'],['squared','²'],['cubed','³'],['inverse','⁻¹'],['times','×'],['divide','÷'],['approx','≈'],['notequal','≠'],['le','≤'],['ge','≥'],['plusminus','±'],['sqrt','√'],['pi','π'],['delta','Δ'],['theta','θ'],['lambda','λ'],['rho','ρ'],['eta','η'],['alpha','α'],['beta','β'],['gamma','γ'],['sigma','Σ'],['propto','∝'],['arrow','→'],['equilibrium','⇌'],['infinity','∞'],['half','½'],['quarter','¼'],['dot','·'],['therefore','∴'],['because','∵']];
 const menu=$('menu');let M=null,dismissed=null;
 const renderMenu=()=>{
@@ -562,7 +585,7 @@ const checkMenus=()=>{
   if(!s.rangeCount||!s.isCollapsed||!inEd()||B.classList.contains('quiz')){closeMenu();return}
   const b=blockEl();
   if(dismissed&&dismissed.nodeType===1&&(b!==dismissed||!b.textContent.startsWith('/')))dismissed=null;
-  if(b&&/^(P|DIV)$/.test(b.tagName)&&b.parentNode===ed&&/^\/[^\s/]{0,15}$/.test(b.textContent)){
+  if(b&&/^(P|DIV)$/.test(b.tagName)&&(b.parentNode===ed||b.parentNode.classList.contains('tog'))&&/^\/[^\s/]{0,15}$/.test(b.textContent)){
     const q=b.textContent.slice(1).toLowerCase(),key='s:'+q;
     if(dismissed===b)return closeMenu();
     const items=SL.filter(x=>(!x[3]||on(x[3]))&&(x[0].toLowerCase().includes(q)||x[2].toLowerCase().startsWith(q)));
@@ -842,6 +865,111 @@ const insBlock=el=>{
   return el;
 };
 tbarEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.t==='more'){if(tbCell)tblMenu(tbCell,()=>b.getBoundingClientRect())}else tblOp(b.dataset.t)});
+// ---------- blocks: move, duplicate, turn into, drag ----------
+const newP=()=>{const p=document.createElement('p');p.innerHTML='<br>';return p};
+// a folded heading travels with the section it hides
+const grpOf=el=>{const g=[el];if(el.dataset.fold)for(let n=el.nextElementSibling;n?.classList.contains('fh');n=n.nextElementSibling)g.push(n);return g};
+const withCaret=fn=>{const s=sel(),[a,ao,f,fo]=[s.anchorNode,s.anchorOffset,s.focusNode,s.focusOffset];fn();try{if(a?.isConnected&&f?.isConnected)s.setBaseAndExtent(a,ao,f,fo)}catch{}};
+const blkEdit=fn=>{manual(()=>withCaret(fn));fix();schedule();refreshSoon()};
+const moveBlk=(d,el)=>{
+  const li=!el&&up('LI');
+  if(li){const o=d<0?li.previousElementSibling:li.nextElementSibling;if(o){blkEdit(()=>d<0?o.before(li):o.after(li));return}}
+  let b=el||curBlock();if(!b)return;
+  if(b.parentNode!==ed&&b===b.parentNode.firstElementChild)b=b.parentNode;
+  const g=grpOf(b);let o=d<0?b.previousElementSibling:g.at(-1).nextElementSibling;
+  while(d<0&&o?.classList.contains('fh'))o=o.previousElementSibling;
+  if(!o||(b.parentNode!==ed&&o===b.parentNode.firstElementChild))return;
+  blkEdit(()=>d<0?o.before(...g):grpOf(o).at(-1).after(...g));b.scrollIntoView({block:'nearest'});
+};
+const dupBlk=el=>{const b=el||curBlock();if(!b)return;const g=grpOf(b);blkEdit(()=>g.at(-1).after(...g.map(n=>n.cloneNode(true))))};
+const delBlk=el=>{const g=grpOf(el);manual(()=>{const n=g.at(-1).nextElementSibling||el.previousElementSibling;g.forEach(x=>x.remove());fix();caretTo(n?.isConnected?n:ed.firstElementChild,false)});schedule();refreshSoon();toast('Block deleted',{label:'Undo',fn:doUndo})};
+const TURN=[['Text','p'],['Heading 1','h1'],['Heading 2','h2'],['Heading 3','h3'],['Bullet list','ul'],['Numbered list','ol'],['Checklist','task'],['Quote','quote'],['Callout','callout'],['Toggle','toggle'],['Code block','pre']];
+const linesOf=b=>{
+  if(b.tagName==='PRE')return codeText(b).split('\n').map(esc);
+  if(/^[UO]L$/.test(b.tagName))return [...b.querySelectorAll('li')].map(li=>{const c=li.cloneNode(true);c.querySelectorAll('ul,ol').forEach(n=>n.remove());return c.innerHTML});
+  if(b.classList.contains('tog'))return [...b.children].flatMap(linesOf);
+  if(b.tagName==='BLOCKQUOTE')return b.innerHTML.split(/<br\s*\/?>/i).filter((l,i,a)=>l||i<a.length-1);
+  return [b.innerHTML];
+};
+const turnInto=(b,k)=>{
+  const L=linesOf(b),out=[],mk=(t,h)=>{const e=document.createElement(t);e.innerHTML=h||'<br>';out.push(e);return e};
+  if(/^(p|h[1-3])$/.test(k))L.forEach(l=>mk(k,l));
+  else if(k==='pre'){const d=document.createElement('div');d.innerHTML=L.join('\n');d.querySelectorAll('.math').forEach(m=>m.replaceWith('$'+m.dataset.tex+'$'));mk('pre','').textContent=d.textContent.replace(/\u200b/g,'')||'\n'}
+  else if(k==='quote'||k==='callout'){const q=mk('blockquote',L.join('<br>'));if(k==='callout')q.dataset.callout='note'}
+  else if(k==='toggle'){const d=mk('div',L.map(l=>`<p>${l||'<br>'}</p>`).join('')+(L.length<2?'<p><br></p>':''));d.className='tog';d.dataset.open='1'}
+  else{const l=mk(k==='ol'?'ol':'ul',L.map(x=>`<li>${x||'<br>'}</li>`).join(''));if(k==='task')l.className='task'}
+  manual(()=>{b.replaceWith(...out);fix();const e=out[0];caretTo(e.matches('ul,ol,.tog')?e.firstElementChild:e)});schedule();refresh();
+};
+const canTurn=b=>b&&!/^(TABLE|HR)$/.test(b.tagName)&&!('toc' in b.dataset)&&!b.querySelector('img');
+const turnMenu=(el,rect)=>{const b=el||curBlock();if(!canTurn(b))return toast('This block can’t be changed to another type');openMenu(TURN.map(([n,k])=>[n,'',()=>turnInto(b,k)]),rect||(()=>b.getBoundingClientRect()))};
+const syncToc=()=>{
+  const ts=ed.querySelectorAll('[data-toc]');if(!ts.length)return;
+  // titles are drawn with CSS so they don't count as words or show up in Find
+  const h=[...ed.children].filter(e=>/^H[1-3]$/.test(e.tagName)).map((e,i)=>`<span class="l${e.tagName[1]}" data-h="${i}" data-t="${esc(cellText(e)||'Untitled heading')}"></span>`).join('')||'<span data-t="Add headings to fill this table of contents"></span>';
+  const d=document.createElement('div');d.innerHTML=h;ts.forEach(t=>{if(t.innerHTML!==d.innerHTML)t.innerHTML=h});
+};
+const callMenu=q=>openMenu([...Object.entries(CALL).map(([k,n])=>[n,q.dataset.callout===k?'✓':'',()=>{manual(()=>{q.dataset.callout=k});schedule()}]),['Plain quote','',()=>{manual(()=>{delete q.dataset.callout});schedule()}]],()=>q.getBoundingClientRect());
+const imgMenu=i=>openMenu([...[['Small',30],['Medium',60],['Full width',0]].map(([n,w])=>[n,+(i.dataset.w||0)===w?'✓':'',()=>{manual(()=>{if(w)i.dataset.w=w;else delete i.dataset.w});schedule()}]),
+  ['Description…','',async()=>{const v=await ask({title:'Image description',text:'Read aloud by screen readers and used in exports.',input:true,value:i.alt,ok:'Save'});if(v!==null&&i.isConnected){manual(()=>{i.alt=v.replace(/[[\]|]/g,' ').trim()});schedule()}}],
+  ['Delete image','',()=>{manual(()=>{const p=i.parentNode;i.remove();if(p.tagName==='P'&&!p.childNodes.length){p.innerHTML='<br>'}caretTo(p)});schedule();refreshSoon();toast('Image deleted',{label:'Undo',fn:doUndo})}]],()=>{const r=i.getBoundingClientRect();return {left:r.left,top:r.top,bottom:Math.min(r.bottom,innerHeight/2)}});
+// toggles and callouts: Enter and Backspace
+const boxKey=e=>{
+  const b=curBlock(),tg=b?.parentNode!==ed?b?.parentNode:null,q=up('BLOCKQUOTE');
+  const empty=n=>!n.textContent.replace(/\u200b/g,'').trim()&&!n.querySelector('.math,img');
+  if(q?.dataset.callout){
+    if(e.key==='Enter'){
+      const last=[...q.childNodes].filter(n=>n.nodeType!==3||n.data.replace(/\u200b/g,'')).slice(-2);
+      if(empty(q)){manual(()=>{const p=newP();q.replaceWith(p);caretTo(p)})}
+      else if(atEnd(q)&&last.length===2&&last.every(n=>n.nodeName==='BR'))manual(()=>{last.forEach(n=>n.remove());const p=newP();q.after(p);caretTo(p)});
+      else{ex('insertLineBreak');return true}
+      schedule();refreshSoon();return true}
+    if(e.key==='Backspace'&&atStart(q)){manual(()=>{delete q.dataset.callout});schedule();return true}
+  }
+  if(!tg)return false;
+  if(e.key==='Enter'&&b===tg.firstElementChild){
+    if(!tg.dataset.open){manual(()=>{const p=newP();tg.after(p);caretTo(p)});schedule();return true}
+    if(atEnd(b)){manual(()=>{const p=newP();b.after(p);caretTo(p)});schedule();return true}
+  }
+  else if(e.key==='Enter'&&b.tagName==='P'&&b===tg.lastElementChild&&empty(b)&&tg.children.length>2){manual(()=>{tg.after(b);caretTo(b)});schedule();return true}
+  if(e.key==='Backspace'&&b===tg.firstElementChild&&atStart(b)){manual(()=>{const k=[...tg.children];tg.replaceWith(...k);caretTo(k[0],false)});schedule();refreshSoon();return true}
+  return false;
+};
+// drag handle (mouse only; touch and keyboard use the menus)
+const grip=$('grip'),dropl=$('dropl');let gEl=null,gDrag=null;
+const hideGrip=()=>{if(!gDrag){grip.classList.remove('on');gEl=null}};
+if(matchMedia('(hover:hover) and (pointer:fine)').matches){
+  wrap.addEventListener('mousemove',e=>{
+    if(gDrag||e.buttons||B.classList.contains('quiz')||grip.contains(e.target))return;
+    const r=ed.getBoundingClientRect(),b=topOf(e.target===ed||!ed.contains(e.target)?document.elementFromPoint(r.left+r.width/2,e.clientY):e.target);
+    if(!b||b===document||!b.getBoundingClientRect)return;
+    gEl=b;const br=b.getBoundingClientRect();grip.classList.add('on');grip.style.left=Math.max(0,r.left+(innerWidth<=600?0:2))+'px';grip.style.top=Math.max(br.top+Math.min(br.height/2,18)-13,wrap.getBoundingClientRect().top)+'px';
+  });
+  wrap.addEventListener('mouseleave',e=>{if(!grip.contains(e.relatedTarget))hideGrip()});
+}
+const dropAt=y=>{let last=null;for(const c of ed.children){if(c.classList.contains('fh'))continue;const r=c.getBoundingClientRect();if(y<r.top+r.height/2)return [c,r.top-3];last=r}return [null,(last?.bottom??0)+3]};
+grip.addEventListener('mousedown',e=>e.preventDefault());
+grip.addEventListener('pointerdown',e=>{if(e.button||!gEl)return;grip.setPointerCapture(e.pointerId);gDrag={el:gEl,y:e.clientY,on:false}});
+grip.addEventListener('pointermove',e=>{
+  if(!gDrag)return;if(!gDrag.on&&Math.abs(e.clientY-gDrag.y)<5)return;
+  if(!gDrag.on){gDrag.on=true;closeMenu();B.classList.add('dragging')}
+  const w=wrap.getBoundingClientRect();if(e.clientY<w.top+40)wrap.scrollTop-=14;else if(e.clientY>w.bottom-40)wrap.scrollTop+=14;
+  const r=ed.getBoundingClientRect();gDrag.at=dropAt(e.clientY);grip.style.top=e.clientY-13+'px';
+  dropl.style.cssText=`display:block;left:${r.left+36}px;width:${Math.max(0,r.width-76)}px;top:${gDrag.at[1]}px`;
+});
+const endDrag=(e,ok)=>{
+  if(!gDrag)return;const {el,on:moved,at}=gDrag;gDrag=null;dropl.style.display='none';B.classList.remove('dragging');
+  if(ok&&!moved){const rc=()=>grip.getBoundingClientRect();
+    openMenu([...(canTurn(el)?[['Turn into…','',()=>turnMenu(el,rc)]]:[]),['Duplicate','',()=>dupBlk(el)],['Move up','Alt+↑',()=>moveBlk(-1,el)],['Move down','Alt+↓',()=>moveBlk(1,el)],['Delete','',()=>delBlk(el)]],rc);return}
+  hideGrip();if(!ok||!at||!el.isConnected)return;
+  const g=grpOf(el),t=at[0];if(g.includes(t)||g.at(-1).nextElementSibling===t)return;
+  blkEdit(()=>t?t.before(...g):ed.append(...g));
+};
+grip.addEventListener('pointerup',e=>endDrag(e,true));grip.addEventListener('pointercancel',e=>endDrag(e,false));
+// images
+const addImages=files=>{const f=[...files].filter(x=>x.type.startsWith('image/'));if(!f.length)return false;if(!on('images')){toast('Images are off: turn them on in Settings, Modules');return true}need('images').then(m=>m.insertFiles(f),()=>toast('Could not add that image'));return true};
+$('imgFile').onchange=e=>{addImages(e.target.files);e.target.value=''};
+const imgIds=h=>[...h.matchAll(/data-img=\\?"([\w.-]+)/g)].map(m=>m[1]);
+const cleanImages=()=>{const used=new Set();for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('wb-'))imgIds(get(k,'')).forEach(x=>used.add(x))}return need('images').then(m=>m.clean(used)).catch(()=>{})};
 // code bar: language picker + copy
 const cbar=$('cbar');let cbPre=null;
 const LANG_LIST=[['auto','Auto-detect'],...Object.entries(LANGS).map(([k,v])=>[k,v.n])];
@@ -881,6 +1009,9 @@ ed.addEventListener('keydown',e=>{
     if(e.key==='Escape'){e.preventDefault();e.stopPropagation();dismissed=M.kind==='sym'?{n:M.n,start:M.start}:blockEl();closeMenu();return}
     if(e.key===' '&&M.kind==='sym'){const x=M.items.find(it=>it[3]===M.q);if(x){const m=M;closeMenu();m.pick(x)}else closeMenu()}
   }
+  if(e.altKey&&!mod&&/^Arrow(Up|Down)$/.test(e.key)){e.preventDefault();const d=e.key==='ArrowUp'?-1:1,c=up('TD')||up('TH');if(e.shiftKey){if(d>0)dupBlk()}else if(c)moveRow(c,d);else moveBlk(d);return}
+  if(!mod&&!e.shiftKey&&sel().isCollapsed&&(e.key==='Enter'||e.key==='Backspace')&&!up('PRE')&&!up('LI')&&!up('TABLE')&&boxKey(e)){e.preventDefault();return}
+  hideGrip();
   {const pre=up('PRE');if(pre&&!(e.key==='Backspace'&&lastSc&&U[U.length-1]===lastSc&&lastSc.n===nat&&!ptext(pre).replace(/\n/g,''))&&codeKey(e,pre))return}
   if(!mod&&!e.shiftKey&&sel().isCollapsed&&/^(Backspace|Delete|ArrowUp|Enter)$/.test(e.key)){
     const bl=blockEl(),top=topOf(sel().anchorNode),prev=top?.previousElementSibling,next=top?.nextElementSibling;
@@ -912,7 +1043,6 @@ ed.addEventListener('keydown',e=>{
     if(up('LI'))ex(e.shiftKey?'outdent':'indent');else ex('insertText','\t');return;
   }
   if(mod&&k==='k'){e.preventDefault();run('link');return}
-  if(e.altKey&&!mod&&/^Arrow(Up|Down)$/.test(e.key)){const c=up('TD')||up('TH');if(c){e.preventDefault();moveRow(c,e.key==='ArrowUp'?-1:1);return}}
   if(mod&&e.shiftKey&&k==='v')plainPaste=true;
 });
 
@@ -956,18 +1086,24 @@ ed.addEventListener('click',e=>{
   const h=e.target.closest('#ed>h1,#ed>h2,#ed>h3');
   if(h&&e.clientX<h.getBoundingClientRect().left){e.preventDefault();toggleFold(h);return}
   const m=e.target.closest('.math');if(m){e.preventDefault();editMath(m);return}
+  const tg=e.target.closest('.tog');
+  if(tg&&e.target===tg&&e.clientX-tg.getBoundingClientRect().left<28){manual(()=>{if(tg.dataset.open)delete tg.dataset.open;else tg.dataset.open='1'});schedule();refreshSoon();return}
+  const cq=e.target.closest('[data-callout]');if(cq&&e.target===cq&&e.clientX-cq.getBoundingClientRect().left<40){callMenu(cq);return}
+  const im=e.target.closest('img[data-img]');if(im){imgMenu(im);return}
+  const th=e.target.closest('[data-h]');if(th){const x=[...ed.children].filter(n=>/^H[1-3]$/.test(n.tagName))[+th.dataset.h];if(x)jumpTo(x);return}
   const tc=e.target.closest('td[data-t]');if(tc&&sel().isCollapsed){cellClick(tc);return}
   const li=e.target.closest('ul.task>li');
   if(li&&e.target===li&&e.clientX-li.getBoundingClientRect().left<28){manual(()=>{li.dataset.checked=li.dataset.checked!=='true'});schedule();return}
   const a=e.target.closest('a');if(a&&(e.ctrlKey||e.metaKey))window.open(a.href,'_blank','noopener');
 });
-const MDRE=/(^|\n)\s*(#{1,6}\s|[-*+]\s|\d+[.)]\s|>\s?|```|\|.*\|)|\*\*[^*\n]+\*\*|(?:^|[^*\w])\*[^*\s](?:[^*\n]*[^*\s])?\*(?![*\w])|`[^`\n]+`|~~[^~\n]+~~|==[^=\n]+==|\[[^\]\n]+\]\([^)\s]+\)|\\[*_`#|]/;
+const MDRE=/(^|\n)\s*(#{1,6}\s|[-*+]\s|\d+[.)]\s|>\s?|```|\|.*\||<details)|\*\*[^*\n]+\*\*|(?:^|[^*\w])\*[^*\s](?:[^*\n]*[^*\s])?\*(?![*\w])|`[^`\n]+`|~~[^~\n]+~~|==[^=\n]+==|\[[^\]\n]+\]\([^)\s]+\)|\\[*_`#|]/;
 ed.addEventListener('paste',e=>{
   e.preventDefault();
+  if(!e.clipboardData.getData('text/plain')&&addImages(e.clipboardData.files))return;
   const t=e.clipboardData.getData('text/plain').replace(/\r/g,'');
   if(!plainPaste&&!up('PRE')){const rows=sheetRows(t);if(rows){pasteRows(rows);schedule();refreshSoon();return}}
   if(plainPaste||up('PRE')||!S.auto||!MDRE.test(t)){plainPaste=false;pasting=true;ex('insertText',t);pasting=false;return}
-  const block=t.includes('\n')||/^\s*(#{1,6}\s|[-*+]\s|\d+[.)]\s|>|```|\|)/.test(t);
+  const block=t.includes('\n')||/^\s*(#{1,6}\s|[-*+]\s|\d+[.)]\s|>|```|\||<details)/.test(t);
   manual(()=>{ex('insertHTML',block?mdToHtml(t):inl(t));normalize();fix();renderMath()});
   refreshSoon();schedule();
 });
@@ -1005,6 +1141,7 @@ const paintFind=()=>{
 const reveal=r=>{
   let n=r.startContainer;while(n&&n.parentNode!==ed)n=n.parentNode;
   if(n?.classList?.contains('fh')){unfoldAll();search(true)}
+  for(let g=r.startContainer.parentElement?.closest('.tog');g;g=g.parentElement.closest('.tog'))g.dataset.open='1';
   const rc=r.getBoundingClientRect(),wr=wrap.getBoundingClientRect();if(rc.top<wr.top+40||rc.bottom>wr.bottom-40)wrap.scrollTop+=rc.top-wr.top-wrap.clientHeight/3;
 };
 const go=d=>{if(!F.length)return;fi=(fi+d+F.length)%F.length;paintFind();reveal(F[fi]);if(!hl){const s=sel();s.removeAllRanges();s.addRange(F[fi])}};
@@ -1078,6 +1215,11 @@ const download=(ext,data,type='text/plain')=>saveBlob(fname()+'.'+ext,new Blob([
 const exportClone=async()=>{
   const c=cleanClone();for(const a of ['id','contenteditable','spellcheck','class'])c.removeAttribute(a);
   c.querySelectorAll('[contenteditable]').forEach(n=>n.removeAttribute('contenteditable'));
+  const hs=[...c.children].filter(n=>/^H[1-3]$/.test(n.tagName));
+  c.querySelectorAll('[data-toc]').forEach(t=>{const u=document.createElement('ul');hs.forEach((h,i)=>{h.id='h-'+i;const l=document.createElement('li'),a=document.createElement('a');a.href='#h-'+i;a.textContent=cellText(h);l.append(a);l.style.marginLeft=(+h.tagName[1]-1)*1.2+'em';u.append(l)});t.replaceWith(u)});
+  [...c.querySelectorAll('.tog')].reverse().forEach(t=>{const d=document.createElement('details'),s=document.createElement('summary');d.open=!!t.dataset.open;const [h,...r]=t.childNodes;if(h)s.append(...(h.nodeType===1?[...h.childNodes]:[h]));d.append(s,...r);t.replaceWith(d)});
+  c.querySelectorAll('[data-callout]').forEach(q=>{const b=document.createElement('b');b.textContent=CALL[q.dataset.callout]+': ';q.prepend(b);delete q.dataset.callout});
+  for(const i of c.querySelectorAll('img[data-img]')){const u=await need('images').then(m=>m.dataUrl(i.dataset.img)).catch(()=>null);if(u)i.src=u;i.style.maxWidth=(i.dataset.w||100)+'%';delete i.dataset.img;delete i.dataset.w}
   c.querySelectorAll('[data-a]').forEach(n=>n.style.textAlign=n.dataset.a==='c'?'center':'right');
   c.querySelectorAll('table,th,td').forEach(n=>{for(const k of ['cols','a','t','c'])delete n.dataset[k]});
   return c;
@@ -1103,7 +1245,7 @@ const copyRich=()=>{
 };
 const share=()=>navigator.share({title:titleOf(doc()),text:toMd(ed)}).catch(e=>{if(e.name!=='AbortError')toast('Could not share this note')});
 const saveDocx=async()=>{
-  try{const {docxFiles}=await need('docx');saveBlob(fname()+'.docx',new Blob([makeZip(await docxFiles(cleanClone(),{title:titleOf(doc()),codeText}))],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}))}
+  try{const {docxFiles}=await need('docx');saveBlob(fname()+'.docx',new Blob([makeZip(await docxFiles(cleanClone(),{title:titleOf(doc()),codeText,getImage:id=>need('images').then(m=>m.getImage(id))}))],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}))}
   catch{toast('Could not create the Word file')}
 };
 
@@ -1150,11 +1292,11 @@ const readZip=async buf=>{
     if(method===0)data=raw;
     else if(method===8&&window.DecompressionStream)data=new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
     else continue;
-    out.push({name,text:dec.decode(data)});
+    out.push({name,data,text:dec.decode(data)});
   }
   return out;
 };
-const backupAll=()=>{
+const backupAll=async()=>{
   saveNow();const used=new Set(),clean=s=>s.replace(/[\\/:*?"<>|]/g,'').trim();
   const files=idx.map(d=>{
     const div=document.createElement('div');div.innerHTML=get('wb-d-'+d.id,'');
@@ -1162,9 +1304,11 @@ const backupAll=()=>{
     let nm=dir+base+'.md',i=2;while(used.has(nm.toLowerCase()))nm=`${dir}${base} ${i++}.md`;used.add(nm.toLowerCase());
     return {name:nm,text:toMd(div,{file:true})};
   });
+  const ids=new Set(idx.flatMap(d=>imgIds(get('wb-d-'+d.id,'')))),notes=files.length;
+  if(ids.size){const im=await need('images').then(m=>m.zipFiles(ids)).catch(()=>[]);files.push(...im);if(im.length<ids.size)toast('Some images could not be added to the backup')}
   const t=new Date(),ds=`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`;
   saveBlob(`distractfree-note-backup-${ds}.zip`,makeZip(files));set('wb-lastBackup',String(Date.now()));
-  toast(`Backed up ${files.length} note${files.length>1?'s':''}`);
+  toast(`Backed up ${notes} note${notes>1?'s':''}`);
 };
 const importFiles=async files=>{
   let n=0,last=null;saveNow();
@@ -1172,7 +1316,10 @@ const importFiles=async files=>{
     if(!/\.(md|markdown|txt|text|csv|tsv)$/i.test(file))return;
     last=addDoc(/\.(md|markdown)$/i.test(file)?mdToHtml(text):/\.[ct]sv$/i.test(file)?rowsHtml(parseSep(text.replace(/^\ufeff|\r/g,''),/\.csv$/i.test(file)?',':'\t')):txtToHtml(text),file.replace(/\.[^.]+$/,''),folder);n++};
   for(const f of files){
-    try{if(/\.zip$/i.test(f.name)||f.type==='application/zip'){for(const x of await readZip(await f.arrayBuffer()))add(x.name,x.text)}
+    try{if(/\.zip$/i.test(f.name)||f.type==='application/zip'){
+        const all=await readZip(await f.arrayBuffer()),im=all.filter(x=>/(^|\/)images\/[^/]+\.(png|jpe?g|gif)$/i.test(x.name)),map=[];
+        for(const x of im){const was=x.name.split('/').pop();try{const now=await (await need('images')).restore(was,x.data);if(now!==was)map.push([`(images/${was})`,`(images/${now})`])}catch{toast(`Couldn't read ${was}`)}}
+        for(const x of all)if(!im.includes(x))add(x.name,map.reduce((s,[a,b])=>s.split(a).join(b),x.text))}
       else if(/\.(md|markdown|txt|text|csv|tsv)$/i.test(f.name)||f.type.startsWith('text/'))add(f.name,await f.text())}
     catch{toast(`Couldn't read ${f.name}`)}
   }
@@ -1183,10 +1330,12 @@ const fileIn=$('file');
 fileIn.onchange=()=>{importFiles([...fileIn.files]);fileIn.value=''};
 $('backupBtn').onclick=backupAll;$('importBtn').onclick=()=>fileIn.click();
 addEventListener('dragover',e=>{if(e.dataTransfer?.types.includes('Files'))e.preventDefault()});
-addEventListener('drop',e=>{if(e.dataTransfer?.files.length){e.preventDefault();importFiles([...e.dataTransfer.files])}});
+addEventListener('drop',e=>{if(e.dataTransfer?.files.length){e.preventDefault();const f=[...e.dataTransfer.files],docs=f.filter(x=>!x.type.startsWith('image/'));addImages(f);if(docs.length)importFiles(docs)}});
 const expo=a=>{
   closePops();saveNow();
-  if(a==='md')download('md',toMd(ed,{file:true}),'text/markdown');
+  if(a==='md'){const md=toMd(ed,{file:true}),ids=imgIds(ed.innerHTML);
+    if(!ids.length)download('md',md,'text/markdown');
+    else need('images').then(m=>m.zipFiles(new Set(ids))).catch(()=>[]).then(f=>{saveBlob(fname()+'.zip',makeZip([{name:fname()+'.md',text:md},...f]));toast('Saved as a .zip with its images')})}
   else if(a==='txt')download('txt',textOf());
   else if(a==='html')htmlExport().then(h=>download('html',h,'text/html'));
   else if(a==='docx')saveDocx();
@@ -1207,7 +1356,8 @@ const commandList=()=>[
   ['Find and replace',MK+'+F',()=>openFind(false)],['Outline panel','',()=>toggleOutline()],['Focus mode',MK+'+Shift+F',()=>toggleFocus()],...(on('exam')?[['Self-test: hide answers','',()=>toggleQuiz()],['New note: Exam practice','template',()=>newFromTpl('exam')],['Insert question','Q + marks',()=>run('question')]]:[]),['Modules: choose features','',openMods],
   ['Version history','',openHist],['Settings','',()=>openPop($('set'),$('setBtn'))],['Switch theme','',()=>$('themeBtn').click()],['Show / hide sidebar',MK+'+\\',()=>toggleSide()],
   ['Set folder for this note','',setFolder],['Pin / unpin this note','',()=>togglePin()],['Delete this note','',()=>delDoc(cur)],['Expand all folded headings','',unfoldAll],
-  ['Insert table','',()=>run('table')],...(on('maths')?[['Insert maths','LaTeX',()=>run('math')]]:[]),['Insert code block','',()=>run('pre')],['Insert divider','',()=>run('hr')],['Insert checklist','',()=>run('task')],
+  ['Insert table','',()=>run('table')],...(on('maths')?[['Insert maths','LaTeX',()=>run('math')]]:[]),['Insert code block','',()=>run('pre')],['Insert divider','',()=>run('hr')],['Insert callout','',()=>run('callout')],['Insert toggle','',()=>run('toggle')],['Insert table of contents','',()=>run('toc')],['Insert today’s date','',()=>run('date')],...(on('images')?[['Insert image','',()=>run('image')]]:[]),
+  ['Turn into another block…','',()=>turnMenu()],['Move block up','Alt+↑',()=>moveBlk(-1)],['Move block down','Alt+↓',()=>moveBlk(1)],['Duplicate block','Alt+Shift+↓',()=>dupBlk()],['Insert checklist','',()=>run('task')],
   ['Save as Markdown (.md)',MK+'+S',()=>expo('md')],['Save as plain text (.txt)','',()=>expo('txt')],['Save as web page (.html)','',()=>expo('html')],['Copy as Markdown','',()=>expo('copy')],['Print / save as PDF','',()=>expo('print')],
   ...(on('docx')?[['Save as Word (.docx)','',()=>expo('docx')]]:[]),['Copy with formatting','for Docs, Word, Notion',()=>expo('rich')],...(navigator.share?[['Share this note','',()=>expo('share')]]:[]),
   ...modCommands(),...(on('board')&&curTable()?[['Open table as board','',()=>openBoard(curTable())]]:[]),
@@ -1237,7 +1387,7 @@ pal.addEventListener('click',e=>{if(e.target===pal)pal.close()});
 $('palBtn').onclick=()=>openPal('all');
 
 // ---------- shortcuts sheet ----------
-const KEYS=[[MK+'+P','Command palette: every action, note and heading'],[MK+'+O','Jump to a note'],[MK+'+F  /  '+MK+'+H','Find  /  replace'],[MK+'+S','Save as .md (or to the linked file)'],[MK+'+Z  /  '+MK+'+Shift+Z','Undo  /  redo'],[MK+'+B  /  '+MK+'+I','Bold  /  italic'],[MK+'+K','Add or edit a link'],[MK+'+Shift+F','Focus mode'],[MK+'+\\','Show or hide notes'],[MK+'+Shift+V','Paste without formatting'],[MK+'+/','This list'],['/','Insert a block (start of a line)'],['\\','Insert a symbol: \\ohm  \\micro  \\degree…'],['#  ##  ###','Headings (then space)'],['-  1.  []  >','Bullet, numbered, checklist, quote'],['```  ---','Code block, divider'],['**b**  *i*  `c`  ~~s~~  ==h==','Inline formatting'],['" \'  --  ->  ...','Smart quotes, dashes, arrows, ellipsis'],['Backspace','Right after a shortcut: undo it'],['Tab  /  Shift+Tab','Indent list  /  next or previous table cell'],['```python  (then Enter)','Code block in a language: js, py, java, cpp, cs, html, css, json, sql, bash'],['In code: Tab  /  Shift+Tab','Indent  /  outdent the selected lines'],['In code: '+MK+'+/','Comment or uncomment lines'],['In code: Shift+Enter (or Enter on 2 empty lines)','Leave the code block'],['In code: Backspace at the start, twice','Delete the code block (or use Delete on its bar)'],['In code: '+MK+'+A','Select just the code (press again for the whole note)'],['Click left of a heading','Fold or unfold its section'],['Esc','Close menus, find, focus or self-test']];
+const KEYS=[[MK+'+P','Command palette: every action, note and heading'],[MK+'+O','Jump to a note'],[MK+'+F  /  '+MK+'+H','Find  /  replace'],[MK+'+S','Save as .md (or to the linked file)'],[MK+'+Z  /  '+MK+'+Shift+Z','Undo  /  redo'],[MK+'+B  /  '+MK+'+I','Bold  /  italic'],[MK+'+K','Add or edit a link'],[MK+'+Shift+F','Focus mode'],[MK+'+\\','Show or hide notes'],[MK+'+Shift+V','Paste without formatting'],[MK+'+/','This list'],['/','Insert a block (start of a line)'],['\\','Insert a symbol: \\ohm  \\micro  \\degree…'],['#  ##  ###','Headings (then space)'],['-  1.  []  >','Bullet, numbered, checklist, quote'],['```  ---','Code block, divider'],['**b**  *i*  `c`  ~~s~~  ==h==','Inline formatting'],['" \'  --  ->  ...','Smart quotes, dashes, arrows, ellipsis'],['Backspace','Right after a shortcut: undo it'],['Alt+↑  /  Alt+↓','Move the block, list item or table row'],['Alt+Shift+↓','Duplicate the block'],['Tab  /  Shift+Tab','Indent list  /  next or previous table cell'],['```python  (then Enter)','Code block in a language: js, py, java, cpp, cs, html, css, json, sql, bash'],['In code: Tab  /  Shift+Tab','Indent  /  outdent the selected lines'],['In code: '+MK+'+/','Comment or uncomment lines'],['In code: Shift+Enter (or Enter on 2 empty lines)','Leave the code block'],['In code: Backspace at the start, twice','Delete the code block (or use Delete on its bar)'],['In code: '+MK+'+A','Select just the code (press again for the whole note)'],['Click left of a heading','Fold or unfold its section'],['Esc','Close menus, find, focus or self-test']];
 $('kl').innerHTML=KEYS.map(([k,d])=>`<kbd>${esc(k)}</kbd><span>${esc(d)}</span>`).join('');
 const openKeys=()=>{closePops();$('keys').showModal()};
 $('kClose').onclick=()=>$('keys').close();$('keysBtn').onclick=openKeys;
@@ -1271,7 +1421,7 @@ document.addEventListener('click',e=>{if(e.target.closest('a[href^="/"]')){saveN
 document.addEventListener('visibilitychange',()=>{if(document.hidden){saveNow();savePos()}});
 
 // ---------- init ----------
-const api={$,esc,ask,manual,schedule,refreshSoon,refresh,colsOf,setCols,bodyRows,cellText,setCell,optsOf,caretTo,ed,S,MK,saveSet,doc,toMd,count,toast,copySync,keepSel,openPop,closePops,saveNow};
+const api={nid,set,insBlock,restoreSel,$,esc,ask,manual,schedule,refreshSoon,refresh,colsOf,setCols,bodyRows,cellText,setCell,optsOf,caretTo,ed,S,MK,saveSet,doc,toMd,count,toast,copySync,keepSel,openPop,closePops,saveNow};
 ed.dataset.k=MK+'+P';
 if(!Array.isArray(idx)||!idx.length){
   const oldH=get('writebox-dark-html'),oldT=get('writebox-dark');
@@ -1286,6 +1436,7 @@ B.classList.toggle('ol',S.ol);$('olBtn').classList.toggle('on',S.ol);
 const c0=get('wb-cur');
 load(idx.some(d=>d.id===c0)?c0:[...idx].sort((a,b)=>b.updated-a.updated)[0].id);
 applyMods();
+if(get('wb-has-images'))setTimeout(cleanImages,8000);
 if(!P[cur]?.c)ed.focus();
 if(!get('wb-since'))set('wb-since',String(Date.now()));
 {

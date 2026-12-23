@@ -155,6 +155,8 @@ import Seo from '../../components/Seo.astro';
 <div class="hb"><div id="hList"></div><div id="hPrev"></div></div>
 <div class="hf"><button class="pill" id="hCancel">Cancel</button><button class="pill pri" id="hRestore">Restore this version</button></div>
 </dialog>
+<button id="grip" data-i="grip" title="Drag to move, click for options" tabindex="-1"></button><div id="dropl"></div>
+<input id="imgFile" type="file" accept="image/*" multiple hidden>
 <input type="date" id="dp" tabindex="-1" aria-hidden="true">
 <dialog id="board"><div class="hh"><b id="bdT">Board</b><button class="ib" id="bdX" data-i="x" title="Close"></button></div><div id="bdB"></div></dialog>
 <div id="toast" role="status"><span id="tmsg"></span><button id="tact" hidden></button></div>

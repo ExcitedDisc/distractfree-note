@@ -104,6 +104,25 @@ body.finding #find{display:flex}
 #ed td[data-c]{--k:var(--acc);font-weight:700;color:var(--k);background:color-mix(in srgb,var(--k) 11%,transparent)}
 [data-c="1"]{--k:var(--warn)!important}[data-c="2"]{--k:var(--ok)!important}[data-c="3"]{--k:var(--c-kw)!important}[data-c="4"]{--k:var(--bad)!important}[data-c="5"]{--k:var(--c-prop)!important}
 #ed td[data-t=date]:has(br:only-child)::before{content:"Pick a date";color:var(--ph)}
+:is(#ed,#hPrev) img{max-width:100%;height:auto;border-radius:14px;vertical-align:bottom}
+:is(#ed,#hPrev) img[data-w="30"]{width:30%}:is(#ed,#hPrev) img[data-w="60"]{width:60%}
+#ed img{cursor:pointer}#ed img:not([src]){display:inline-block;min-width:120px;min-height:60px;background:var(--qBg)}
+:is(#ed,#hPrev) [data-callout]{--k:var(--acc);position:relative;padding:.6em 1.1em .6em 2.7em;color:var(--ink);background:color-mix(in srgb,var(--k) 11%,transparent)}
+[data-callout=tip]{--k:var(--ok)!important}[data-callout=warning]{--k:var(--warn)!important}[data-callout=important]{--k:var(--bad)!important}
+:is(#ed,#hPrev) [data-callout]::before{content:"i";position:absolute;left:.85em;top:.8em;width:1.35em;height:1.35em;border-radius:50%;background:var(--k);color:var(--card);font:800 .85em/1.35em var(--ui);text-align:center;cursor:pointer}
+:is(#ed,#hPrev) [data-callout=tip]::before{content:"✓"}:is(#ed,#hPrev) :is([data-callout=warning],[data-callout=important])::before{content:"!"}
+:is(#ed,#hPrev) .tog{position:relative;padding-left:1.6em;margin:0 0 var(--pg)}
+:is(#ed,#hPrev) .tog::before{content:"";position:absolute;left:.35em;top:calc(var(--lh)*.5em - .28em);width:.42em;height:.42em;border-right:2.5px solid var(--muted);border-bottom:2.5px solid var(--muted);transform:rotate(-45deg);cursor:pointer;transition:transform .15s}
+:is(#ed,#hPrev) .tog[data-open]::before{transform:rotate(45deg)}
+#ed .tog:not([data-open])>:not(:first-child){display:none}#ed.cnt .tog>*{display:revert!important}
+.tog>p:first-child:has(>br:only-child)::before{content:"Toggle title";color:var(--ph);position:absolute;pointer-events:none}
+.toc{background:var(--qBg);border-radius:16px;padding:10px 16px;margin:.6em 0;user-select:none}
+.toc span{display:block;color:var(--acc);cursor:pointer;line-height:1.7}.toc span:not([data-h]){color:var(--muted);cursor:default}.toc span::before{content:attr(data-t)}
+.toc .l2{padding-left:1.2em}.toc .l3{padding-left:2.4em}
+#grip{position:fixed;z-index:30;display:none;width:16px;height:26px;padding:0;border:0;border-radius:6px;background:none;color:var(--muted);cursor:grab;place-items:center;touch-action:none}
+#grip.on{display:grid}#grip:hover{background:var(--hov);color:var(--hovInk)}#grip svg{width:15px;height:15px}
+#dropl{position:fixed;z-index:30;display:none;height:3px;border-radius:3px;background:var(--acc);pointer-events:none}
+body.dragging{cursor:grabbing;user-select:none}
 #dp{position:fixed;width:1px;height:1px;opacity:0;border:0;padding:0;pointer-events:none}
 #ed pre{position:relative;white-space:pre;overflow-x:auto;tab-size:4;padding:14px 18px 14px 3.8em;color:var(--ink)}
 #ed pre[data-ln]::before{content:attr(data-ln);position:absolute;left:0;top:14px;width:2.8em;text-align:right;white-space:pre;color:var(--muted);opacity:.55;pointer-events:none;user-select:none;-webkit-user-modify:read-only}
@@ -222,7 +241,7 @@ kbd{font:700 12px var(--ui);background:var(--bar);border-radius:8px;padding:3px 
 .bk button:disabled{opacity:.35;cursor:default}.bc>button{padding:7px}
 @media print{
 :root,:root[data-theme]{--bg:#fff;--card:#fff;--ink:#111;--strong:#000;--bold:#000;--codeBg:#f3f3f3;--code:#9a3b00;--qBg:#f5f5f5;--q:#444;--sep:#ccc;--acc:#1a56c4;--mark:#ffe58a;--box:#888;--done:#777}
-#side,#bar,#find,#outline,#tb,#mtb,#cbar,#tbar,.pop,#toast,dialog{display:none!important}
+#side,#bar,#find,#outline,#tb,#mtb,#cbar,#tbar,#grip,.pop,#toast,dialog{display:none!important}
 html,body,main,#body,#wrap{display:block;height:auto;overflow:visible;padding:0;margin:0;border-radius:0;background:#fff}
-#ed{padding:0;max-width:none}body.focus #ed>*{opacity:1}#ed.empty::before,#ed [data-badge]::after,#ed>:is(h1,h2,h3)::before{display:none}#ed .fh{display:revert}body.quiz #ed .ans{filter:none}
+#ed{padding:0;max-width:none}body.focus #ed>*{opacity:1}#ed.empty::before,#ed [data-badge]::after,#ed>:is(h1,h2,h3)::before{display:none}#ed .fh,#ed .tog>*{display:revert!important}body.quiz #ed .ans{filter:none}
 }
