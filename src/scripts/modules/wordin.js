@@ -1,7 +1,7 @@
 // Word import with mammoth. Its HTML is rebuilt from a short list of allowed tags, never inserted as it is.
 import mammoth from 'mammoth/mammoth.browser.min.js';
 let A;
-const INL={STRONG:'b',B:'b',EM:'i',I:'i',S:'strike',DEL:'strike',CODE:'code',MARK:'mark'};
+const INL={STRONG:'b',B:'b',EM:'i',I:'i',S:'strike',DEL:'strike',CODE:'code',MARK:'mark',U:'u'};
 const inline=(from,to)=>from.childNodes.forEach(n=>{
   if(n.nodeType===3)return to.append(n.data);if(n.nodeType!==1)return;const t=n.tagName;
   if(t==='BR')to.append(document.createElement('br'));

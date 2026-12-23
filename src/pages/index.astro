@@ -1,7 +1,9 @@
 ---
+import '../styles/home.css'
 import Site from '../layouts/Site.astro'
 import Icon from '../components/Icon.astro'
 import Faq from '../components/Faq.astro'
+import registry from '../scripts/modules/registry.js?raw'
 import { SITE_NAME, SITE_URL, PUBLISHER, DEFAULT_DESCRIPTION, APP_ID, ORG_ID, TOPICS, faqLd } from '../consts.js'
 
 const features = [
@@ -12,8 +14,8 @@ const features = [
   ['Table', 'Tables and boards', 'Paste from Excel or Google Sheets, sort columns, add checkboxes, dates and select options, or view a table as a board.'],
   ['Link', 'Linked, organised notes', 'Type [[ to link notes, add #tags, nest folders and start from your own templates or a daily note.'],
   ['Sparkles', 'Send to AI in one click', 'Open a note in Claude, ChatGPT, Gemini or Perplexity with a ready-made prompt. Nothing is sent until you click.'],
-  ['ToggleRight', 'Load only what you use', 'Switch more than 40 modules on or off from the toolbar, from maths and PDFs to drawing and voice notes. Modules that are off aren’t downloaded, and heavy ones start off.'],
-  ['Palette', 'Calm, rounded themes', 'Dark, light and paper themes. The toolbar hides until you need it, and focus mode dims everything else.'],
+  ['ToggleRight', 'Load only what you use', 'Switch more than 40 modules on or off, or start from a preset, from maths and PDFs to drawing and voice notes. Modules that are off aren’t downloaded, and heavy ones start off.'],
+  ['Palette', 'Calm themes', 'Dark, light and paper themes, with a choice of writing fonts. Focus mode hides the interface and dims every other paragraph.'],
   ['History', 'History and backups', 'Automatic version history, undo for everything, one-click .zip backups, automatic backups to a folder in Chrome and Edge, optional folder or WebDAV sync, and password-encrypted notes.'],
   ['ShieldCheck', 'Private by design', 'No account and no upload. Your notes are stored in your own browser and stay there unless you export or send them.'],
   ['WifiOff', 'Works offline', 'Install it as an app. After the first visit it opens without an internet connection.'],
@@ -21,13 +23,23 @@ const features = [
 
 const faq = [
   ['Is Distractfree Note free?', 'Yes. It runs in your browser with no account, no sign-up and no paid tier needed to write, export or back up your notes.'],
-  ['Where are my notes stored?', 'In your browser’s own storage on your device. Nothing is uploaded unless you choose to send a note to another service. Use “Back up all” to download every note as Markdown files in a .zip, and “Import” to restore them on another device.'],
+  ['Where are my notes stored?', 'In your browser’s own storage on your device. Nothing is uploaded unless you choose to send a note to another service. Use “Back up all notes” to download every note as Markdown files in a .zip, and “Import” to restore them on another device.'],
   ['Does it work offline?', 'Yes. After your first visit the editor is cached, so it opens without a connection. You can also install it as an app from your browser’s menu.'],
   ['Can I export my notes?', 'You can save any note as Markdown (.md), plain text (.txt), Word (.docx) or a web page (.html), copy it as Markdown or formatted text, print it or save it as a PDF. You can also make one PDF from several notes, show a note as slides, or copy a link that contains the note. Chrome and Edge can also auto-save a note to a file on your computer.'],
   ['Can I import from Obsidian, Notion or Word?', 'Yes. The editor opens Obsidian vaults, Notion .zip exports, Excel and CSV files, Word documents, and exported ChatGPT or Claude chats. Files are read in your browser and are not uploaded. Word import is a module you turn on first.'],
   ['Can I send a note to ChatGPT, Claude or Gemini?', 'Yes. The Send to AI button copies your note and opens the service you pick. Short notes are filled in for you in Claude, ChatGPT and Perplexity; longer notes, and Gemini, need one paste. You need your own account where the service asks for one.'],
   ['Which programming languages are highlighted?', 'JavaScript and TypeScript, Python, Java, C and C++, C#, HTML and XML, CSS, JSON, SQL and Bash. Each code block can auto-detect its language or be set by hand.'],
   ['How do the exam-practice badges work?', 'Any line like “Q1. (3 marks)” becomes a question header. The badge counts the words in your answer and turns red when it is empty, amber when it looks short for the marks, and green when it is answered.'],
+]
+
+// Read as text: importing the registry here would pull every optional module into the site build.
+const modules = [...registry.matchAll(/^  \w+:\{cat:'\w+',i:(\w+),n:'([^']+)'/gm)].map(([, icon, name]) => ({ icon, name }))
+if (modules.length < 40) throw new Error('The module list on the index page could not be read from registry.js')
+
+const themes = [
+  ['dark', 'Midnight', '--c:#19191c;--s:#141416;--i:#f4f4f5;--a:#a5b4fc', 'Late, and quiet'],
+  ['light', 'Cloud', '--c:#fff;--s:#f6f6f8;--i:#202024;--a:#4f46e5', 'Clear morning'],
+  ['paper', 'Linen', '--c:#faf8f2;--s:#efece4;--i:#39362f;--a:#88613d', 'Slow afternoon'],
 ]
 
 const jsonld = [
@@ -72,93 +84,206 @@ const jsonld = [
   jsonld={jsonld}
 >
   <script slot="head" is:inline>try{if(localStorage.getItem('wb-index')&&!/[?&]home\b/.test(location.search))location.replace('/app/')}catch{}</script>
-  <link slot="head" rel="preload" as="image" href="/screenshot.webp" type="image/webp" fetchpriority="high" />
 
   <section class="hero">
+    <div class="sky" aria-hidden="true"><canvas id="sky"></canvas></div>
     <div class="wrap">
-      <div>
-        <h1>A distraction-free writing app in your browser</h1>
-        <p class="lead">A calm online notes editor with Markdown as you type, code highlighting, maths and exam-practice tools. No sign-up. Your notes stay on your device.</p>
-        <div class="ctas">
-          <a class="btn" href="/app/">Start writing, it’s free</a>
-          <a class="btn ghost" href="/guides/">Read the guides</a>
-        </div>
-        <p class="note">Works offline · Dark, light and paper themes · Export to Markdown, PDF and more</p>
+      <h1>A quiet place to think.</h1>
+      <p class="lead">Distractfree Note is a distraction-free writing app for notes, studying and code. Markdown formats as you type, and everything stays on your device.</p>
+      <div class="ctas">
+        <a class="btn" href="/app/">Start writing <Icon name="ArrowRight" size={17} /></a>
+        <a class="btn ghost" href="#features">Explore features</a>
       </div>
-      <figure class="shot">
-        <img src="/screenshot.webp" width="1280" height="800" alt="The Distractfree Note editor showing physics exam answers with word-count badges and a highlighted Python code block" fetchpriority="high" decoding="async" />
-      </figure>
-    </div>
-  </section>
+      <p class="note">Free and open source. No account. Works offline.</p>
 
-  <section class="band" aria-labelledby="what">
-    <div class="wrap" style="max-width:860px">
-      <h2 id="what">What is Distractfree Note?</h2>
-      <p>Distractfree Note is a free, open-source writing app that runs in your web browser. It formats Markdown as you type, highlights code, renders LaTeX maths and tracks exam-style answers. There is no account: notes are saved in your own browser, work offline and export to Markdown, Word, HTML, plain text or PDF.</p>
-      <ul>
-        {TOPICS.map((t) => <li><a href={t.path}>{t.title}</a></li>)}
-      </ul>
-    </div>
-  </section>
-
-  <section aria-labelledby="features">
-    <div class="wrap">
-      <h2 id="features">Everything you need to write, nothing you don’t</h2>
-      <p class="lead">Formatting appears as you type, tools appear when you need them, and everything else disappears.</p>
-      <div class="grid">
-        {features.map(([d, t, p]) => (
-          <article class="card">
-            <div class="ic" aria-hidden="true"><Icon name={d} /></div>
-            <h3>{t}</h3>
-            <p>{p}</p>
-          </article>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <section class="band" aria-labelledby="exam">
-    <div class="wrap split">
-      <div>
-        <h2 id="exam">Built for revision and exam practice</h2>
-        <p>Write questions the way they appear on the paper. Every <code>Q1. (3 marks)</code> header gets a live badge that tells you whether your answer is missing, short or complete.</p>
-        <div class="badges" aria-label="Example badges">
-          <span class="badge b-ok">34 words · 3 marks</span>
-          <span class="badge b-short">8 words · 6 marks · a bit short</span>
-          <span class="badge b-none">Not answered · 2 marks</span>
-        </div>
-        <ul class="list">
-          <li>Self-test mode blurs your answers. Click one to reveal it.</li>
-          <li>Templates for exam practice, revision notes and practical write-ups.</li>
-          <li>An outline of every question, coloured by how complete it is.</li>
-        </ul>
-        <p style="margin-top:1.2em"><a href="/guides/exam-practice/">How to practise exam questions →</a></p>
-      </div>
-      <div>
-        <h2>Code blocks that behave like an editor</h2>
-        <pre class="code" aria-label="Example highlighted Python code"><span class="k">def</span> <span class="f">resistance</span>(v, i):
+      <div class="demo">
+        <fieldset>
+          <label><input type="radio" name="demo" value="write" checked />Writing</label>
+          <label><input type="radio" name="demo" value="study" />Studying</label>
+          <label><input type="radio" name="demo" value="code" />Coding</label>
+          <label><input type="radio" name="demo" value="focus" />Focus</label>
+        </fieldset>
+        <div class="win">
+          <aside aria-hidden="true">
+            <b><img src="/favicon.svg" alt="" width="20" height="20" />Distractfree</b>
+            <span>All notes</span><span>Favourites</span><span>Today’s note</span>
+            <small>Folders</small>
+            <span>Essays</span><span class="in nw">On walking</span>
+            <span>Physics</span><span class="in ns">Electricity revision</span>
+            <span>Projects</span><span class="in nc">Ohm’s law script</span>
+          </aside>
+          <div class="pg pw">
+            <h2>On walking</h2>
+            <p>The best ideas arrive <strong>between places</strong>. Not at the desk, and not at the destination, but somewhere along the road that joins them.</p>
+            <ul class="todo"><li class="y"><i></i>Find the opening line</li><li><i></i>Cut the second paragraph</li></ul>
+            <p class="caret">/</p>
+            <div class="slash" aria-hidden="true">
+              <span><Icon name="Heading1" />Heading 1<small>#</small></span>
+              <span><Icon name="ListChecks" />Checklist<small>[]</small></span>
+              <span><Icon name="Sigma" />Maths<small>LaTeX</small></span>
+              <span><Icon name="Table" />Table<small>3 × 3</small></span>
+            </div>
+          </div>
+          <div class="pg ps">
+            <h2>Electricity revision</h2>
+            <h3>Q1. (3 marks)<span class="badge b-ok">34 words · 3 marks</span></h3>
+            <p>Explain how a plastic rod becomes negatively charged when rubbed with a cloth.</p>
+            <button class="ans" aria-expanded="false" aria-label="Show the answer to question 1">Friction transfers electrons from the cloth to the rod. The rod gains electrons, so it has more negative charge than positive.</button>
+            <h3>Q2. (2 marks)<span class="badge b-short">4 words · a bit short</span></h3>
+            <p>State what happens to the cloth.</p>
+            <button class="ans" aria-expanded="false" aria-label="Show the answer to question 2">It becomes positively charged.</button>
+            <p class="note">Self-test mode hides answers. Click one to reveal it.</p>
+          </div>
+          <div class="pg pc">
+            <h2>Ohm’s law script</h2>
+            <p>Resistance is voltage divided by current.</p>
+            <div class="cd">
+              <header><span>Python</span><button id="run">Run</button></header>
+              <pre><span class="k">def</span> <span class="f">resistance</span>(v, i):
     <span class="c"># Ohm's law: R = V / I</span>
     <span class="k">return</span> v / i
 
 <span class="t">print</span>(<span class="f">resistance</span>(<span class="n">12</span>, <span class="n">1.5</span>), <span class="s">"ohms"</span>)</pre>
-        <p style="margin-top:1em">Type <code>```python</code> and press Enter. Tab indents, brackets close themselves and <kbd>Ctrl</kbd>+<kbd>/</kbd> comments lines.</p>
-        <p><a href="/guides/code-blocks/">Writing code in your notes →</a></p>
+              <output id="out" hidden>8.0 ohms</output>
+            </div>
+          </div>
+          <div class="pg pf"><div>
+            <p>Everything around the page is gone. No lists, no buttons, no counts asking to be raised.</p>
+            <p class="at caret">Only the paragraph you are writing stays lit.</p>
+            <p>The rest waits, a little dimmer, until you come back to it.</p>
+          </div></div>
+        </div>
       </div>
     </div>
   </section>
 
-  <section class="faq" aria-labelledby="faq">
+  <section class="after" id="features" aria-label="What it is for">
+    <div class="wrap">
+      <div class="row2">
+        <div>
+          <h2>Write without looking up</h2>
+          <p class="lead">Type <code>#</code> for a heading, <code>-</code> for a list, or <code>/</code> for everything else. Notes link to each other, sit in folders, and keep their own version history.</p>
+          <p><a href="/guides/markdown-shortcuts/">Markdown and keyboard shortcuts</a></p>
+        </div>
+        <div class="fig">
+          <div class="slash" aria-hidden="true">
+            <span><Icon name="Lightbulb" />Callout<small>note, tip</small></span>
+            <span><Icon name="Image" />Image<small></small></span>
+            <span><Icon name="Quote" />Citation<small>Harvard, APA, MLA</small></span>
+            <span><Icon name="Link" />Embed a note<small>![[note]]</small></span>
+            <span><Icon name="CalendarDays" />Today’s date<small></small></span>
+          </div>
+        </div>
+      </div>
+      <div class="row2 flip">
+        <div>
+          <h2>Revise from your own notes</h2>
+          <p class="lead">Write <code>Q1. (3 marks)</code> and a badge tells you when an answer looks too short. Turn a line into a flashcard, sit a timed paper, and plan the weeks before an exam.</p>
+          <p><a href="/guides/exam-practice/">How to practise exam questions</a></p>
+        </div>
+        <div class="fig">
+          <div class="cardf" aria-hidden="true"><b>What does a resistor do?</b><hr />Limits the current in a circuit.<div><span>Again</span><span>Hard</span><span>Good</span><span>Easy</span></div></div>
+        </div>
+      </div>
+      <div class="row2">
+        <div>
+          <h2>Code and maths that run in the page</h2>
+          <p class="lead">Highlighting for 10 languages. Run JavaScript, Python and SQL beside your explanation, draw diagrams from text, and plot a function by naming it.</p>
+          <p><a href="/guides/code-blocks/">Writing code in your notes</a></p>
+        </div>
+        <div class="fig">
+          <code>y = sin(x)</code>
+          <svg class="plot" viewBox="0 0 440 190" role="img" aria-label="A graph of y equals sine x">
+            <line x1="0" y1="95" x2="440" y2="95" /><line x1="220" y1="0" x2="220" y2="190" />
+            <path stroke="var(--acc)" d={'M' + Array.from({ length: 111 }, (_, i) => `${i * 4} ${(95 - 70 * Math.sin((i * 4 - 220) / 35)).toFixed(1)}`).join('L')} />
+            <text x="228" y="16">y</text><text x="426" y="88">x</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="quiet" aria-labelledby="focus">
+    <div class="wrap">
+      <h2 id="focus">Then everything else disappears.</h2>
+      <p class="ln">Press one shortcut and the interface leaves.</p>
+      <p class="ln">The paragraph you are writing stays bright.</p>
+      <p class="ln">The ones around it step back.</p>
+      <p class="ln">Press Escape when you want the world again.</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="mods">
+    <div class="wrap">
+      <h2 id="mods">Simple until you need more</h2>
+      <p class="lead">There are {modules.length} optional modules. Turn on the ones you use, or start from a preset for students, developers, writers or researchers. The rest are never downloaded.</p>
+      <ul class="mods">
+        {modules.map((m) => <li><Icon name={m.icon} size={18} />{m.name}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="themes">
+    <div class="wrap">
+      <h2 id="themes">Three kinds of light</h2>
+      <p class="lead">Pick one to see it here. The editor will open in the same theme.</p>
+      <div class="themes" role="group" aria-label="Theme">
+        {themes.map(([k, n, css, t]) => <button data-th={k} style={css}><i><span>{t}</span></i><b>{n}</b></button>)}
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="all">
+    <div class="wrap">
+      <h2 id="all">Everything in the box</h2>
+      <div class="facts">
+        {features.map(([, t, p]) => <div><h3>{t}</h3><p>{p}</p></div>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="band faq" aria-labelledby="faq">
     <div class="wrap" style="max-width:860px">
       <h2 id="faq">Frequently asked questions</h2>
       <Faq items={faq} />
+      <div class="what" style="margin-top:56px">
+        <h3>What is Distractfree Note?</h3>
+        <p>Distractfree Note is a free, open-source writing app that runs in your web browser. It formats Markdown as you type, highlights code, renders LaTeX maths and tracks exam-style answers. There is no account: notes are saved in your own browser, work offline and export to Markdown, Word, HTML, plain text or PDF.</p>
+        <ul>
+          {TOPICS.map((t) => <li><a href={t.path}>{t.title}</a></li>)}
+        </ul>
+      </div>
     </div>
   </section>
 
   <section class="final">
     <div class="wrap">
-      <h2>Open a blank page and start writing</h2>
-      <p class="lead" style="margin:0 auto">No sign-up, no clutter. Your first note is one click away.</p>
-      <div class="ctas"><a class="btn" href="/app/">Open the editor</a></div>
+      <h2>The page is blank. Begin.</h2>
+      <p class="lead">Your first note is one click away.</p>
+      <div class="ctas"><a class="btn" href="/app/">Start writing <Icon name="ArrowRight" size={17} /></a></div>
     </div>
   </section>
+
+  <script>
+    const root = document.documentElement
+    const buttons = [...document.querySelectorAll('[data-th]')]
+    const mark = () => buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.th === root.dataset.theme)))
+    buttons.forEach((b) => b.addEventListener('click', () => {
+      root.dataset.theme = b.dataset.th
+      try { localStorage.setItem('writebox-theme', b.dataset.th) } catch {}
+      mark()
+    }))
+    mark()
+
+    document.querySelectorAll('.ans').forEach((b) => b.addEventListener('click', () => { b.setAttribute('aria-expanded', 'true'); b.setAttribute('aria-label', b.textContent) }))
+    document.getElementById('run').addEventListener('click', () => { document.getElementById('out').hidden = false })
+
+    // The moving background is an extra: it waits until the page is idle and is skipped when it isn't wanted.
+    const sky = document.getElementById('sky')
+    const load = () => import('../scripts/hero.js').then((m) => m.start(sky)).catch(() => {})
+    if (navigator.gpu && !matchMedia('(prefers-reduced-motion: reduce)').matches && !navigator.connection?.saveData) {
+      const idle = () => (window.requestIdleCallback || setTimeout)(load)
+      document.readyState === 'complete' ? idle() : addEventListener('load', idle, { once: true })
+    }
+  </script>
 </Site>

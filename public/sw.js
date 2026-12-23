@@ -1,4 +1,4 @@
-const CACHE = 'dfn-v5'
+const CACHE = 'dfn-v6'
 const SHELL = ['/app/', '/manifest.webmanifest', '/favicon.svg', '/icon-192.png', '/icon-512.png']
 
 // Build files have hashed names, so find them by reading the editor page, then the files it loads.

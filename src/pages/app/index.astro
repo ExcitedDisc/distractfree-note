@@ -11,41 +11,41 @@ import Seo from '../../components/Seo.astro';
 <script is:inline>if(location.hash.startsWith("#n=")){window.__note=location.hash.slice(3);history.replaceState(null,"",location.pathname)}</script>
 </head>
 <body>
-<aside id="side">
-<div class="sh"><a class="home" href="/?home" title="Distractfree Note home page"><img src="/favicon.svg" alt="" width="24" height="24"><b>Notes</b></a><button class="ib" id="newBtn" data-i="plus" title="New note"></button></div>
-<input id="q" type="search" placeholder="Search notes" aria-label="Search notes">
+<aside id="side" aria-label="Notes">
+<div class="sh"><button id="brandBtn" title="Help and backups"><img src="/favicon.svg" alt="" width="22" height="22"><span>Distractfree</span><i data-i="down"></i></button><button class="ib" id="sideX" data-i="x" title="Close notes"></button></div>
+<div class="nw"><button id="newBtn"><i data-i="plus"></i>New note</button><button id="tplBtn" title="New from a template"><i data-i="down"></i></button></div>
+<div class="qs"><i data-i="find"></i><input id="q" type="search" placeholder="Search notes" aria-label="Search notes"></div>
 <button id="examB" title="Revision planner" hidden></button>
 <select id="ws" data-mod="spaces" aria-label="Workspace" hidden></select>
-<div id="tags" data-mod="links"></div>
-<div id="docs"></div>
-<div class="sf"><button class="pill" id="backupBtn" title="Download every note as .md files in a .zip">Back up all</button><button class="pill" id="importBtn" title="Import a backup .zip or .md / .txt files">Import</button><button class="ib sm" id="trashBtn" data-i="trash" title="Trash"></button></div>
-<nav class="sl" aria-label="Site"><a href="/?home">Home</a><a href="/guides/">Guides</a><a href="/privacy/">Privacy</a></nav>
-<p class="hint">Saved in this browser · drop files to import</p>
+<div id="views">
+<button class="nv" data-v="all"><i data-i="notes"></i><span>All notes</span><small id="allN"></small></button>
+<button class="nv" data-v="recent"><i data-i="hist"></i><span>Recent</span></button>
+<button class="nv" data-v="fav"><i data-i="star"></i><span>Favourites</span><small id="favN"></small></button>
+<button class="nv" data-v="today"><i data-i="cal"></i><span>Today’s note</span></button>
+</div>
+<div id="nav"><div id="docs"></div><div id="tags" data-mod="links"></div></div>
+<div class="sf">
+<button class="nv" id="modsBtn2"><i data-i="mods"></i><span>Modules</span><b id="modsN"></b></button>
+<button class="nv" id="trashBtn"><i data-i="trash"></i><span>Trash</span></button>
+<div class="rw"><button class="nv" id="setBtn"><i data-i="set"></i><span>Settings</span></button><button class="ib" id="themeBtn" title="Switch theme"></button></div>
+</div>
+<div id="grab" role="separator" aria-orientation="vertical" aria-label="Sidebar width" tabindex="0"></div>
 </aside>
+<button id="scrim" aria-label="Close notes" tabindex="-1"></button>
 
 <main>
 <header id="bar">
 <button class="ib" id="sideBtn" data-i="menu" title="Notes (Ctrl+\)"></button>
-<input id="title" placeholder="Untitled" aria-label="Note title" autocomplete="off">
-<button id="folderBtn" title="Folder / subject"></button>
+<div class="crumb"><button id="folderBtn" title="Move to a folder"></button><span aria-hidden="true">/</span><button id="crT" title="Rename this note"></button></div>
 <span id="saved" role="status"></span>
-<span id="fstat"></span>
+<span class="sp dsk"></span>
 <button id="recB" class="live" title="Stop recording" hidden></button>
 <button id="pomoB" class="live" title="Focus timer" hidden></button>
 <button id="examT" class="live" title="Finish the timed exam" hidden></button>
-<button id="stat"><svg id="ring" viewBox="0 0 36 36"><circle class="bg" cx="18" cy="18" r="15"/><circle id="ringFg" cx="18" cy="18" r="15"/></svg><span id="stxt"></span></button>
-<button class="ib" id="palBtn" data-i="cmd" title="Commands (Ctrl+P)"></button>
-<button class="ib" id="findBtn" data-i="find" title="Find & replace (Ctrl+F)"></button>
-<button class="ib" id="olBtn" data-i="outline" title="Outline"></button>
-<button class="ib" id="quizBtn" data-mod="exam" data-i="eye" title="Self-test: hide answers"></button>
-<button class="ib hm" id="focusBtn" data-i="focus" title="Focus mode (Ctrl+Shift+F)"></button>
-<button class="ib hm" id="histBtn" data-i="hist" title="Version history"></button>
-<button class="ib" id="aiBtn" data-i="ai" data-mod="ai" title="Send to Claude, ChatGPT, Gemini…"></button>
-<button class="ib" id="expBtn" data-i="exp" title="Export"></button>
-<a class="ib" id="helpBtn" href="/guides/" data-i="help" title="Guides and help" aria-label="Guides and help"></a>
-<button id="modsBtn2" title="Turn modules on or off"><i data-i="mods"></i><span>Modules</span><b id="modsN"></b></button>
-<button class="ib" id="setBtn" data-i="set" title="Settings"></button>
-<button class="ib" id="themeBtn" title="Switch theme"></button>
+<button class="tbn dsk" id="palBtn" title="Search notes and commands (Ctrl+K)"><i data-i="cmd"></i><kbd>Ctrl K</kbd></button>
+<button class="tbn dsk" id="focusBtn" title="Focus mode (Ctrl+Shift+F)"><i data-i="focus"></i><span>Focus</span></button>
+<button class="tbn dsk" id="expBtn" title="Export and share"><i data-i="exp"></i><span>Export</span></button>
+<button class="ib" id="moreBtn" data-i="more" title="More"></button>
 </header>
 
 <div id="find">
@@ -63,57 +63,90 @@ import Seo from '../../components/Seo.astro';
 
 <nav id="tabs" role="tablist" aria-label="Open notes" hidden></nav>
 <div id="body">
-<div id="wrap"><div id="ed" contenteditable="true" spellcheck="true"></div><div id="lock"><p><b>This note is encrypted</b></p><p class="muted">Enter your password to read it.</p><button class="pill pri" id="lockB">Unlock</button></div><ol id="fns" hidden></ol></div>
+<div id="wrap"><div id="dh"><textarea id="title" rows="1" placeholder="Untitled" aria-label="Note title" autocomplete="off" spellcheck="false"></textarea><div id="dmeta"></div></div><div id="ed" contenteditable="true" spellcheck="true" role="textbox" aria-multiline="true" aria-label="Note text"></div><div id="start"></div><div id="lock"><p><b>This note is encrypted</b></p><p class="muted">Enter your password to read it.</p><button class="pill pri" id="lockB">Unlock</button></div><ol id="fns" hidden></ol></div>
 <aside id="split" aria-label="Second note" hidden></aside>
-<nav id="outline"></nav>
+<nav id="outline" aria-label="Outline"></nav>
 </div>
+<footer id="foot"><span id="where">Stored in this browser</span><span id="fstat"></span><span class="sp"></span><button id="stat"><svg id="ring" viewBox="0 0 36 36" aria-hidden="true"><circle class="bg" cx="18" cy="18" r="15"/><circle id="ringFg" cx="18" cy="18" r="15"/></svg><span id="stxt"></span></button></footer>
 </main>
+<div id="fx" role="toolbar" aria-label="Focus mode"><button data-l="zen">Zen</button><button data-l="deep">Deep focus</button><button data-l="off">Exit<kbd>Esc</kbd></button></div>
 
-<div id="tb">
-<button data-c="h1" data-i="h1" title="Heading 1"></button>
-<button data-c="h2" data-i="h2" title="Heading 2"></button>
-<button data-c="h3" data-i="h3" title="Heading 3"></button>
+<div id="tb" role="toolbar" aria-label="Formatting">
+<button class="tx" data-p="turn" title="Change block type"><span id="tbT">Text</span><i data-i="down"></i></button>
 <i class="sep"></i>
 <button data-c="bold" data-i="bold" title="Bold (Ctrl+B)"></button>
 <button data-c="italic" data-i="italic" title="Italic (Ctrl+I)"></button>
+<button data-c="underline" data-i="under" title="Underline (Ctrl+U)"></button>
 <button data-c="strikeThrough" data-i="strike" title="Strikethrough"></button>
+<i class="sep"></i>
 <button data-c="mark" data-i="mark" title="Highlight"></button>
-<button data-c="code" data-i="code" title="Inline code"></button>
+<button class="nr" data-p="colour" title="Highlight colour"><i data-i="down"></i></button>
+<i class="sep"></i>
 <button data-c="link" data-i="link" title="Link (Ctrl+K)"></button>
+<button data-c="code" data-i="code" title="Inline code"></button>
 <button data-mod="maths" data-c="math" data-i="sigma" title="Maths (LaTeX)"></button>
 <i class="sep"></i>
 <button data-c="insertUnorderedList" data-i="ul" title="Bullet list"></button>
-<button data-c="insertOrderedList" data-i="ol" title="Numbered list"></button>
 <button data-c="task" data-i="task" title="Checklist"></button>
-<button data-c="quote" data-i="quote" title="Quote"></button>
 </div>
-<div id="mtb">
-<button data-m="undo" data-i="undo" title="Undo"></button>
-<button data-m="redo" data-i="redo" title="Redo"></button>
-<i class="sep"></i>
+<div id="mtb" role="toolbar" aria-label="Formatting">
+<button data-m="slash" data-i="plus" title="Insert block"></button>
 <button data-m="h2" data-i="heading" title="Heading"></button>
 <button data-m="bold" data-i="bold" title="Bold"></button>
 <button data-m="italic" data-i="italic" title="Italic"></button>
-<button data-m="mark" data-i="mark" title="Highlight"></button>
-<button data-m="insertUnorderedList" data-i="ul" title="Bullet list"></button>
 <button data-m="task" data-i="task" title="Checklist"></button>
-<button data-m="quote" data-i="quote" title="Quote"></button>
-<button data-m="slash" data-i="slash" title="Insert block"></button>
-<button data-m="sym" data-i="omega" title="Symbol"></button>
+<button data-m="insertUnorderedList" data-i="ul" title="Bullet list"></button>
 <button data-m="link" data-i="link" title="Link"></button>
 <i class="sep"></i>
+<button data-m="undo" data-i="undo" title="Undo"></button>
+<button data-m="redo" data-i="redo" title="Redo"></button>
+<i class="sep"></i>
+<button data-m="mark" data-i="mark" title="Highlight"></button>
+<button data-m="quote" data-i="quote" title="Quote"></button>
+<button data-m="sym" data-i="omega" title="Symbol"></button>
 <button data-m="done" data-i="kbd" title="Hide keyboard"></button>
 </div>
-<div class="pop menu" id="menu"></div>
-<div id="cbar"><button id="clang" title="Code language"></button><span id="cx"></span><button id="ccopy" title="Copy code">Copy</button><button id="cdel" class="dg" title="Delete code block">Delete</button></div>
+<div class="pop menu" id="menu" role="listbox" aria-label="Suggestions"></div>
+<div id="cbar" role="toolbar" aria-label="Code block"><button id="clang" title="Code language"></button><span id="cx"></span><button id="ccopy" title="Copy code"></button><button id="cmore" title="Code block options"><i data-i="more"></i></button></div>
 <div id="tbar"><button data-t="row+">+ Row</button><button data-t="col+">+ Column</button><button data-t="row-">− Row</button><button data-t="col-">− Column</button><button data-t="more">More ▾</button><button data-t="del" class="dg">Delete table</button></div>
+<button class="tadd" id="addR" data-i="plus" title="Add a row" tabindex="-1"></button><button class="tadd" id="addC" data-i="plus" title="Add a column" tabindex="-1"></button>
 <div class="pop menu" id="tpl">
-<button data-t="blank">Blank note</button>
+<div class="hd">New from a template</div>
 <button data-t="daily">Today’s note <small>daily</small></button>
 <button data-mod="exam" data-t="exam">Exam practice <small>Q + marks</small></button>
 <button data-t="rev">Revision notes <small>terms, equations</small></button>
 <button data-t="prac">Practical write-up <small>method, risks</small></button>
 <div id="tplU"></div>
+</div>
+<div class="pop menu" id="more">
+<button class="mob" data-do="pal"><i data-i="cmd"></i>Search and commands</button>
+<button class="mob" data-do="focus"><i data-i="focus"></i>Focus mode</button>
+<button class="mob" data-do="exp"><i data-i="exp"></i>Export and share</button>
+<button id="findBtn"><i data-i="find"></i>Find and replace<small>Ctrl F</small></button>
+<button id="olBtn"><i data-i="outline"></i>Outline</button>
+<button id="histBtn"><i data-i="hist"></i>Version history</button>
+<hr>
+<button id="quizBtn" data-mod="exam"><i data-i="eye"></i>Self-test: hide answers</button>
+<button data-do="revise" data-mod="revise"><i data-i="cal"></i>Revision planner</button>
+<button id="aiBtn" data-mod="ai"><i data-i="ai"></i>Send to AI…</button>
+<hr>
+<button data-do="pin"><i data-i="star"></i><span id="pinT">Add to favourites</span></button>
+<button data-do="rename"><i data-i="pen"></i>Rename</button>
+<button data-do="dup"><i data-i="copy"></i>Duplicate note</button>
+<button data-do="move"><i data-i="folder"></i>Move to folder…</button>
+<button data-do="props"><i data-i="info"></i>Note properties</button>
+<hr>
+<button data-do="del" class="dg"><i data-i="trash"></i>Move to trash</button>
+</div>
+<div class="pop menu" id="helpM">
+<a id="helpBtn" href="/guides/"><i data-i="help"></i>Guides and help</a>
+<button id="keysBtn"><i data-i="keys"></i>Keyboard shortcuts<small>Ctrl /</small></button>
+<hr>
+<button id="backupBtn"><i data-i="exp"></i>Back up all notes<small>.zip</small></button>
+<button id="importBtn"><i data-i="imp"></i>Import notes…</button>
+<hr>
+<a href="/?home"><i data-i="home"></i>Home page</a>
+<a href="/privacy/"><i data-i="shield"></i>Privacy</a>
 </div>
 <div class="pop menu" id="exp">
 <button data-a="md">Save as Markdown <small>.md</small></button>
@@ -150,31 +183,74 @@ import Seo from '../../components/Seo.astro';
 <p class="ph" id="aiTok"></p>
 <p class="ph">This copies the text and shares it with the service you pick. Short notes also go in the link, so they appear in your browser history.</p>
 </div>
-<div class="pop" id="set">
-<label>Theme<select id="sTheme"><option value="system">Follow system</option><option value="dark">Dark</option><option value="light">Light</option><option value="paper">Paper</option></select></label>
-<label>Font<select id="sFont"><option value="round">Rounded</option><option value="serif">Serif</option><option value="sans">Sans</option><option value="mono">Mono</option></select></label>
-<label>Text size <output id="oSize"></output><input type="range" id="sSize" min="14" max="28" step="1"></label>
-<label>Line width <output id="oWidth"></output><input type="range" id="sWidth" min="520" max="1200" step="20"></label>
-<label>Line spacing <output id="oLh"></output><input type="range" id="sLh" min="1.3" max="2.2" step="0.05"></label>
-<label>Paragraph spacing <output id="oPg"></output><input type="range" id="sPg" min="0" max="1.6" step="0.1"></label>
-<div class="two">
-<label>Word goal<input type="number" id="sGoal" min="0" step="50" inputmode="numeric" placeholder="Off"></label>
-<label>Language<select id="sLang"><option value="en-GB">English (UK)</option><option value="en-US">English (US)</option><option value="en-AU">English (AU)</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="es">Español</option></select></label>
+<dialog id="set" aria-labelledby="setT">
+<div class="lh"><b class="t" id="setT">Settings</b><input class="srch" id="setQ" type="search" placeholder="Search settings" aria-label="Search settings"><button class="ib" id="setX" data-i="x" title="Close"></button></div>
+<nav id="setN" aria-label="Settings sections"></nav>
+<div id="setB">
+<section data-s="general" aria-labelledby="h-general"><h2 id="h-general">General<button class="pill" data-reset="general">Reset</button></h2>
+<label>Language for spelling and dates<select id="sLang"><option value="en-GB">English (UK)</option><option value="en-US">English (US)</option><option value="en-AU">English (AU)</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="es">Español</option></select></label>
+<label class="row"><span>Roomier note list<small>Shows the date under every note</small></span><input type="checkbox" role="switch" id="sComf"></label>
+<label class="row"><span>Note previews<small>Shows the first words of every note in the list</small></span><input type="checkbox" role="switch" id="sPv"></label>
+</section>
+<section data-s="look" aria-labelledby="h-look"><h2 id="h-look">Appearance<button class="pill" data-reset="look">Reset</button></h2>
+<div class="thm" id="thm" role="group" aria-label="Theme"></div><select id="sTheme" aria-label="Theme" hidden><option value="system">Follow system</option><option value="dark">Dark</option><option value="light">Light</option><option value="paper">Paper</option></select>
+<label>Writing font<select id="sFont"><option value="inter">Inter</option><option value="book">Source Serif</option><option value="round">Rounded</option><option value="sans">System sans</option><option value="serif">System serif</option><option value="mono">Monospace</option></select></label>
+<label><span>Text size <output id="oSize"></output></span><input type="range" id="sSize" min="14" max="28" step="1"></label>
+<label><span>Line width <output id="oWidth"></output></span><input type="range" id="sWidth" min="520" max="1200" step="20"></label>
+<label><span>Line spacing <output id="oLh"></output></span><input type="range" id="sLh" min="1.3" max="2.2" step="0.05"></label>
+<label><span>Paragraph spacing <output id="oPg"></output></span><input type="range" id="sPg" min="0" max="1.6" step="0.1"></label>
+<div id="sPrev" aria-hidden="true"><b>A quiet place to think</b><p>The quick brown fox jumps over the lazy dog, then stops to write about it.</p></div>
+</section>
+<section data-s="editor" aria-labelledby="h-editor"><h2 id="h-editor">Editor<button class="pill" data-reset="editor">Reset</button></h2>
+<label class="row"><span>Format Markdown as you type</span><input type="checkbox" role="switch" id="sAuto"></label>
+<label class="row"><span>Smart punctuation<small>“ ” – — → …</small></span><input type="checkbox" role="switch" id="sSmart"></label>
+<label class="row"><span>Spellcheck</span><input type="checkbox" role="switch" id="sSpell"></label>
+<label class="row"><span>Line numbers in code blocks</span><input type="checkbox" role="switch" id="sLn"></label>
+</section>
+<section data-s="writing" aria-labelledby="h-writing"><h2 id="h-writing">Writing<button class="pill" data-reset="writing">Reset</button></h2>
+<label>Word goal for each note<input type="number" id="sGoal" min="0" step="50" inputmode="numeric" placeholder="Off"></label>
+<label class="row"><span>Focus mode<small>Zen hides the interface. Deep focus also dims other paragraphs</small></span><select id="sLvl"><option value="zen">Zen</option><option value="deep">Deep focus</option></select></label>
+<label class="row"><span>Dimmed text in deep focus <output id="oDim"></output></span><input type="range" id="sDim" min="0.1" max="0.6" step="0.05" style="max-width:180px"></label>
+<label class="row"><span>Focus on one sentence at a time</span><input type="checkbox" role="switch" id="sSent"></label>
+<label class="row"><span>Typewriter scrolling<small>Keeps the line you are writing near the middle</small></span><input type="checkbox" role="switch" id="sType"></label>
+<label class="row"><span>Typing sound</span><input type="checkbox" role="switch" id="sSound"></label>
+</section>
+<section data-s="modules" aria-labelledby="h-modules"><h2 id="h-modules">Modules</h2>
+<p>Modules add features such as maths, flashcards and running code. Those that are off are never downloaded.</p>
+<h3>Start from a preset</h3>
+<div class="prs" id="prs2"></div>
+<div class="acts" style="margin-top:16px"><button class="pill pri" id="modsBtn">Open the module library</button></div>
+</section>
+<section data-s="keys" aria-labelledby="h-keys"><h2 id="h-keys">Shortcuts</h2>
+<p>The list of every shortcut also opens with <kbd>Ctrl /</kbd> anywhere in the editor.</p>
+<div class="acts"><button class="pill pri" id="keysBtn2">Show all shortcuts</button><button class="pill" id="keysEd" data-mod="keys">Choose your own keys…</button></div>
+</section>
+<section data-s="storage" aria-labelledby="h-storage"><h2 id="h-storage">Storage</h2>
+<p>Notes are stored in this browser, on this device. Clearing site data deletes them, so keep a backup.</p>
+<div id="stU"></div>
+<div class="acts"><button class="pill pri" id="stB">Back up all notes</button><button class="pill" id="stI">Import…</button><button class="pill" id="storeBtn">Automatic backups and more…</button></div>
+</section>
+<section data-s="privacy" aria-labelledby="h-privacy"><h2 id="h-privacy">Privacy</h2>
+<p>Your notes are never uploaded. Analytics record which buttons are used, never what you write. <a href="/privacy/">Privacy policy</a></p>
+<div id="modA"></div>
+<p style="margin-top:12px">Changes here finish when you reload.</p>
+</section>
+<section data-s="about" aria-labelledby="h-about"><h2 id="h-about">About</h2>
+<p>Distractfree Note is free and open source under the MIT licence.</p>
+<div class="acts"><a class="pill" href="/guides/">Guides</a><a class="pill" href="https://github.com/ExcitedDisc/distractfree-note" target="_blank" rel="noopener">Source code</a><a class="pill" href="/?home">Home page</a></div>
+</section>
+<p id="setNo" hidden>No settings match your search.</p>
 </div>
-<label class="row"><input type="checkbox" id="sSpell"> Spellcheck</label>
-<label class="row"><input type="checkbox" id="sSmart"> Smart punctuation <span class="muted">“ ” – — → …</span></label>
-<label class="row"><input type="checkbox" id="sAuto"> Auto-format Markdown as you type</label>
-<label class="row"><input type="checkbox" id="sType"> Typewriter scrolling</label>
-<label class="row"><input type="checkbox" id="sSent"> Focus mode: one sentence at a time</label>
-<label class="row"><input type="checkbox" id="sSound"> Typing sound</label>
-<button class="pill" id="modsBtn" style="width:100%;margin-top:6px">Modules and analytics</button>
-<button class="pill" id="storeBtn" style="width:100%;margin-top:6px">Storage and backups</button>
-<button class="pill" id="keysBtn" style="width:100%;margin-top:6px">Keyboard shortcuts</button>
-</div>
-<dialog id="dlg"><form id="dlgF"><b id="dT"></b><p id="dX"></p><input id="dI" autocomplete="off" list="dL"><datalist id="dL"></datalist><div class="df"><button type="button" class="pill" id="dC">Cancel</button><button class="pill pri" id="dO">OK</button></div></form></dialog>
-<dialog id="pal"><input id="pq" autocomplete="off" aria-label="Command palette"><div id="pl"></div></dialog>
+</dialog>
+<dialog id="dlg"><form id="dlgF"><b id="dT"></b><p id="dX"></p><input id="dI" autocomplete="off" list="dL"><datalist id="dL"></datalist><div class="df"><button type="button" class="pill" id="dE" hidden></button><button type="button" class="pill" id="dC">Cancel</button><button class="pill pri" id="dO">OK</button></div></form></dialog>
+<dialog id="pal"><input id="pq" autocomplete="off" aria-label="Command palette" role="combobox" aria-expanded="true" aria-controls="pl"><div id="pl" role="listbox" aria-label="Results"></div></dialog>
 <dialog id="keys"><b class="t">Keyboard shortcuts</b><div id="kl"></div><div class="df" style="margin-top:16px"><a class="pill" href="/guides/markdown-shortcuts/">Full guide</a><button class="pill pri" id="kClose">Done</button></div></dialog>
-<dialog id="mods" aria-labelledby="modT"><div class="mh"><b class="t" id="modT">Modules</b><span class="muted" id="modC" role="status"></span><button class="pill" id="modR" title="Back to the default modules">Reset</button><button class="pill pri" id="mClose" autofocus>Done</button></div><p class="muted">Turn on only what you use. Modules that are off aren’t downloaded or kept for offline use, and your notes don’t change. Heavy modules start off.</p><div id="modL"></div><h3>Analytics</h3><div id="modA"></div><p class="muted">Changes to analytics finish when you reload.</p></dialog>
+<dialog id="mods" aria-labelledby="modT">
+<div class="lh"><div><b class="t" id="modT">Modules</b><span class="muted" id="modC" role="status"></span><button class="pill" id="modR" title="Back to the default modules">Reset</button><button class="ib" id="mClose" data-i="x" title="Close"></button></div>
+<div><input class="srch" id="modQ" type="search" placeholder="Search modules" aria-label="Search modules" autofocus></div>
+<div class="chips" id="modF" role="group" aria-label="Show"></div></div>
+<div id="modB"><div id="prs"></div><div id="modL"></div></div>
+</dialog>
 <dialog id="mp" aria-labelledby="mpT"><div class="mh"><b class="t" id="mpT"></b><button class="ib" id="mpX" data-i="x" title="Close"></button></div><div id="mpB"></div></dialog>
 <dialog id="trash"><b class="t">Trash</b><p class="muted">Deleted notes stay here for 30 days, or until browser storage is full. Backups don’t include them.</p><div id="trL"></div><div class="df"><button class="pill" id="trE">Empty trash</button><button class="pill pri" id="trX">Done</button></div></dialog>
 <dialog id="hist">
@@ -186,6 +262,7 @@ import Seo from '../../components/Seo.astro';
 <input id="imgFile" type="file" accept="image/*" multiple hidden>
 <input type="date" id="dp" tabindex="-1" aria-hidden="true">
 <dialog id="board"><div class="hh"><b id="bdT">Board</b><button class="ib" id="bdX" data-i="x" title="Close"></button></div><div id="bdB"></div></dialog>
+<div id="tip" aria-hidden="true"></div>
 <div id="toast" role="status"><span id="tmsg"></span><button id="tact" hidden></button></div>
 <input id="file" type="file" accept=".zip,.dfnbackup,.md,.markdown,.txt,.csv,.tsv,.xlsx,.docx,.json,text/*" multiple hidden>
 <style id="fstyle" is:inline></style>

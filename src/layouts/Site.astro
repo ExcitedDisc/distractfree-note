@@ -1,7 +1,7 @@
 ---
-import '@fontsource-variable/nunito/wght.css'
 import '../styles/site.css'
 import Seo from '../components/Seo.astro'
+import Icon from '../components/Icon.astro'
 import { SITE_NAME, PUBLISHER, GUIDES, TOPICS } from '../consts.js'
 
 const { crumbs = [], jsonld = [], ...seo } = Astro.props
@@ -28,17 +28,22 @@ const year = new Date().getFullYear()
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
-    <header class="top">
+    <header class="top"><div class="wrap">
       <a class="brand" href="/" aria-label={`${SITE_NAME} home`}>
         <img src="/favicon.svg" alt="" width="28" height="28" />
         <span>{SITE_NAME}</span>
       </a>
       <nav aria-label="Main">
-        <a href="/guides/">Guides</a>
-        <a href="/privacy/">Privacy</a>
+        <a class="lk" href="/#features">Features</a>
+        <a class="lk" href="/guides/">Guides</a>
+        <a class="lk" href="/privacy/">Privacy</a>
         <a class="btn" href="/app/">Open editor</a>
+        <details class="mnav">
+          <summary aria-label="Menu"><Icon name="Menu" size={20} /></summary>
+          <div><a href="/#features">Features</a><a href="/guides/">Guides</a><a href="/privacy/">Privacy</a></div>
+        </details>
       </nav>
-    </header>
+    </div></header>
     {crumbs.length > 0 && (
       <nav class="crumbs wrap" aria-label="Breadcrumb">
         <ol>
@@ -62,6 +67,11 @@ const year = new Date().getFullYear()
         <p>© {year} {PUBLISHER}. Notes stay in your browser.</p>
       </div>
     </footer>
-    <script>import '../scripts/analytics.js'</script>
+    <script>
+      import '../scripts/analytics.js'
+      const menu = document.querySelector('.mnav')
+      document.addEventListener('click', (e) => { if (menu.open && (!menu.contains(e.target) || e.target.closest('a'))) menu.open = false })
+      menu.addEventListener('keydown', (e) => { if (e.key === 'Escape') { menu.open = false; menu.querySelector('summary').focus() } })
+    </script>
   </body>
 </html>

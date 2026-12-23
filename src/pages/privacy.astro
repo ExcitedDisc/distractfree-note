@@ -17,13 +17,13 @@ const jsonld = [{ '@context': 'https://schema.org', '@type': 'WebPage', name: 'P
     <ul>
       <li>Your notes are only available in the browser and on the device where you wrote them.</li>
       <li>Clearing your browser data, or using a private window, can delete them.</li>
-      <li>To move notes to another device, use <strong>Back up all</strong> to download a .zip of Markdown files, then <strong>Import</strong> it on the other device. The optional <strong>Folder and WebDAV sync</strong> module can also keep notes in a folder or on your own server.</li>
+      <li>To move notes to another device, use <strong>Back up all notes</strong> to download a .zip of Markdown files, then <strong>Import</strong> it on the other device. The optional <strong>Folder and WebDAV sync</strong> module can also keep notes in a folder or on your own server.</li>
       <li>You will see a reminder if you have not backed up for a week.</li>
     </ul>
 
     <h2 id="ai">Sending a note to an AI service</h2>
     <p>The editor can send a note to Claude, ChatGPT, Gemini or Perplexity. This only happens when you click one of those buttons. The note, or the text you selected, is copied to your clipboard and the service opens in a new tab.</p>
-    <p>For short notes in Claude, ChatGPT and Perplexity, the text is also part of the link. That means it reaches the service as soon as the tab opens, and it stays in your browser history. What happens to it after that is covered by that service’s own privacy policy. To remove the buttons, turn off <strong>Send to AI</strong> under Modules in the editor’s toolbar.</p>
+    <p>For short notes in Claude, ChatGPT and Perplexity, the text is also part of the link. That means it reaches the service as soon as the tab opens, and it stays in your browser history. What happens to it after that is covered by that service’s own privacy policy. To remove the buttons, turn off <strong>Send to AI</strong> under Modules in the editor’s sidebar.</p>
 
     <p>Before sending, the editor looks for personal details such as email addresses, phone numbers and card numbers, and offers to remove them. It can miss things, so check the text yourself.</p>
 
@@ -41,7 +41,7 @@ const jsonld = [{ '@context': 'https://schema.org', '@type': 'WebPage', name: 'P
     <p>We use <a href="https://amplitude.com/">Amplitude</a>, hosted in the EU, to understand how the site and editor are used so we can improve them. It is set up so that it never sees what you write.</p>
     <p><strong>Never collected:</strong> the text of your notes, note titles, folder names, headings, search or find terms, names of files you save, or your IP address. In the editor, session recordings hide all text and block the writing area, sidebar and dialogs completely.</p>
     <p><strong>Collected:</strong> which pages you visit, clicks on the site’s and editor’s own buttons (for example “Export” or “Settings”), a random device ID, your browser, device type, approximate country and page-speed measurements.</p>
-    <p>Analytics are switched off automatically if your browser sends Global Privacy Control or Do Not Track. You can also turn them off here, or in the editor under Modules. Session recording has its own switch there, so you can keep usage analytics on without being recorded.</p>
+    <p>Analytics are switched off automatically if your browser sends Global Privacy Control or Do Not Track. You can also turn them off here, or in the editor under Settings, then Privacy. Session recording has its own switch there, so you can keep usage analytics on without being recorded.</p>
     <p><button class="btn ghost" id="anBtn" type="button" hidden></button> <span class="note" id="anState" role="status"></span></p>
 
     <h2>Maths, fonts and offline use</h2>
