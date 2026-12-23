@@ -169,7 +169,6 @@ const syncTable=t=>{
 };
 
 // ---------- maths (KaTeX, loaded on demand) ----------
-const KV='https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/';
 const renderMath=(r=ed)=>{
   if(on('images')&&r.querySelector('img[data-img]:not([src])'))need('images').then(m=>m.hydrate(r),()=>{});
   const ms=r.querySelectorAll('.math');if(!ms.length)return;
@@ -179,8 +178,8 @@ const renderMath=(r=ed)=>{
   ms.forEach(m=>{if(!m.firstChild)raw(m)});
   need('maths').then(()=>renderMath(r),()=>{});
 };
-const cleanClone=()=>{
-  const c=ed.cloneNode(true);c.querySelectorAll('.pv').forEach(n=>n.remove());
+const cleanClone=(src=ed)=>{
+  const c=src.cloneNode(true);c.querySelectorAll('.pv').forEach(n=>n.remove());
   c.querySelectorAll('.fh,.ans,.rev').forEach(n=>{n.classList.remove('fh','ans','rev');if(!n.classList.length)n.removeAttribute('class')});
   c.querySelectorAll('[data-badge],[data-st],[data-ln]').forEach(n=>{n.removeAttribute('data-badge');n.removeAttribute('data-st');n.removeAttribute('data-ln')});
   c.querySelectorAll('img[data-img]').forEach(n=>n.removeAttribute('src'));c.querySelectorAll('[data-toc]').forEach(n=>n.textContent='');
@@ -391,9 +390,9 @@ const moveTo=(d,f)=>{const was=d.folder;if(was===f)return;d.folder=f;setJ('wb-in
 }
 const togglePin=(id=cur)=>{const d=doc(id);d.pin=!d.pin;setJ('wb-index',idx);renderList();toast(d.pin?'Pinned to top':'Unpinned')};
 
-const snap=(h,force)=>{
-  if(!cur)return;
-  const k='wb-h-'+cur,H=getJ(k,[]),last=H[H.length-1];
+const snap=(h,force,id=cur)=>{
+  if(!id)return;
+  const k='wb-h-'+id,H=getJ(k,[]),last=H[H.length-1];
   if(last&&last.h===h)return;
   if(!force&&last&&Date.now()-last.t<180000)return;
   if(!h.replace(/<[^>]+>/g,'').trim()&&!last)return;
@@ -435,6 +434,11 @@ const addDoc=(html='',name='',folder='')=>{
   set('wb-d-'+id,html);setJ('wb-index',idx);return id;
 };
 const newDoc=(html='',name='',folder='')=>{saveNow();const id=addDoc(html,name,folder);load(id);ed.focus();return id};
+// replaces a note's text from outside the editor, keeping the old text in its version history
+const putDoc=(id,h)=>{
+  const d=doc(id);if(!d)return;if(id===cur)saveNow();snap(get('wb-d-'+id,''),true,id);set('wb-d-'+id,h);d.updated=Date.now();d.first=d.enc?'':firstLine(plainBlocks(h));setJ('wb-index',idx);
+  if(id===cur){dirty=false;loaded=false;load(id)}else renderList();
+};
 const delDoc=id=>{
   const d=doc(id);if(!d)return;
   if(id===cur)saveNow();
@@ -1390,8 +1394,9 @@ $('setBtn').onclick=()=>openPop($('set'),$('setBtn'));
 const fname=()=>(titleOf(doc()).replace(/[^\w\- ]/g,'').trim().slice(0,50)||'untitled');
 const saveBlob=(name,blob)=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1500)};
 const download=(ext,data,type='text/plain')=>saveBlob(fname()+'.'+ext,new Blob([data],{type:type+';charset=utf-8'}));
-const exportClone=async()=>{
-  const c=cleanClone(),pres=[...ed.querySelectorAll('pre')];
+const exportClone=async(src=ed)=>{
+  const c=cleanClone(src),pres=[...src.querySelectorAll('pre')],X=c.querySelector('.math')&&on('maths')?await need('maths').catch(()=>null):null;
+  c.querySelectorAll('.math').forEach(m=>{if(X)m.innerHTML=X.mathml(m.dataset.tex);else m.textContent='$'+m.dataset.tex+'$'});
   [...c.querySelectorAll('pre')].forEach((p,i)=>{const s=FENCE[p.dataset.lang]&&PV.get(pres[i])?.shadowRoot.querySelector('svg');if(!s)return;const d=document.createElement('div'),cs=getComputedStyle(root);d.innerHTML=s.outerHTML.replace(/var\((--[\w-]+)\)/g,(m,k)=>cs.getPropertyValue(k).trim().replace(/"/g,"'"));p.replaceWith(d)});for(const a of ['id','contenteditable','spellcheck','class'])c.removeAttribute(a);
   c.querySelectorAll('[contenteditable]').forEach(n=>n.removeAttribute('contenteditable'));
   const hs=[...c.children].filter(n=>/^H[1-3]$/.test(n.tagName));
@@ -1406,8 +1411,7 @@ const exportClone=async()=>{
 };
 const htmlExport=async()=>{
   const c=withNotes(await exportClone());
-  const m=c.querySelector('.math')?`<link rel="stylesheet" href="${KV}katex.min.css">`:'';
-  return `<!DOCTYPE html><html lang="${esc(S.lang)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(titleOf(doc()))}</title>${m}<style>body{max-width:760px;margin:48px auto;padding:0 20px;font:17px/1.7 system-ui,sans-serif;color:#222}h1,h2,h3{line-height:1.25}code,pre{font-family:ui-monospace,Menlo,Consolas,monospace;background:#f3f1ec;border-radius:6px}code{padding:.1em .4em;font-size:.9em}pre{padding:14px 18px;white-space:pre;overflow-x:auto}blockquote{margin:0;padding:.4em 1em;background:#f5f5f5;border-radius:12px;color:#555}mark{background:#ffe58a}table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:6px 10px;text-align:left}ul.task{list-style:none;padding-left:.2em}ul.task li::before{content:"☐ "}ul.task li[data-checked=true]::before{content:"☑ "}ul.task li[data-checked=true]{color:#888;text-decoration:line-through}hr{border:0;border-top:2px solid #ddd}</style></head><body>${c.innerHTML.replace(/​/g,'')}</body></html>`;
+  return `<!DOCTYPE html><html lang="${esc(S.lang)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(titleOf(doc()))}</title><style>body{max-width:760px;margin:48px auto;padding:0 20px;font:17px/1.7 system-ui,sans-serif;color:#222}h1,h2,h3{line-height:1.25}code,pre{font-family:ui-monospace,Menlo,Consolas,monospace;background:#f3f1ec;border-radius:6px}code{padding:.1em .4em;font-size:.9em}pre{padding:14px 18px;white-space:pre;overflow-x:auto}blockquote{margin:0;padding:.4em 1em;background:#f5f5f5;border-radius:12px;color:#555}mark{background:#ffe58a}table{border-collapse:collapse;width:100%}th,td{border:1px solid #ddd;padding:6px 10px;text-align:left}ul.task{list-style:none;padding-left:.2em}ul.task li::before{content:"☐ "}ul.task li[data-checked=true]::before{content:"☑ "}ul.task li[data-checked=true]{color:#888;text-decoration:line-through}hr{border:0;border-top:2px solid #ddd}</style></head><body>${c.innerHTML.replace(/​/g,'')}</body></html>`;
 };
 const copySync=t=>{const r=keepSel(),ta=document.createElement('textarea');ta.value=t;ta.style.cssText='position:fixed;top:0;opacity:0';document.body.append(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch{}ta.remove();if(r)restoreSel(r);return ok};
 const copyText=(t,msg='Markdown copied')=>{(navigator.clipboard?.writeText(t)||Promise.reject()).then(()=>toast(msg),()=>toast(copySync(t)?msg:'Could not copy'))};
@@ -1511,7 +1515,7 @@ const backupAll=async()=>{
   catch(e){toast('The backup could not be made: '+(e?.message||'unknown problem'))}
 };
 const importFiles=async files=>{
-  let n=0,nt=0,last=null;const added=[];saveNow();
+  let n=0,nt=0,last=null;const added=[],book=/\.(xlsx|docx|json)$/i;saveNow();
   const add=(name,text)=>{const parts=name.split('/'),file=parts.pop(),folder=normF(parts.join('/'));
     if(parts[0]==='__MACOSX'||file.startsWith('.'))return;
     if(parts[0]==='.templates'){if(/\.md$/i.test(file)){const T=userTpl(),nm=file.slice(0,-3),h=mdToHtml(text);if(!T.some(t=>t.n===nm&&t.h===h)){T.push({id:nid(),n:nm,h});if(setJ('wb-tpl',T))nt++}}return}
@@ -1524,16 +1528,21 @@ const importFiles=async files=>{
         try{f=new File([await unsealFile(p,await f.arrayBuffer())],'backup.zip')}catch{toast('That password didn’t work, or the file is damaged');return}
       }
       if(/\.zip$/i.test(f.name)||f.type==='application/zip'){
-        const all=await readZip(await f.arrayBuffer()),WS=(()=>{try{return JSON.parse(all.find(x=>x.name==='.workspaces.json')?.text||'{}')}catch{return {}}})(),made=new Map(),inWs=(x,had)=>{if(last!==had)made.set(x,last);if(typeof WS[x]==='string'&&last!==had){const w=WS[x].slice(0,40),L=getJ('wb-ws',[]);doc(last).ws=w;if(!L.includes(w))setJ('wb-ws',[...L,w])}},im=all.filter(x=>/(^|\/)images\/[^/]+\.(png|jpe?g|gif)$/i.test(x.name)),map=[];
+        let all=await readZip(await f.arrayBuffer());if(on('importer')){const I=await need('importer');if(await I.chats(all))continue;all=await I.convert(all)}const WS=(()=>{try{return JSON.parse(all.find(x=>x.name==='.workspaces.json')?.text||'{}')}catch{return {}}})(),made=new Map(),inWs=(x,had)=>{if(last!==had)made.set(x,last);if(typeof WS[x]==='string'&&last!==had){const w=WS[x].slice(0,40),L=getJ('wb-ws',[]);doc(last).ws=w;if(!L.includes(w))setJ('wb-ws',[...L,w])}},im=all.filter(x=>/(^|\/)images\/[^/]+\.(png|jpe?g|gif)$/i.test(x.name)),map=[];
         for(const x of im){const was=x.name.split('/').pop();try{const now=await (await need('images')).restore(was,x.data);if(now!==was)map.push([`(images/${was})`,`(images/${now})`])}catch{toast(`Couldn't read ${was}`)}}
         for(const x of all.filter(x=>/^\.encrypted\/[^/]+\.json$/.test(x.name))){try{const o=JSON.parse(x.text),h=await (await need('vault')).importNote(o);if(h===null)break;last=addDoc(h,String(o.name||''),normF(String(o.folder||'')));added.push(last);n++;inWs(x.name)}catch{toast('An encrypted note could not be opened');break}}
         for(const x of all)if(!im.includes(x)&&!/^\.(encrypted|files)\//.test(x.name)){const had=last;add(x.name,map.reduce((s,[a,b])=>s.split(a).join(b),x.text));inWs(x.name,had)}setJ('wb-index',idx);const data=all.find(x=>x.name==='.data.json');if(data)await mergeData(data.text,made);for(const x of all){const n=x.name.match(/^\.files\/((?:pdf|audio)-\w+)$/);if(n)await store.files.put(n[1],new Blob([x.data]))}}
-      else if(/\.(md|markdown|txt|text|csv|tsv)$/i.test(f.name)||f.type.startsWith('text/'))add(f.name,await f.text())}
-    catch{toast(`Couldn't read ${f.name}`)}
+      else if(book.test(f.name)){
+        const k=/docx$/i.test(f.name)?'wordin':'importer';if(!on(k)){offer(k,true);return}
+        const h=await (await need(k)).open(f);if(h===null)continue;for(const [name,html] of h){last=addDoc(html,name);added.push(last);n++}
+      }
+      else if(/\.(md|markdown|txt|text|csv|tsv)$/i.test(f.name)||f.type.startsWith('text/'))add(f.webkitRelativePath||f.name,await f.text())}
+    catch(e){console.error(e);toast(`Couldn't read ${f.name}`);if(files.length===1)return}
   }
   // point [[links]] at their notes now, so renaming a note later doesn't break them
   added.forEach(id=>{const h=get('wb-d-'+id,'');if(!h.includes('class="nl"'))return;const t=document.createElement('template');t.innerHTML=h;t.content.querySelectorAll('a.nl').forEach(a=>{const d=findNote(a.textContent);if(d)a.dataset.note=d.id});set('wb-d-'+id,t.innerHTML)});
   if(last){load(last);renderList()}
+  if(!n&&!nt&&files.every(f=>/\.(json|docx|xlsx|zip)$/i.test(f.name)))return;
   toast(n?`Imported ${n} note${n>1?'s':''}`:nt?`Imported ${nt} template${nt>1?'s':''}`:'No .md, .txt or .csv files found');
 };
 const fileIn=$('file');
@@ -1557,7 +1566,7 @@ const expo=a=>{
   else if(a==='open'||a==='import')fileIn.click();
   else if(a==='backup')backupAll();
 };
-$('exp').onclick=e=>{const a=e.target.closest('button')?.dataset.a;if(a)expo(a)};
+$('exp').onclick=e=>{const b=e.target.closest('button');if(b?.dataset.call){closePops();saveNow();const [k,f]=b.dataset.call.split('.');call(k,f)}else if(b?.dataset.a)expo(b.dataset.a)};
 
 // ---------- command palette ----------
 const pal=$('pal'),pq=$('pq'),pl=$('pl');let PA=[],PI=[],pi=0,pMode='all',pSel=null;
@@ -1638,7 +1647,7 @@ document.addEventListener('click',e=>{if(e.target.closest('a[href^="/"]')){saveN
 document.addEventListener('visibilitychange',()=>{if(document.hidden){saveNow();savePos()}});
 
 // ---------- init ----------
-const api={keep:()=>set('wb-d-'+cur,serialize()),get,plainBlocks,titleOf,linkKey,findNote,inTrash,addDoc,renderList:()=>renderList(),docs:()=>idx,nid,set,insBlock,restoreSel,$,esc,ask,manual,schedule,refreshSoon,refresh,colsOf,setCols,bodyRows,cellText,setCell,optsOf,caretTo,ed,S,MK,saveSet,doc,toMd,count,toast,copySync,keepSel,openPop,closePops,saveNow,store,on,need,setMod,view,load,titleUI,saveIndex:()=>setJ('wb-index',idx),buildBackup,backupAll,saveBlob,pickFiles:()=>fileIn.click(),hook,openPal,commandList,combo,renderMath,renderImages:r=>{if(on('images'))need('images').then(m=>m.hydrate(r),()=>{})},visible,folders,normF,delDoc:id=>delDoc(id),reload:()=>{dirty=false;loaded=false;load(cur)},codeText,mdToHtml,ex,langOf,output,closeOutput,openMenu,findText:t=>{sel().removeAllRanges();openFind(false);$('fre').classList.remove('on');fq.value=t;search();if(F[fi])reveal(F[fi])},makeZip,readZip,curTable,questions:()=>{analyze();return QS}};
+const api={keep:()=>set('wb-d-'+cur,serialize()),get,plainBlocks,titleOf,linkKey,findNote,inTrash,addDoc,renderList:()=>renderList(),docs:()=>idx,nid,set,insBlock,restoreSel,$,esc,ask,manual,schedule,refreshSoon,refresh,colsOf,setCols,bodyRows,cellText,setCell,optsOf,caretTo,ed,S,MK,saveSet,doc,toMd,count,toast,copySync,keepSel,openPop,closePops,saveNow,store,on,need,setMod,view,load,titleUI,saveIndex:()=>setJ('wb-index',idx),buildBackup,backupAll,importFiles,putDoc,exportClone,withNotes,htmlExport,rowsHtml,parseSep,okUrl,offer,copyText,saveBlob,pickFiles:()=>fileIn.click(),hook,openPal,commandList,combo,renderMath,renderImages:r=>{if(on('images'))need('images').then(m=>m.hydrate(r),()=>{})},visible,folders,normF,delDoc:id=>delDoc(id),reload:()=>{dirty=false;loaded=false;load(cur)},codeText,mdToHtml,ex,langOf,output,closeOutput,openMenu,findText:t=>{sel().removeAllRanges();openFind(false);$('fre').classList.remove('on');fq.value=t;search();if(F[fi])reveal(F[fi])},makeZip,readZip,curTable,questions:()=>{analyze();return QS}};
 ed.dataset.k=MK+'+P';
 if(!Array.isArray(idx)||!idx.length){
   const oldH=get('writebox-dark-html'),oldT=get('writebox-dark');
@@ -1655,6 +1664,7 @@ const c0=get('wb-cur');
 load(idx.some(d=>d.id===c0)?c0:[...idx].sort((a,b)=>b.updated-a.updated)[0].id);
 applyMods();
 if(get('wb-has-images'))setTimeout(cleanImages,8000);
+if(window.__note){const t=window.__note;delete window.__note;if(on('present'))call('present','receive',t);else offer('present',true)}
 if(!P[cur]?.c)ed.focus();
 if(!get('wb-since'))set('wb-since',String(Date.now()));
 {

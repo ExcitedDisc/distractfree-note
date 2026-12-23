@@ -1,0 +1,2 @@
+// Common English words that say nothing about a topic.
+export const STOP=new Set('the a an and or but of to in on at for with is are was were be been it its this that these those as by from i you he she they we his her their our your my not no so if then than there here which who what when where how can will would could should may might do does did has have had into out up about more also just very'.split(' '));

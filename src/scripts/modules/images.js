@@ -65,6 +65,7 @@ export const insertFiles = async (files) => {
 };
 
 export const add = async (blob, w, h) => { const id = `${A.nid()}.${EXT[blob.type]}`; size.set(blob, { w, h }); await store(id, blob); return id };
+export const importFile = async (file) => { const blob = await shrink(file), id = `${A.nid()}.${EXT[blob.type]}`; await store(id, blob); return id };
 export const place = async (id, alt) => {
   const p = document.createElement('p'), i = document.createElement('img'); i.dataset.img = id; i.alt = alt; i.src = await urlOf(id); p.append(i);
   A.manual(() => { A.insBlock(p); const n = p.nextElementSibling; if (n) A.caretTo(n, false) });

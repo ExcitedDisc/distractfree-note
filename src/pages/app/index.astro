@@ -8,6 +8,7 @@ import Seo from '../../components/Seo.astro';
 <html lang="en-GB">
 <head>
 <Seo title="Editor" description="Write distraction-free notes with Markdown, code highlighting, maths and exam-practice tools. Notes are saved in your browser." path="/app/" noindex={true} />
+<script is:inline>if(location.hash.startsWith("#n=")){window.__note=location.hash.slice(3);history.replaceState(null,"",location.pathname)}</script>
 </head>
 <body>
 <aside id="side">
@@ -123,12 +124,16 @@ import Seo from '../../components/Seo.astro';
 <button data-a="rich">Copy with formatting <small>Docs, Notion</small></button>
 <button data-a="share" id="shareBtn" hidden>Share…</button>
 <button data-a="print">Print / save as PDF</button>
+<button data-mod="present" data-call="present.pdf">Combined PDF of several notes…</button>
+<button data-mod="present" data-call="present.slides">Slideshow</button>
+<button data-mod="present" data-call="present.link">Copy a share link</button>
 <hr>
 <button data-a="link" id="linkBtn">Auto-save to a file on disk…</button>
 <button data-a="open">Open .md / .txt file…</button>
 <hr>
 <button data-a="backup">Back up all notes <small>.zip</small></button>
-<button data-a="import">Import notes <small>.zip .md .txt</small></button>
+<button data-a="import">Import notes <small>.zip .md .docx .xlsx</small></button>
+<button data-mod="importer" data-call="importer.home">Import from Obsidian, Notion…</button>
 </div>
 <div class="pop menu" id="ai">
 <p class="ph" id="aiWhat">Send this note to</p>
@@ -136,8 +141,13 @@ import Seo from '../../components/Seo.astro';
 <button data-ai="chatgpt">ChatGPT</button>
 <button data-ai="gemini">Gemini <small>paste to send</small></button>
 <button data-ai="perplexity">Perplexity</button>
+<button data-mod="aikey" data-ai="key">Ask Claude here <small>your API key</small></button>
+<hr>
+<button data-x="many">Choose several notes…</button>
+<button data-x="own">My prompts…</button>
 <hr>
 <label>Ask it to<select id="aiP"></select></label>
+<p class="ph" id="aiTok"></p>
 <p class="ph">This copies the text and shares it with the service you pick. Short notes also go in the link, so they appear in your browser history.</p>
 </div>
 <div class="pop" id="set">
@@ -177,7 +187,7 @@ import Seo from '../../components/Seo.astro';
 <input type="date" id="dp" tabindex="-1" aria-hidden="true">
 <dialog id="board"><div class="hh"><b id="bdT">Board</b><button class="ib" id="bdX" data-i="x" title="Close"></button></div><div id="bdB"></div></dialog>
 <div id="toast" role="status"><span id="tmsg"></span><button id="tact" hidden></button></div>
-<input id="file" type="file" accept=".zip,.dfnbackup,.md,.markdown,.txt,.csv,.tsv,text/*" multiple hidden>
+<input id="file" type="file" accept=".zip,.dfnbackup,.md,.markdown,.txt,.csv,.tsv,.xlsx,.docx,.json,text/*" multiple hidden>
 <style id="fstyle" is:inline></style>
 <script src="../../scripts/main.js"></script>
 </body>

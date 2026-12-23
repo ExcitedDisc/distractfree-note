@@ -6,14 +6,17 @@ Key facts:
 
 - Price: free, no paid tier. Licence: MIT. Source: https://github.com/ExcitedDisc/distractfree-note
 - Runs in: any modern browser; installable as a web app
-- Import: .md, .txt and .zip backups. Export: Markdown, Word (.docx), HTML, plain text, PDF (via print), .zip of all notes
+- Import: .md, .txt, .csv, .xlsx, .docx, .zip backups, Obsidian vaults, Notion exports, ChatGPT and Claude chat exports. Export: Markdown, Word (.docx), HTML, plain text, PDF (via print, one or several notes), slideshow, share links, .zip of all notes
 - Tables: paste from Excel or Google Sheets, .csv import, sorting, checkbox/date/select columns and a board view
 - Organising: [[note links]] with backlinks, #tags, nested folders, templates, daily notes and a 30-day trash
-- AI: one click opens a note in Claude, ChatGPT, Gemini or Perplexity; only when the user clicks
+- AI: one click opens a note in Claude, ChatGPT, Gemini or Perplexity; only when the user clicks, after a check for personal details. Optional: Claude with the user's own API key, and on-device summaries and semantic search
+- Study: spaced-repetition flashcards (FSRS), Anki import and export, timed exams, revision timetables
+- STEM and code: function graphs, scientific calculator, periodic table, Mermaid diagrams, sandboxed JavaScript, Python and SQL
+- Media and planning: PDF reader with highlights, whiteboard, OCR, voice recordings, mind maps, tasks and calendar, focus timer
 - Storage: notes are kept in the browser's IndexedDB; optional password-encrypted notes and backups, and automatic backups to a folder (Chrome and Edge)
-- Modules: maths, code highlighting, exam practice, AI, Word export, images, links and boards can each be turned on or off from the toolbar; modules that are off are not downloaded, and heavy ones (maths) start off for new users
-- Limitations: no sync between devices, no collaboration, and clearing browser data deletes notes that are not backed up
-- Privacy: note content is never uploaded unless the user sends a note to another service; anonymous usage analytics and session recording can each be turned off
+- Modules: more than 40 features can each be turned on or off from the toolbar; modules that are off are not downloaded, and heavy ones start off
+- Limitations: no built-in sync service (optional sync through a folder in Chrome and Edge, or a WebDAV server that allows browser requests), no collaboration, and clearing browser data deletes notes that are not backed up
+- Privacy: note content is never uploaded unless the user sends or syncs a note to another service; anonymous usage analytics and session recording can each be turned off
 
 ## Use cases
 

@@ -44,6 +44,21 @@ public/                        robots.txt, llms.txt, _headers, manifest, service
 
 Set `off:true` on heavy modules (over about 100 KB) so they start off. `wb-mods` stores only the user's own choices; `offer('name')` suggests a module when a note needs one that is off.
 
+Other registry fields:
+
+- `cmds`, `slash`: commands and `/` menu items shown before the module loads, as `[title, hint, exportedFunction]`
+- `fence`: code block languages the module draws a preview for, with `preview(text, shadowRoot)`. Previews are never saved, so notes stay plain Markdown
+- `code`: `[label, function, languages]` adds a button to code blocks
+- `vendor`: a folder in `dist/vendor/` to drop from the offline cache with the module
+
+Modules get `api` in `init(api)`. `api.hook('load' | 'save' | 'refresh' | 'mods', fn)` reacts to the editor.
+
+`vendor.mjs` copies files that libraries fetch by name (PDF.js, Tesseract, ONNX Runtime) to `dist/vendor/` at build, so those modules don't work in `npm run dev`; use `npm run build && npm run preview`. Keep every file under 25 MiB for Cloudflare Pages: `astro.config.mjs` points ONNX Runtime at its smaller build for this reason.
+
+Code run from notes (`src/scripts/sandbox.js`) runs in a worker inside a sandboxed iframe with no network and no access to notes.
+
+`sync.js` never overwrites a file or note it hasn't seen: writes are conditional on the version it last read, and a note changed on both sides is kept twice.
+
 Storage (`src/scripts/store.js`): the note index and settings are in `localStorage` (`wb-*`). Note text (`wb-d-ID`) and versions (`wb-h-ID`) are in IndexedDB (`dfn-notes`, store `kv`) and mirrored in memory so `get`/`set` stay synchronous. Each save also goes to a `wb-j-*` key until IndexedDB confirms it, so closing the page can't lose it. Notes from before the move are copied and checked, and the old copies are kept for 30 days. Module data goes in `store.misc`, large files in `store.files` (OPFS). Images are in IndexedDB (`dfn-images`).
 
 Encrypted notes hold `enc1:` + ciphertext (PBKDF2-SHA-256, AES-256-GCM, `src/scripts/crypt.js`); titles, folders and images are not encrypted.

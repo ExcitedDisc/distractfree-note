@@ -97,6 +97,7 @@ export const sync = () => {
   CSS.highlights.set('tag', new Highlight(...rs));
 };
 
+export const suggestTags = () => import('./tags.js').then((m) => m.open(A, meta));
 export const suggest = (q) => {
   const k = q.toLowerCase(), all = A.docs().filter((d) => d.id !== A.doc().id && (A.titleOf(d) + ' ' + (d.folder || '')).toLowerCase().includes(k)).sort((a, b) => b.updated - a.updated).slice(0, 12);
   const items = all.map((d) => [A.titleOf(d), d.folder || '', () => d.id]);
