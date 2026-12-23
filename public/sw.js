@@ -1,10 +1,10 @@
-const CACHE = 'dfn-v4'
+const CACHE = 'dfn-v5'
 const SHELL = ['/app/', '/manifest.webmanifest', '/favicon.svg', '/icon-192.png', '/icon-512.png']
 
 // Build files have hashed names, so find them by reading the editor page, then the files it loads.
 const read = async (cache, path) => (await cache.match(path, { ignoreVary: true }))?.text() ?? ''
 const paths = (found, from) => [...new Set(found.map((f) => new URL(f, new URL(from, location.origin)).pathname))]
-const refs = async (cache, path) => paths((await read(cache, path)).match(/(?:\/_astro\/|\.\/)[\w.-]+\.(?:js|css|woff2)\b/g) || [], path)
+const refs = async (cache, path) => paths((await read(cache, path)).match(/(?:\/_astro\/|\.\/)[\w.-]+\.(?:m?js|css|woff2|wasm)\b/g) || [], path)
 const staticImports = async (cache, path) => paths([...(await read(cache, path)).matchAll(/(?:from|import)\s*["'](\.\/[\w.-]+\.js)["']/g)].map((m) => m[1]), path)
 
 // The editor itself. Optional modules are added by syncModules.
@@ -22,15 +22,23 @@ const syncModules = async ({ off, all }) => {
   const cache = await caches.open(CACHE)
   const queue = await refs(cache, '/app/')
   const seen = new Set(queue)
+  let complete = queue.length > 0
   while (queue.length) {
     const path = queue.shift()
-    if (off.includes(owner(path, all)) || path.includes('/analytics.')) continue
+    if (off.includes(owner(path, all))) { seen.delete(path); continue }
+    if (path.includes('/analytics.')) continue
     try {
       if (!(await cache.match(path, { ignoreVary: true }))) await cache.add(path)
-    } catch { continue }
-    if (/\.(js|css)$/.test(path)) for (const p of await refs(cache, path)) if (!seen.has(p)) { seen.add(p); queue.push(p) }
+    } catch { complete = false; continue }
+    if (/\.(m?js|css)$/.test(path)) for (const p of await refs(cache, path)) if (!seen.has(p)) { seen.add(p); queue.push(p) }
   }
-  for (const req of await cache.keys()) if (off.includes(owner(new URL(req.url).pathname, all))) await cache.delete(req)
+  // Anything not reached belongs only to modules that are off, including the extra files big libraries load.
+  // A failed read could hide files that are still needed, so nothing is dropped then.
+  if (!complete) return
+  for (const req of await cache.keys()) {
+    const path = new URL(req.url).pathname
+    if (path.startsWith('/_astro/') && !seen.has(path) && !path.includes('/analytics.')) await cache.delete(req)
+  }
 }
 
 self.addEventListener('message', (e) => {

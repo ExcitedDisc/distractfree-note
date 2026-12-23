@@ -37,6 +37,7 @@ import Seo from '../../components/Seo.astro';
 <button class="ib" id="aiBtn" data-i="ai" data-mod="ai" title="Send to Claude, ChatGPT, Gemini…"></button>
 <button class="ib" id="expBtn" data-i="exp" title="Export"></button>
 <a class="ib" id="helpBtn" href="/guides/" data-i="help" title="Guides and help" aria-label="Guides and help"></a>
+<button id="modsBtn2" title="Turn modules on or off"><i data-i="mods"></i><span>Modules</span><b id="modsN"></b></button>
 <button class="ib" id="setBtn" data-i="set" title="Settings"></button>
 <button class="ib" id="themeBtn" title="Switch theme"></button>
 </header>
@@ -152,7 +153,7 @@ import Seo from '../../components/Seo.astro';
 <dialog id="dlg"><form id="dlgF"><b id="dT"></b><p id="dX"></p><input id="dI" autocomplete="off" list="dL"><datalist id="dL"></datalist><div class="df"><button type="button" class="pill" id="dC">Cancel</button><button class="pill pri" id="dO">OK</button></div></form></dialog>
 <dialog id="pal"><input id="pq" autocomplete="off" aria-label="Command palette"><div id="pl"></div></dialog>
 <dialog id="keys"><b class="t">Keyboard shortcuts</b><div id="kl"></div><div class="df" style="margin-top:16px"><a class="pill" href="/guides/markdown-shortcuts/">Full guide</a><button class="pill pri" id="kClose">Done</button></div></dialog>
-<dialog id="mods"><b class="t">Modules</b><p class="muted">Untick what you don’t use. Unticked modules aren’t downloaded or kept for offline use, and your notes don’t change.</p><div id="modL"></div><b class="t">Analytics</b><div id="modA"></div><p class="muted">Changes to analytics finish when you reload.</p><div class="df"><button class="pill pri" id="mClose">Done</button></div></dialog>
+<dialog id="mods" aria-labelledby="modT"><div class="mh"><b class="t" id="modT">Modules</b><span class="muted" id="modC" role="status"></span><button class="pill" id="modR">Reset to defaults</button><button class="pill pri" id="mClose" autofocus>Done</button></div><p class="muted">Turn on only what you use. Modules that are off aren’t downloaded or kept for offline use, and your notes don’t change. Heavy modules start off.</p><div id="modL"></div><h3>Analytics</h3><div id="modA"></div><p class="muted">Changes to analytics finish when you reload.</p></dialog>
 <dialog id="trash"><b class="t">Trash</b><p class="muted">Deleted notes stay here for 30 days, or until browser storage is full. Backups don’t include them.</p><div id="trL"></div><div class="df"><button class="pill" id="trE">Empty trash</button><button class="pill pri" id="trX">Done</button></div></dialog>
 <dialog id="hist">
 <div class="hh"><b>Version history</b><span class="muted">A snapshot every 3 minutes while you write, plus before restores and switches. Last 40 kept.</span><button class="ib" id="hClose" data-i="x" title="Close"></button></div>

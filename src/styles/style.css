@@ -65,7 +65,7 @@ main{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px;padding:12px
 #ring{width:20px;height:20px;transform:rotate(-90deg)}
 #ring circle{stroke-width:4}#ring .bg{stroke:var(--sep)}
 #ringFg{stroke:var(--acc);stroke-dasharray:94.25;transition:stroke-dashoffset .3s}
-@media (hover:hover){#bar{opacity:0;transition:opacity .25s .5s}#bar:hover,#bar:focus-within,body.barpin #bar{opacity:1;transition-delay:0s}}
+@media (hover:hover){#bar>*{transition:opacity .25s .5s}#bar:not(:hover,:focus-within,body.barpin #bar)>:not(#modsBtn2),body.focus #bar:not(:hover,:focus-within)>*{opacity:0}#bar:is(:hover,:focus-within,body.barpin #bar)>*{transition-delay:0s}}
 @media (max-width:700px){#stat span,#fstat,#saved{display:none}.hm{display:none}}
 #find{display:none;flex-wrap:wrap;gap:6px;align-items:center;padding:6px;background:var(--bar);border-radius:24px}
 body.finding #find{display:flex}
@@ -216,13 +216,25 @@ dialog::backdrop{background:#0009}
 #pl span{overflow:hidden;text-overflow:ellipsis}
 #pl p{padding:8px 14px}
 [hidden]{display:none!important}
-:is(#mods,#trash){width:min(520px,94vw);max-height:88vh;padding:22px;overflow-y:auto}
+#mods{width:min(860px,94vw)}#trash{width:min(520px,94vw)}
+:is(#mods,#trash){max-height:88vh;padding:22px;overflow-y:auto}
 :is(#mods,#trash) b.t{display:block;font-size:17px;color:var(--strong);margin:6px 0}:is(#mods,#trash) p{margin:0 0 10px;font-size:13px}
-#mods label{display:flex;gap:12px;padding:9px 10px;border-radius:14px;cursor:pointer}#mods label:hover{background:var(--qBg)}
+.mh{position:sticky;top:-22px;z-index:1;display:flex;align-items:center;gap:10px;margin:-22px -22px 6px;padding:18px 22px 10px;background:var(--card)}.mh{flex-wrap:wrap}.mh .muted{flex:1;font-size:13px;white-space:nowrap}#modR:disabled{opacity:.4;pointer-events:none}
+#mods h3{margin:16px 0 8px;font-size:13px;color:var(--muted)}
+#mods section,#modA{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));gap:8px}#mods section h3{grid-column:1/-1;margin-bottom:0}
+.mod{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;background:var(--qBg);cursor:pointer}.mod:hover{background:var(--tbHov)}.mod>span{flex:1;min-width:0}
+.mod .mi{display:grid;place-items:center;width:36px;height:36px;border-radius:12px;background:var(--bar);color:var(--muted);flex:none}.mod .mi:empty{display:none}.mod.on .mi{background:var(--actBg);color:var(--act)}
+.mod small{display:block;line-height:1.4}.mod .mi svg{width:20px;height:20px}.mod u{display:block;margin-top:3px;text-decoration:none;font-size:11.5px;font-weight:700;color:var(--muted)}.mod u.hv{color:var(--warn)}.mod em{font-style:normal;font-size:12.5px;font-weight:800;color:var(--muted);min-width:24px;text-align:right}.mod.on em{color:var(--act)}
+.mod.busy{pointer-events:none}.mod.busy input{opacity:.5}.mod:has(input:disabled){opacity:.55;cursor:default}
 #mods label b{display:block;font-size:14px;color:var(--strong)}:is(#mods,#trash) small{color:var(--muted);font-size:12.5px}
 .tr{display:flex;align-items:center;gap:8px;padding:8px 4px}.tr span{flex:1;min-width:0}.tr b,.tr small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tr b{font-size:14px;color:var(--strong)}
 #trash .df{margin-top:14px}
-#mods input{width:18px;height:18px;margin-top:2px;flex:none;accent-color:var(--acc)}
+#mods input{appearance:none;position:relative;width:46px;height:26px;margin:0;flex:none;border-radius:999px;background:var(--box);cursor:inherit;transition:background .15s}
+#mods input::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0006;transition:transform .15s}
+#mods input:checked{background:var(--acc)}#mods input:checked::after{transform:translateX(20px)}#mods input:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+#modsBtn2{display:flex;align-items:center;gap:7px;height:34px;padding:0 6px 0 12px;margin:0 4px;border:0;border-radius:999px;background:var(--actBg);color:var(--act);font-size:13px;font-weight:800}#modsBtn2:hover{box-shadow:0 0 0 2px var(--acc)}
+#modsBtn2 i{display:grid}#modsBtn2 svg{width:17px;height:17px}#modsBtn2 b{min-width:22px;padding:2px 6px;border-radius:999px;background:var(--card);font-size:12px;text-align:center}
+@media (max-width:900px){#modsBtn2 span{display:none}}
 #keys{width:min(620px,94vw);padding:22px}
 #keys b.t{display:block;font-size:17px;color:var(--strong);margin-bottom:12px}
 #kl{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;font-size:14px;max-height:65vh;overflow-y:auto}

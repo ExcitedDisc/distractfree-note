@@ -1,0 +1,15 @@
+// Optional features. eager modules load at start; the rest load the first time they are used.
+// off:true marks heavy modules, which stay off until the user turns them on.
+import { Code, Sigma, GraduationCap, Sparkles, FileText, Image, Link, Columns3 } from 'lucide';
+
+export const CATS={write:'Writing and notes',study:'Study',stem:'Maths and science',dev:'Programming',media:'Media',io:'Import and export',ai:'AI'};
+export const MODS={
+  links:{cat:'write',i:Link,n:'Links and tags',d:'[[Note links]], what links here, and #tags in the sidebar',kb:2,eager:true,load:()=>import('./links.js')},
+  board:{cat:'write',i:Columns3,n:'Board view',d:'Shows a table as cards you can drag between columns',kb:2,load:()=>import('./board.js')},
+  exam:{cat:'study',i:GraduationCap,n:'Exam practice',d:'Word-count badges, self-test and question templates',kb:1,eager:true,load:()=>import('./exam.js')},
+  maths:{cat:'stem',i:Sigma,n:'Maths',d:'Shows LaTeX as equations. When off, you see $x^2$',kb:340,off:true,load:()=>import('./maths.js')},
+  code:{cat:'dev',i:Code,n:'Code highlighting',d:'Colours and language detection in code blocks',kb:4,eager:true,load:()=>import('./code.js')},
+  images:{cat:'media',i:Image,n:'Images',d:'Paste or drop pictures into notes',kb:2,load:()=>import('./images.js')},
+  docx:{cat:'io',i:FileText,n:'Word export',d:'Save notes as .docx',kb:4,load:()=>import('./docx.js')},
+  ai:{cat:'ai',i:Sparkles,n:'Send to AI',d:'Claude, ChatGPT, Gemini and Perplexity',kb:2,eager:true,load:()=>import('./ai.js')}
+};

@@ -1,5 +1,6 @@
 import { analyticsEnabled, analyticsBlockedByBrowser, setAnalyticsEnabled, replayEnabled, setReplayEnabled } from './analytics.js';
-import { PanelLeft, Search, TableOfContents, Focus, History, SlidersHorizontal, Download, Plus, X, ChevronUp, ChevronDown, Highlighter, Code, Link, List, ListOrdered, ListChecks, TextQuote, Trash2, Pin, Command, Eye, Undo2, Redo2, KeyboardOff, CircleHelp, Heading1, Heading2, Heading3, Heading, Bold, Italic, Strikethrough, Sigma, Omega, SquareSlash, Moon, Sun, BookOpen, Sparkles, GripVertical, ChevronRight } from 'lucide';
+import { MODS, CATS } from './modules/registry.js';
+import { PanelLeft, Search, TableOfContents, Focus, History, SlidersHorizontal, Download, Plus, X, ChevronUp, ChevronDown, Highlighter, Code, Link, List, ListOrdered, ListChecks, TextQuote, Trash2, Pin, Command, Eye, Undo2, Redo2, KeyboardOff, CircleHelp, Heading1, Heading2, Heading3, Heading, Bold, Italic, Strikethrough, Sigma, Omega, SquareSlash, Moon, Sun, BookOpen, Sparkles, GripVertical, ChevronRight, Blocks } from 'lucide';
 const $=i=>document.getElementById(i),ed=$('ed'),wrap=$('wrap'),tb=$('tb'),root=document.documentElement,B=document.body;
 const MAC=/Mac|iP(hone|ad)/.test(navigator.platform),MK=MAC?'⌘':'Ctrl';
 const toastEl=$('toast'),tmsg=$('tmsg'),tact=$('tact');let tt;
@@ -25,7 +26,7 @@ const okUrl=u=>/^(https?:|mailto:|#|\/)/i.test(u);
 const plain=h=>h.replace(/<[^>]+>/g,' ').replace(/&nbsp;/g,' ').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&');
 const plainBlocks=h=>plain(h.replace(/<\/(p|h\d|li|div|pre|blockquote|tr)>|<br\s*\/?>/gi,'\n'));
 
-const I={menu:PanelLeft,find:Search,outline:TableOfContents,focus:Focus,hist:History,set:SlidersHorizontal,exp:Download,plus:Plus,x:X,up:ChevronUp,down:ChevronDown,mark:Highlighter,code:Code,link:Link,ul:List,ol:ListOrdered,task:ListChecks,quote:TextQuote,trash:Trash2,pin:Pin,cmd:Command,eye:Eye,undo:Undo2,redo:Redo2,kbd:KeyboardOff,help:CircleHelp,h1:Heading1,h2:Heading2,h3:Heading3,heading:Heading,bold:Bold,italic:Italic,strike:Strikethrough,sigma:Sigma,omega:Omega,slash:SquareSlash,dark:Moon,light:Sun,paper:BookOpen,ai:Sparkles,grip:GripVertical,chev:ChevronRight};
+const I={menu:PanelLeft,find:Search,outline:TableOfContents,focus:Focus,hist:History,set:SlidersHorizontal,exp:Download,plus:Plus,x:X,up:ChevronUp,down:ChevronDown,mark:Highlighter,code:Code,link:Link,ul:List,ol:ListOrdered,task:ListChecks,quote:TextQuote,trash:Trash2,pin:Pin,cmd:Command,eye:Eye,undo:Undo2,redo:Redo2,kbd:KeyboardOff,help:CircleHelp,h1:Heading1,h2:Heading2,h3:Heading3,heading:Heading,bold:Bold,italic:Italic,strike:Strikethrough,sigma:Sigma,omega:Omega,slash:SquareSlash,dark:Moon,light:Sun,paper:BookOpen,ai:Sparkles,grip:GripVertical,chev:ChevronRight,mods:Blocks};
 const svg=n=>`<svg class="lc" viewBox="0 0 24 24" aria-hidden="true">${(n||[]).map(([t,a])=>`<${t} ${Object.entries(a).map(([k,v])=>`${k}="${v}"`).join(' ')}/>`).join('')}</svg>`;
 document.querySelectorAll('[data-i]').forEach(b=>{if(I[b.dataset.i])b.innerHTML=svg(I[b.dataset.i])});
 
@@ -160,7 +161,7 @@ const renderMath=(r=ed)=>{
   if(on('images')&&r.querySelector('img[data-img]:not([src])'))need('images').then(m=>m.hydrate(r),()=>{});
   const ms=r.querySelectorAll('.math');if(!ms.length)return;
   const raw=m=>m.textContent='$'+m.dataset.tex+'$';
-  if(!on('maths')){ms.forEach(raw);return}
+  if(!on('maths')){ms.forEach(raw);offer('maths');return}
   if(MX.maths){ms.forEach(m=>{try{MX.maths.render(m,m.dataset.tex||'')}catch{raw(m)}});return}
   ms.forEach(m=>{if(!m.firstChild)raw(m)});
   need('maths').then(()=>renderMath(r),()=>{});
@@ -191,52 +192,68 @@ const bindSet=(id,k,f=v=>v)=>$(id).addEventListener('input',e=>{const t=e.target
 bindSet('sSize','size',Number);bindSet('sWidth','width',Number);bindSet('sLh','lh',Number);bindSet('sPg','pg',Number);bindSet('sFont','font');
 bindSet('sGoal','goal',v=>Math.max(0,parseInt(v)||0));bindSet('sSound','sound');bindSet('sSpell','spell');bindSet('sLang','lang');bindSet('sSmart','smart');bindSet('sAuto','auto');
 
-// ---------- modules: optional features, each in its own file ----------
-// eager modules load at start; the rest load the first time they are used
-const MODS={
-  code:{n:'Code highlighting',d:'Colours and language detection in code blocks',kb:4,eager:true,load:()=>import('./modules/code.js')},
-  maths:{n:'Maths',d:'Shows LaTeX as equations. When off, you see $x^2$',kb:340,load:()=>import('./modules/maths.js')},
-  exam:{n:'Exam practice',d:'Word-count badges, self-test and question templates',kb:1,eager:true,load:()=>import('./modules/exam.js')},
-  ai:{n:'Send to AI',d:'Claude, ChatGPT, Gemini and Perplexity',kb:2,eager:true,load:()=>import('./modules/ai.js')},
-  docx:{n:'Word export',d:'Save notes as .docx',kb:4,load:()=>import('./modules/docx.js')},
-  images:{n:'Images',d:'Paste or drop pictures into notes',kb:2,load:()=>import('./modules/images.js')},
-  links:{n:'Links and tags',d:'[[Note links]], what links here, and #tags in the sidebar',kb:2,eager:true,load:()=>import('./modules/links.js')},
-  board:{n:'Board view',d:'Shows a table as cards you can drag between columns',kb:2,load:()=>import('./modules/board.js')}
-};
-const MX={},OFF=new Set(getJ('wb-mods-off',[])),on=k=>!OFF.has(k);
+// ---------- modules: optional features, listed in modules/registry.js ----------
+// PICK holds only the user's own choices, so everything else follows the registry's defaults
+const PICK=getJ('wb-mods',null)??(()=>{
+  const p={};getJ('wb-mods-off',[]).forEach(k=>p[k]=false);
+  // people who already have notes keep Maths, so their equations don't turn into LaTeX source
+  if(['wb-index','writebox-dark-html','writebox-dark'].some(k=>get(k)!==null))p.maths??=true;
+  if(setJ('wb-mods',p))del('wb-mods-off');
+  return p;
+})();
+const MX={},MODK=Object.keys(MODS),on=k=>PICK[k]??!MODS[k].off;
 const need=async k=>{if(MX[k])return MX[k];const m=await MODS[k].load();if(!MX[k]){MX[k]=m;m.init?.(api)}return m};
 const modCommands=()=>Object.keys(MX).filter(on).flatMap(k=>MX[k].commands?.()||[]);
 // Tells the service worker which module files to keep for offline use.
-const syncOffline=()=>{if(import.meta.env.PROD)navigator.serviceWorker?.ready.then(r=>r.active?.postMessage({type:'modules',off:[...OFF],all:Object.keys(MODS)}))};
+const syncOffline=()=>{if(import.meta.env.PROD)navigator.serviceWorker?.ready.then(r=>r.active?.postMessage({type:'modules',off:MODK.filter(k=>!on(k)),all:MODK}))};
 const applyMods=async()=>{
   document.querySelectorAll('[data-mod]').forEach(e=>e.hidden=!on(e.dataset.mod));
-  await Promise.all(Object.keys(MODS).filter(k=>MODS[k].eager&&on(k)).map(k=>need(k).catch(()=>{})));
+  $('modsN').textContent=MODK.filter(on).length;
+  await Promise.all(MODK.filter(k=>MODS[k].eager&&on(k)).map(k=>need(k).catch(()=>{})));
   refresh();renderMath();renderOutline();renderList();syncOffline();
 };
-const setMod=(k,v)=>{
-  if(v)OFF.delete(k);else OFF.add(k);
-  setJ('wb-mods-off',[...OFF]);
+const setMod=async(k,v)=>{
+  if(v){try{await need(k)}catch{toast(`Could not download ${MODS[k].n}. Check your connection`);return false}}
+  if(v===!MODS[k].off)delete PICK[k];else PICK[k]=v;
+  setJ('wb-mods',PICK);
   if(k==='links'&&!v)MX.links?.clear();
   if(k==='exam'&&!v){if(B.classList.contains('quiz'))toggleQuiz(false);MX.exam?.clear(ed,setA)}
-  applyMods();
+  await applyMods();return true;
 };
-const openMods=()=>{
-  closePops();
-  const row=(id,n,d,v,x='')=>`<label><input type="checkbox" data-k="${id}"${v?' checked':''}${x}><span><b>${esc(n)}</b><small>${esc(d)}</small></span></label>`;
-  $('modL').innerHTML=Object.entries(MODS).map(([k,m])=>row(k,n2(m),m.d,on(k))).join('');
-  const dis=analyticsBlockedByBrowser?' disabled':'';
-  $('modA').innerHTML=row('@analytics','Usage analytics (Amplitude) · about 140 KB','Which buttons and pages are used. Never your notes',analyticsEnabled(),dis)+row('@replay','Session recording · about 95 KB','Replays clicks with all text hidden. Needs usage analytics',analyticsEnabled()&&replayEnabled(),dis||(analyticsEnabled()?'':' disabled'))+(dis?'<p class="muted">Off because your browser asks sites not to track you.</p>':'');
-  if(!$('mods').open)$('mods').showModal();
+// Suggests a module when a note needs one that is off. Once each per visit, and never over another message.
+const offered=new Set();
+const offer=(k,force)=>{
+  if(on(k)||offered.has(k)&&!force)return;offered.add(k);
+  const show=()=>{if(on(k))return;if(!force&&toastEl.classList.contains('on'))return setTimeout(show,1000);toast(`${MODS[k].n} is turned off`,{label:'Turn on',fn:async()=>{if(await setMod(k,true))toast(`${MODS[k].n} is on`)}})};
+  show();
 };
-const n2=m=>`${m.n} · ${m.kb<5?'under 5':'about '+m.kb} KB`;
-$('mods').addEventListener('change',e=>{
-  const k=e.target.dataset.k,v=e.target.checked;
-  if(k==='@analytics'){setAnalyticsEnabled(v);openMods()}
-  else if(k==='@replay')setReplayEnabled(v);
-  else if(MODS[k])setMod(k,v);
+const sizeOf=m=>m.kb<5?'under 5 KB':m.kb<1000?`about ${m.kb} KB`:`about ${Math.round(m.kb/1000)} MB`;
+const modRow=(id,n,d,v,{icon,tag='',dis=false}={})=>`<label class="mod${v?' on':''}"><i class="mi">${icon?svg(icon):''}</i><span><b>${esc(n)}</b><small>${esc(d)}</small>${tag}</span><em aria-hidden="true">${v?'On':'Off'}</em><input type="checkbox" role="switch" data-k="${id}"${v?' checked':''}${dis?' disabled':''}></label>`;
+const modCount=()=>{$('modC').textContent=`${MODK.filter(on).length} of ${MODK.length} on`;$('modR').disabled=MODK.every(k=>on(k)===!MODS[k].off)};
+const renderMods=()=>{
+  $('modL').innerHTML=Object.entries(CATS).map(([c,t])=>{
+    const l=MODK.filter(k=>MODS[k].cat===c);
+    return l.length?`<section><h3>${esc(t)}</h3>${l.map(k=>modRow(k,MODS[k].n,MODS[k].d,on(k),{icon:MODS[k].i,tag:`<u${MODS[k].off?' class="hv"':''}>${MODS[k].off?'Heavy · ':''}${sizeOf(MODS[k])}</u>`})).join('')}</section>`:''}).join('');
+  modCount();
+};
+const renderAnalytics=()=>{
+  const dis=analyticsBlockedByBrowser,a=analyticsEnabled();
+  $('modA').innerHTML=modRow('@analytics','Usage analytics (Amplitude)','Which buttons and pages are used. Never your notes. About 140 KB',a,{dis})+modRow('@replay','Session recording','Replays clicks with all text hidden. Needs usage analytics. About 95 KB',a&&replayEnabled(),{dis:dis||!a})+(dis?'<p class="muted">Off because your browser asks sites not to track you.</p>':'');
+};
+const openMods=()=>{closePops();renderMods();renderAnalytics();if(!$('mods').open)$('mods').showModal()};
+const paintMod=(el,v)=>{el.checked=v;const r=el.closest('.mod');r.classList.toggle('on',v);r.querySelector('em').textContent=v?'On':'Off'};
+$('mods').addEventListener('change',async e=>{
+  const el=e.target,k=el.dataset.k,v=el.checked;
+  if(k==='@analytics'){setAnalyticsEnabled(v);renderAnalytics();$('modA').querySelector('input').focus()}
+  else if(k==='@replay'){setReplayEnabled(v);paintMod(el,v)}
+  else if(MODS[k]){
+    const row=el.closest('.mod');row.classList.add('busy');row.querySelector('em').textContent='Loading';
+    await setMod(k,v);row.classList.remove('busy');paintMod(el,on(k));modCount();
+  }
 });
+$('modR').onclick=async()=>{for(const k of MODK)if(on(k)!==!MODS[k].off)await setMod(k,!MODS[k].off);renderMods()};
 $('mods').addEventListener('click',e=>{if(e.target===$('mods'))$('mods').close()});
-$('mClose').onclick=()=>$('mods').close();$('modsBtn').onclick=openMods;
+$('mClose').onclick=()=>$('mods').close();$('modsBtn').onclick=$('modsBtn2').onclick=openMods;
 
 // theme
 const meta=document.querySelector('meta[name=theme-color]'),THEMES=['dark','light','paper'];
@@ -656,8 +673,10 @@ const checkMenus=()=>{
   if(b&&/^(P|DIV)$/.test(b.tagName)&&(b.parentNode===ed||b.parentNode.classList.contains('tog'))&&/^\/[^\s/]{0,15}$/.test(b.textContent)){
     const q=b.textContent.slice(1).toLowerCase(),key='s:'+q;
     if(dismissed===b)return closeMenu();
-    const items=SL.filter(x=>(!x[3]||on(x[3]))&&(x[0].toLowerCase().includes(q)||x[2].toLowerCase().startsWith(q)));
-    if(items.length){const i=M&&M.key===key?M.i:0;M={key,items,i:Math.min(i,items.length-1),rect:()=>b.getBoundingClientRect(),kind:'slash',pick:x=>manual(()=>{clearBlock(b);return exec(x[2])})};renderMenu();return}
+    const hit=SL.filter(x=>x[0].toLowerCase().includes(q)||x[2].toLowerCase().startsWith(q)),isOff=x=>x[3]&&!on(x[3]);
+    // blocks from modules that are off are only offered once you search for them
+    const items=[...hit.filter(x=>!isOff(x)),...(q?hit.filter(isOff).map(x=>[x[0],'turn on',x[2],x[3]]):[])];
+    if(items.length){const i=M&&M.key===key?M.i:0;M={key,items,i:Math.min(i,items.length-1),rect:()=>b.getBoundingClientRect(),kind:'slash',pick:async x=>{if(isOff(x)&&!await setMod(x[3],true))return;manual(()=>{clearBlock(b);return exec(x[2])})}};renderMenu();return}
   }
   const n=s.anchorNode,o=s.anchorOffset;
   if(n.nodeType===3&&!n.parentElement.closest('code,pre,.math')){
@@ -1048,7 +1067,7 @@ const endDrag=(e,ok)=>{
 };
 grip.addEventListener('pointerup',e=>endDrag(e,true));grip.addEventListener('pointercancel',e=>endDrag(e,false));
 // images
-const addImages=files=>{const f=[...files].filter(x=>x.type.startsWith('image/'));if(!f.length)return false;if(!on('images')){toast('Images are off: turn them on in Settings, Modules');return true}need('images').then(m=>m.insertFiles(f),()=>toast('Could not add that image'));return true};
+const addImages=files=>{const f=[...files].filter(x=>x.type.startsWith('image/'));if(!f.length)return false;if(!on('images')){offer('images',true);return true}need('images').then(m=>m.insertFiles(f),()=>toast('Could not add that image'));return true};
 $('imgFile').onchange=e=>{addImages(e.target.files);e.target.value=''};
 const imgIds=h=>[...h.matchAll(/data-img=\\?"([\w.-]+)/g)].map(m=>m[1]);
 const cleanImages=()=>{const used=new Set();for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('wb-'))imgIds(get(k,'')).forEach(x=>used.add(x))}return need('images').then(m=>m.clean(used)).catch(()=>{})};
@@ -1443,7 +1462,7 @@ $('exp').onclick=e=>{const a=e.target.closest('button')?.dataset.a;if(a)expo(a)}
 const pal=$('pal'),pq=$('pq'),pl=$('pl');let PA=[],PI=[],pi=0,pMode='all',pSel=null;
 const commandList=()=>[
   ['New note','',()=>newDoc()],['Today’s note','daily note',()=>daily()],['Save this note as a template','',saveTpl],...userTpl().map(t=>['New note: '+t.n,'your template',()=>newFromUser(t.id)]),['Trash','deleted notes',openTrash],['New note: Revision notes','template',()=>newFromTpl('rev')],['New note: Practical write-up','template',()=>newFromTpl('prac')],
-  ['Find and replace',MK+'+F',()=>openFind(false)],['Outline panel','',()=>toggleOutline()],['Focus mode',MK+'+Shift+F',()=>toggleFocus()],...(on('exam')?[['Self-test: hide answers','',()=>toggleQuiz()],['New note: Exam practice','template',()=>newFromTpl('exam')],['Insert question','Q + marks',()=>run('question')]]:[]),['Modules: choose features','',openMods],
+  ['Find and replace',MK+'+F',()=>openFind(false)],['Outline panel','',()=>toggleOutline()],['Focus mode',MK+'+Shift+F',()=>toggleFocus()],...(on('exam')?[['Self-test: hide answers','',()=>toggleQuiz()],['New note: Exam practice','template',()=>newFromTpl('exam')],['Insert question','Q + marks',()=>run('question')]]:[]),['Modules: turn features on or off','',openMods],
   ['Version history','',openHist],['Settings','',()=>openPop($('set'),$('setBtn'))],['Switch theme','',()=>$('themeBtn').click()],['Show / hide sidebar',MK+'+\\',()=>toggleSide()],
   ['Set folder for this note','',setFolder],['Pin / unpin this note','',()=>togglePin()],['Delete this note','',()=>delDoc(cur)],['Expand all folded headings','',unfoldAll],
   ['Insert table','',()=>run('table')],...(on('maths')?[['Insert maths','LaTeX',()=>run('math')]]:[]),['Insert code block','',()=>run('pre')],['Insert divider','',()=>run('hr')],['Insert callout','',()=>run('callout')],['Insert toggle','',()=>run('toggle')],['Insert table of contents','',()=>run('toc')],['Insert today’s date','',()=>run('date')],...(on('images')?[['Insert image','',()=>run('image')]]:[]),

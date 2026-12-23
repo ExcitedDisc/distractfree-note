@@ -10,7 +10,7 @@ Key facts:
 - Tables: paste from Excel or Google Sheets, .csv import, sorting, checkbox/date/select columns and a board view
 - Organising: [[note links]] with backlinks, #tags, nested folders, templates, daily notes and a 30-day trash
 - AI: one click opens a note in Claude, ChatGPT, Gemini or Perplexity; only when the user clicks
-- Modules: maths, code highlighting, exam practice, AI, Word export, images, links and boards can each be turned off so they are not downloaded
+- Modules: maths, code highlighting, exam practice, AI, Word export, images, links and boards can each be turned on or off from the toolbar; modules that are off are not downloaded, and heavy ones (maths) start off for new users
 - Limitations: no sync between devices, no collaboration, and clearing browser data deletes notes that are not backed up
 - Privacy: note content is never uploaded unless the user sends a note to another service; anonymous usage analytics and session recording can each be turned off
 
