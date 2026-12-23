@@ -95,7 +95,7 @@ import Seo from '../../components/Seo.astro';
 </div>
 <div class="pop menu" id="menu"></div>
 <div id="cbar"><button id="clang" title="Code language"></button><button id="ccopy" title="Copy code">Copy</button><button id="cdel" class="dg" title="Delete code block">Delete</button></div>
-<div id="tbar"><button data-t="row+">+ Row</button><button data-t="col+">+ Column</button><button data-t="row-">− Row</button><button data-t="col-">− Column</button><button data-t="del" class="dg">Delete table</button></div>
+<div id="tbar"><button data-t="row+">+ Row</button><button data-t="col+">+ Column</button><button data-t="row-">− Row</button><button data-t="col-">− Column</button><button data-t="more">More ▾</button><button data-t="del" class="dg">Delete table</button></div>
 <div class="pop menu" id="tpl">
 <button data-t="blank">Blank note</button>
 <button data-mod="exam" data-t="exam">Exam practice <small>Q + marks</small></button>
@@ -155,8 +155,10 @@ import Seo from '../../components/Seo.astro';
 <div class="hb"><div id="hList"></div><div id="hPrev"></div></div>
 <div class="hf"><button class="pill" id="hCancel">Cancel</button><button class="pill pri" id="hRestore">Restore this version</button></div>
 </dialog>
+<input type="date" id="dp" tabindex="-1" aria-hidden="true">
+<dialog id="board"><div class="hh"><b id="bdT">Board</b><button class="ib" id="bdX" data-i="x" title="Close"></button></div><div id="bdB"></div></dialog>
 <div id="toast" role="status"><span id="tmsg"></span><button id="tact" hidden></button></div>
-<input id="file" type="file" accept=".zip,.md,.markdown,.txt,text/*" multiple hidden>
+<input id="file" type="file" accept=".zip,.md,.markdown,.txt,.csv,.tsv,text/*" multiple hidden>
 <style id="fstyle" is:inline></style>
 <script src="../../scripts/main.js"></script>
 </body>
