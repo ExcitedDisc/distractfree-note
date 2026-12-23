@@ -31,6 +31,7 @@ const LANGS={
   diff:{parts:[['fn',/^@@.*$/.source],['com',/^(?:---|\+\+\+|diff |index ).*$/.source],['str',/^\+.*$/.source],['tag',/^-.*$/.source]]},
   mermaid:{parts:[['com',/%%.*$/.source],['str',RX.dq],['kw',/^\s*(?:flowchart|graph|sequenceDiagram|classDiagram|stateDiagram(?:-v2)?|erDiagram|gantt|pie|mindmap|timeline|gitGraph|journey|section|title|subgraph|end|participant|actor|loop|alt|else|note)\b/.source],['op',/[-=.<>|:]{2,}/.source]]},
   plot:{parts:[['com',/#.*$/.source],['kw',/^\s*(?:x|y|title|xlabel|ylabel|points?|fit|slider)(?=\s*:)/.source],['num',RX.num],['fn',RX.fn],['op',RX.op]]},
+  mindmap:{parts:[]},
   plain:{parts:[]}
 };
 const RE={};

@@ -64,6 +64,11 @@ export const insertFiles = async (files) => {
   A.schedule(); A.refreshSoon();
 };
 
+export const add = async (blob, w, h) => { const id = `${A.nid()}.${EXT[blob.type]}`; size.set(blob, { w, h }); await store(id, blob); return id };
+export const place = async (id, alt) => {
+  const p = document.createElement('p'), i = document.createElement('img'); i.dataset.img = id; i.alt = alt; i.src = await urlOf(id); p.append(i);
+  A.manual(() => { A.insBlock(p); const n = p.nextElementSibling; if (n) A.caretTo(n, false) });
+};
 export const dataUrl = async (id) => { const x = await getImage(id); return x && new Promise((res) => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(x.blob) }) };
 export const zipFiles = async (ids) => { const out = []; for (const id of ids) { const x = await getImage(id); if (x) out.push({ name: 'images/' + id, data: new Uint8Array(await x.blob.arrayBuffer()) }) } return out };
 

@@ -15,7 +15,7 @@ const isApp = location.pathname.startsWith('/app')
 const APP_CONTROLS = [
   '#bar button', '#bar a', '#tb button', '#mtb button', '#exp button', '#ai button', '#tpl > button', '#cbar button', '#tbar button',
   '#find button', '#hist .hf button', '#set input[type=checkbox]', '#mods input', '#set select', '#keysBtn', '#keys a', '#kClose',
-  '#newBtn', '#backupBtn', '#importBtn', '#trashBtn', '#side .home', '.sl a',
+  '#pomoB', '#newBtn', '#backupBtn', '#importBtn', '#trashBtn', '#side .home', '.sl a',
 ]
 
 // Everything that can show a note's content, title, folder, headings or search terms.

@@ -18,7 +18,7 @@ const precache = async () => {
 
 // Keeps the files of modules the user has on, and drops the ones they turned off.
 const owner = (path, all) => all.find((k) => path.includes(`/mod-${k}.`))
-const syncModules = async ({ off, all }) => {
+const syncModules = async ({ off, all, vendor = [] }) => {
   const cache = await caches.open(CACHE)
   const queue = await refs(cache, '/app/')
   const seen = new Set(queue)
@@ -37,6 +37,7 @@ const syncModules = async ({ off, all }) => {
   if (!complete) return
   for (const req of await cache.keys()) {
     const path = new URL(req.url).pathname
+    if (vendor.some((v) => path.startsWith(`/vendor/${v}/`))) await cache.delete(req)
     if (path.startsWith('/_astro/') && !seen.has(path) && !path.includes('/analytics.')) await cache.delete(req)
   }
 }
@@ -52,7 +53,7 @@ self.addEventListener('install', (e) => {
 
 self.addEventListener('activate', (e) => {
   e.waitUntil((async () => {
-    for (const k of await caches.keys()) if (k !== CACHE) await caches.delete(k)
+    for (const k of await caches.keys()) if (k.startsWith('dfn-') && k !== CACHE) await caches.delete(k)
     await self.clients.claim()
   })())
 })

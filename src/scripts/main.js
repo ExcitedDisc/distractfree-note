@@ -22,9 +22,9 @@ const count=s=>(s.match(/\S+/g)||[]).length;
 const firstLine=s=>s.replace(/​/g,'').trim().split('\n')[0].trim().slice(0,60);
 const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const txtToHtml=s=>s.replace(/\r/g,'').split('\n').map(l=>`<p>${esc(l)||'<br>'}</p>`).join('');
-const ALIAS={js:'js',javascript:'js',ts:'js',typescript:'js',jsx:'js',tsx:'js',node:'js',py:'py',python:'py',python3:'py',java:'java',c:'c',cpp:'c','c++':'c',h:'c',hpp:'c',cc:'c',cs:'cs',csharp:'cs','c#':'cs',html:'html',xml:'html',svg:'html',htm:'html',vue:'html',css:'css',scss:'css',less:'css',json:'json',sql:'sql',mysql:'sql',postgres:'sql',sqlite:'sql',sh:'sh',bash:'sh',shell:'sh',zsh:'sh',console:'sh',terminal:'sh',text:'plain',txt:'plain',plain:'plain',diff:'diff',patch:'diff',mermaid:'mermaid',plot:'plot',graph:'plot'};
+const ALIAS={js:'js',javascript:'js',ts:'js',typescript:'js',jsx:'js',tsx:'js',node:'js',py:'py',python:'py',python3:'py',java:'java',c:'c',cpp:'c','c++':'c',h:'c',hpp:'c',cc:'c',cs:'cs',csharp:'cs','c#':'cs',html:'html',xml:'html',svg:'html',htm:'html',vue:'html',css:'css',scss:'css',less:'css',json:'json',sql:'sql',mysql:'sql',postgres:'sql',sqlite:'sql',sh:'sh',bash:'sh',shell:'sh',zsh:'sh',console:'sh',terminal:'sh',text:'plain',txt:'plain',plain:'plain',diff:'diff',patch:'diff',mermaid:'mermaid',mindmap:'mindmap',plot:'plot',graph:'plot'};
 const normLang=s=>ALIAS[(s||'').toLowerCase()]||'';
-const EXN={js:'javascript',py:'python',java:'java',c:'cpp',cs:'csharp',html:'html',css:'css',json:'json',sql:'sql',sh:'bash',plain:'text',diff:'diff',mermaid:'mermaid',plot:'plot'};
+const EXN={js:'javascript',py:'python',java:'java',c:'cpp',cs:'csharp',html:'html',css:'css',json:'json',sql:'sql',sh:'bash',plain:'text',diff:'diff',mermaid:'mermaid',mindmap:'mindmap',plot:'plot'};
 const okUrl=u=>/^(https?:|mailto:|#|\/)/i.test(u);
 const plain=h=>h.replace(/<[^>]+>/g,' ').replace(/&nbsp;/g,' ').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&');
 const plainBlocks=h=>plain(h.replace(/<\/(p|h\d|li|div|pre|blockquote|tr)>|<br\s*\/?>/gi,'\n'));
@@ -224,7 +224,7 @@ const need=async k=>{if(MX[k])return MX[k];const m=await MODS[k].load();if(!MX[k
 const call=(k,f,...a)=>need(k).then(m=>m[f](...a)).catch(e=>{console.error(e);toast(`${MODS[k].n} could not start`)});
 const modCommands=()=>MODK.filter(on).flatMap(k=>MX[k]?.commands?.()||(MODS[k].cmds||[]).map(([t,h,f])=>[t,h,()=>call(k,f)]));
 // Tells the service worker which module files to keep for offline use.
-const syncOffline=()=>{if(import.meta.env.PROD)navigator.serviceWorker?.ready.then(r=>r.active?.postMessage({type:'modules',off:MODK.filter(k=>!on(k)),all:MODK}))};
+const syncOffline=()=>{if(import.meta.env.PROD)navigator.serviceWorker?.ready.then(r=>r.active?.postMessage({type:'modules',off:MODK.filter(k=>!on(k)),all:MODK,vendor:MODK.filter(k=>!on(k)&&MODS[k].vendor).map(k=>MODS[k].vendor)}))};
 const applyMods=async()=>{
   document.querySelectorAll('[data-mod]').forEach(e=>e.hidden=!on(e.dataset.mod));
   $('modsN').textContent=MODK.filter(on).length;
@@ -775,7 +775,7 @@ const checkMenus=()=>{
 const clearBlock=b=>{selectNode(b,true);ex('delete');if(!b.isConnected)return;if(!b.firstChild||!b.textContent)b.innerHTML='<br>';caretTo(b,false)};
 
 // ---------- code blocks: highlighting + editor behaviour ----------
-const LANGS={js:{n:'JavaScript / TS',i:2,lc:'//'},py:{n:'Python',i:4,lc:'#'},java:{n:'Java',i:4,lc:'//'},c:{n:'C / C++',i:4,lc:'//'},cs:{n:'C#',i:4,lc:'//'},html:{n:'HTML / XML',i:2,lc:'<!--'},css:{n:'CSS',i:2,lc:'/*'},json:{n:'JSON',i:2,lc:''},sql:{n:'SQL',i:2,lc:'--'},sh:{n:'Bash / shell',i:2,lc:'#'},diff:{n:'Diff',i:2,lc:''},mermaid:{n:'Mermaid diagram',i:2,lc:'%%'},plot:{n:'Graph',i:2,lc:'#'},plain:{n:'Plain text',i:4,lc:''}};
+const LANGS={js:{n:'JavaScript / TS',i:2,lc:'//'},py:{n:'Python',i:4,lc:'#'},java:{n:'Java',i:4,lc:'//'},c:{n:'C / C++',i:4,lc:'//'},cs:{n:'C#',i:4,lc:'//'},html:{n:'HTML / XML',i:2,lc:'<!--'},css:{n:'CSS',i:2,lc:'/*'},json:{n:'JSON',i:2,lc:''},sql:{n:'SQL',i:2,lc:'--'},sh:{n:'Bash / shell',i:2,lc:'#'},diff:{n:'Diff',i:2,lc:''},mermaid:{n:'Mermaid diagram',i:2,lc:'%%'},mindmap:{n:'Mind map',i:2,lc:''},plot:{n:'Graph',i:2,lc:'#'},plain:{n:'Plain text',i:4,lc:''}};
 const detect=t=>MX.code&&on('code')?MX.code.detect(t):'plain';
 const ptext=pre=>{let s='';for(const n of pre.childNodes)s+=n.nodeType===3?n.data:n.nodeName==='BR'?'\n':n.textContent;return s};
 const codeText=pre=>ptext(pre).replace(/\u200b/g,'').replace(/\n$/,'');
@@ -1075,6 +1075,7 @@ const syncToc=()=>{
 };
 const callMenu=q=>openMenu([...Object.entries(CALL).map(([k,n])=>[n,q.dataset.callout===k?'✓':'',()=>{manual(()=>{q.dataset.callout=k});schedule()}]),['Plain quote','',()=>{manual(()=>{delete q.dataset.callout});schedule()}]],()=>q.getBoundingClientRect());
 const imgMenu=i=>openMenu([...[['Small',30],['Medium',60],['Full width',0]].map(([n,w])=>[n,+(i.dataset.w||0)===w?'✓':'',()=>{manual(()=>{if(w)i.dataset.w=w;else delete i.dataset.w});schedule()}]),
+  ...[['draw','Draw on picture','onImage'],['ocr','Read text in picture','fromImage']].filter(x=>MODS[x[0]]).map(([k,t,f])=>[t,on(k)?'':'turned off',()=>on(k)?call(k,f,i):offer(k,true)]),
   ['Description…','',async()=>{const v=await ask({title:'Image description',text:'Read aloud by screen readers and used in exports.',input:true,value:i.alt,ok:'Save'});if(v!==null&&i.isConnected){manual(()=>{i.alt=v.replace(/[[\]|]/g,' ').trim()});schedule()}}],
   ['Delete image','',()=>{manual(()=>{const p=i.parentNode;i.remove();if(p.tagName==='P'&&!p.childNodes.length){p.innerHTML='<br>'}caretTo(p)});schedule();refreshSoon();toast('Image deleted',{label:'Undo',fn:doUndo})}]],()=>{const r=i.getBoundingClientRect();return {left:r.left,top:r.top,bottom:Math.min(r.bottom,innerHeight/2)}});
 // toggles and callouts: Enter and Backspace
@@ -1265,8 +1266,9 @@ ed.addEventListener('click',e=>{
   const th=e.target.closest('[data-h]');if(th){const x=[...ed.children].filter(n=>/^H[1-3]$/.test(n.tagName))[+th.dataset.h];if(x)jumpTo(x);return}
   const tc=e.target.closest('td[data-t]');if(tc&&sel().isCollapsed){cellClick(tc);return}
   const li=e.target.closest('ul.task>li');
-  if(li&&e.target===li&&e.clientX-li.getBoundingClientRect().left<28){manual(()=>{li.dataset.checked=li.dataset.checked!=='true'});schedule();return}
-  const a=e.target.closest('a[href]');if(a&&(e.ctrlKey||e.metaKey))window.open(a.href,'_blank','noopener');
+  if(li&&e.target===li&&e.clientX-li.getBoundingClientRect().left<28){if(on('tasks')&&!MX.tasks)need('tasks').catch(()=>{});manual(()=>{li.dataset.checked=li.dataset.checked!=='true';if(on('tasks'))MX.tasks?.ticked(li)});schedule();return}
+  const a=e.target.closest('a[href]'),lk=a?.getAttribute('href').match(/^#(pdf|audio):(.+)$/);if(lk){e.preventDefault();on(lk[1])?call(lk[1],'openLink',lk[2]):offer(lk[1],true);return}
+  if(a&&(e.ctrlKey||e.metaKey))window.open(a.href,'_blank','noopener');
 });
 const MDRE=/(^|\n)\s*(#{1,6}\s|[-*+]\s|\d+[.)]\s|>\s?|```|\|.*\||<details)|\*\*[^*\n]+\*\*|(?:^|[^*\w])\*[^*\s](?:[^*\n]*[^*\s])?\*(?![*\w])|`[^`\n]+`|~~[^~\n]+~~|==[^=\n]+==|\[[^\]\n]+\]\([^)\s]+\)|\\[*_`#|]/;
 ed.addEventListener('paste',e=>{
@@ -1475,7 +1477,7 @@ const readZip=async buf=>{
   return out;
 };
 // what modules keep outside notes that is worth backing up
-const LSDATA=['wb-exams','wb-results','wb-conf','wb-schemes','wb-days','wb-keys','wb-tasks','wb-prompts','wb-words'],MISCDATA=['cards'];
+const LSDATA=['wb-exams','wb-results','wb-conf','wb-schemes','wb-days','wb-keys','wb-tasks','wb-prompts','wb-words'],MISCDATA=['cards','draws','pdfs','pdfmarks','audios'];
 const mergeData=async(text,made)=>{
   let o;try{o=JSON.parse(text)}catch{return}const swap=v=>{let s=JSON.stringify(v);for(const [a,p] of Object.entries(o.ids||{}))if(/^\w{6,}$/.test(a)&&made.has(p))s=s.split(a).join(made.get(p));return JSON.parse(s)};
   const mix=(a,b)=>Array.isArray(b)?[...new Map([...(Array.isArray(a)?a:[]),...b].map(x=>[JSON.stringify(x),x])).values()]:{...b,...a};
@@ -1495,6 +1497,7 @@ const buildBackup=async()=>{
   // schedules and results refer to notes by id, which changes on import, so the ids are listed with their files
   const ls=Object.fromEntries(LSDATA.map(k=>[k,getJ(k,null)]).filter(x=>x[1])),misc={};for(const k of MISCDATA){const v=await store.misc.get(k).catch(()=>null);if(v)misc[k]=v}
   if(Object.keys(ls).length||Object.keys(misc).length)files.push({name:'.data.json',text:JSON.stringify({ids:Object.fromEntries(idx.map(d=>[d.id,d.enc?'.encrypted/'+d.id+'.json':paths.get(d.id)+'.md'])),ls,misc})});
+  for(const [k,pre] of [['pdfs','pdf-'],['audios','audio-']])for(const x of misc[k]||[]){const f=await store.files.get(pre+x.id);if(f)files.push({name:'.files/'+pre+x.id,data:new Uint8Array(await f.arrayBuffer())})}
   // encrypted notes stay encrypted in the backup
   for(const d of idx.filter(d=>d.enc)){await store.settle();const x=(await need('vault')).exportNote(d.id);if(!x)throw new Error('No key details for an encrypted note');files.push({name:`.encrypted/${d.id}.json`,text:JSON.stringify({...x,name:d.name,folder:d.folder})})}
   T.forEach(t=>files.push(md(t.h,pathFor(t.n,'.templates'))));
@@ -1524,7 +1527,7 @@ const importFiles=async files=>{
         const all=await readZip(await f.arrayBuffer()),WS=(()=>{try{return JSON.parse(all.find(x=>x.name==='.workspaces.json')?.text||'{}')}catch{return {}}})(),made=new Map(),inWs=(x,had)=>{if(last!==had)made.set(x,last);if(typeof WS[x]==='string'&&last!==had){const w=WS[x].slice(0,40),L=getJ('wb-ws',[]);doc(last).ws=w;if(!L.includes(w))setJ('wb-ws',[...L,w])}},im=all.filter(x=>/(^|\/)images\/[^/]+\.(png|jpe?g|gif)$/i.test(x.name)),map=[];
         for(const x of im){const was=x.name.split('/').pop();try{const now=await (await need('images')).restore(was,x.data);if(now!==was)map.push([`(images/${was})`,`(images/${now})`])}catch{toast(`Couldn't read ${was}`)}}
         for(const x of all.filter(x=>/^\.encrypted\/[^/]+\.json$/.test(x.name))){try{const o=JSON.parse(x.text),h=await (await need('vault')).importNote(o);if(h===null)break;last=addDoc(h,String(o.name||''),normF(String(o.folder||'')));added.push(last);n++;inWs(x.name)}catch{toast('An encrypted note could not be opened');break}}
-        for(const x of all)if(!im.includes(x)&&!x.name.startsWith('.encrypted/')){const had=last;add(x.name,map.reduce((s,[a,b])=>s.split(a).join(b),x.text));inWs(x.name,had)}setJ('wb-index',idx);const data=all.find(x=>x.name==='.data.json');if(data)await mergeData(data.text,made)}
+        for(const x of all)if(!im.includes(x)&&!/^\.(encrypted|files)\//.test(x.name)){const had=last;add(x.name,map.reduce((s,[a,b])=>s.split(a).join(b),x.text));inWs(x.name,had)}setJ('wb-index',idx);const data=all.find(x=>x.name==='.data.json');if(data)await mergeData(data.text,made);for(const x of all){const n=x.name.match(/^\.files\/((?:pdf|audio)-\w+)$/);if(n)await store.files.put(n[1],new Blob([x.data]))}}
       else if(/\.(md|markdown|txt|text|csv|tsv)$/i.test(f.name)||f.type.startsWith('text/'))add(f.name,await f.text())}
     catch{toast(`Couldn't read ${f.name}`)}
   }
@@ -1537,7 +1540,7 @@ const fileIn=$('file');
 fileIn.onchange=()=>{importFiles([...fileIn.files]);fileIn.value=''};
 $('backupBtn').onclick=backupAll;$('importBtn').onclick=()=>fileIn.click();
 addEventListener('dragover',e=>{if(e.dataTransfer?.types.includes('Files'))e.preventDefault()});
-addEventListener('drop',e=>{if(e.dataTransfer?.files.length){e.preventDefault();const f=[...e.dataTransfer.files],docs=f.filter(x=>!x.type.startsWith('image/'));addImages(f);if(docs.length)importFiles(docs)}});
+addEventListener('drop',e=>{if(e.dataTransfer?.files.length){e.preventDefault();const f=[...e.dataTransfer.files],pdfs=f.filter(x=>/\.pdf$/i.test(x.name)),docs=f.filter(x=>!x.type.startsWith('image/')&&!pdfs.includes(x));addImages(f);if(pdfs.length){if(on('pdf'))call('pdf','addFiles',pdfs);else offer('pdf',true)}if(docs.length)importFiles(docs)}});
 const expo=a=>{
   closePops();saveNow();
   if(a==='md'){const md=toMd(ed,{file:true}),ids=imgIds(ed.innerHTML);
@@ -1635,7 +1638,7 @@ document.addEventListener('click',e=>{if(e.target.closest('a[href^="/"]')){saveN
 document.addEventListener('visibilitychange',()=>{if(document.hidden){saveNow();savePos()}});
 
 // ---------- init ----------
-const api={keep:()=>set('wb-d-'+cur,serialize()),get,plainBlocks,titleOf,linkKey,findNote,inTrash,addDoc,renderList:()=>renderList(),docs:()=>idx,nid,set,insBlock,restoreSel,$,esc,ask,manual,schedule,refreshSoon,refresh,colsOf,setCols,bodyRows,cellText,setCell,optsOf,caretTo,ed,S,MK,saveSet,doc,toMd,count,toast,copySync,keepSel,openPop,closePops,saveNow,store,on,need,setMod,view,load,titleUI,saveIndex:()=>setJ('wb-index',idx),buildBackup,backupAll,saveBlob,pickFiles:()=>fileIn.click(),hook,openPal,commandList,combo,renderMath,renderImages:r=>{if(on('images'))need('images').then(m=>m.hydrate(r),()=>{})},visible,folders,normF,delDoc:id=>delDoc(id),reload:()=>{dirty=false;loaded=false;load(cur)},codeText,mdToHtml,ex,langOf,output,closeOutput,makeZip,readZip,curTable,questions:()=>{analyze();return QS}};
+const api={keep:()=>set('wb-d-'+cur,serialize()),get,plainBlocks,titleOf,linkKey,findNote,inTrash,addDoc,renderList:()=>renderList(),docs:()=>idx,nid,set,insBlock,restoreSel,$,esc,ask,manual,schedule,refreshSoon,refresh,colsOf,setCols,bodyRows,cellText,setCell,optsOf,caretTo,ed,S,MK,saveSet,doc,toMd,count,toast,copySync,keepSel,openPop,closePops,saveNow,store,on,need,setMod,view,load,titleUI,saveIndex:()=>setJ('wb-index',idx),buildBackup,backupAll,saveBlob,pickFiles:()=>fileIn.click(),hook,openPal,commandList,combo,renderMath,renderImages:r=>{if(on('images'))need('images').then(m=>m.hydrate(r),()=>{})},visible,folders,normF,delDoc:id=>delDoc(id),reload:()=>{dirty=false;loaded=false;load(cur)},codeText,mdToHtml,ex,langOf,output,closeOutput,openMenu,findText:t=>{sel().removeAllRanges();openFind(false);$('fre').classList.remove('on');fq.value=t;search();if(F[fi])reveal(F[fi])},makeZip,readZip,curTable,questions:()=>{analyze();return QS}};
 ed.dataset.k=MK+'+P';
 if(!Array.isArray(idx)||!idx.length){
   const oldH=get('writebox-dark-html'),oldT=get('writebox-dark');

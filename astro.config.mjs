@@ -1,5 +1,6 @@
 import { defineConfig } from 'astro/config'
 import sitemap from '@astrojs/sitemap'
+import vendor from './vendor.mjs'
 import { PAGE_DATES } from './src/consts.js'
 
 export default defineConfig({
@@ -7,7 +8,7 @@ export default defineConfig({
   output: 'static',
   trailingSlash: 'always',
   build: { format: 'directory' },
-  integrations: [sitemap({
+  integrations: [vendor(), sitemap({
     filter: (page) => !/\/(app|404)\/?$/.test(new URL(page).pathname),
     serialize: (item) => ({ ...item, lastmod: PAGE_DATES[new URL(item.url).pathname] }),
   })],

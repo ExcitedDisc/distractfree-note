@@ -1,8 +1,8 @@
 // Optional features. eager modules load at start; the rest load the first time they are used.
 // off:true marks heavy modules, which stay off until the user turns them on.
-import { Code, Sigma, GraduationCap, Sparkles, FileText, Image, Link, Columns3, LockKeyhole, HardDrive, AppWindow, Quote, SearchCheck, Waypoints, Layers, GitCompare, Keyboard, GalleryVerticalEnd, CalendarClock, FileStack, ChartSpline, Calculator, FlaskConical, Workflow, Play, Database, Braces, SquareTerminal } from 'lucide';
+import { Code, Sigma, GraduationCap, Sparkles, FileText, Image, Link, Columns3, LockKeyhole, HardDrive, AppWindow, Quote, SearchCheck, Waypoints, Layers, GitCompare, Keyboard, GalleryVerticalEnd, CalendarClock, FileStack, ChartSpline, Calculator, FlaskConical, Workflow, Play, Database, Braces, SquareTerminal, PenTool, FileSearch, ScanText, Mic, Network, Timer, ListTodo, PenLine, StickyNote } from 'lucide';
 
-export const CATS={store:'Storage and privacy',write:'Writing and notes',study:'Study',stem:'Maths and science',dev:'Programming',media:'Media',io:'Import and export',ai:'AI'};
+export const CATS={store:'Storage and privacy',write:'Writing and notes',plan:'Planning',study:'Study',stem:'Maths and science',dev:'Programming',media:'Media',io:'Import and export',ai:'AI'};
 export const MODS={
   backup:{cat:'store',i:HardDrive,n:'Storage and backups',d:'Automatic backups to a folder, encrypted backups and space used',kb:3,eager:true,load:()=>import('./backup.js')},
   vault:{cat:'store',i:LockKeyhole,n:'Encrypted notes',d:'Lock chosen notes with a password. Locks itself when you’re away',kb:3,cmds:[['Encrypt or decrypt this note','password','toggle']],load:()=>import('./vault.js')},
@@ -16,6 +16,10 @@ export const MODS={
   graph:{cat:'write',i:Waypoints,n:'Knowledge graph',d:'A map of how your notes link together',kb:430,off:true,cmds:[['Knowledge graph','','openGraph']],load:()=>import('./graph.js')},
   board:{cat:'write',i:Columns3,n:'Board view',d:'Shows a table as cards you can drag between columns',kb:2,load:()=>import('./board.js')},
   exam:{cat:'study',i:GraduationCap,n:'Exam practice',d:'Word-count badges, self-test and question templates',kb:1,eager:true,load:()=>import('./exam.js')},
+  writing:{cat:'write',i:PenLine,n:'Writing goals and checks',d:'Daily goals, readability, common words and offline style checks',kb:7,eager:true,cmds:[['Check my writing','readability, style','review'],['Writing progress','daily goal','progress']],load:()=>import('./writing.js')},
+  scratch:{cat:'write',i:StickyNote,n:'Scratchpad',d:'Catch a thought without leaving your note',kb:2,cmds:[['Scratchpad','quick capture','openPad']],load:()=>import('./scratch.js')},
+  tasks:{cat:'plan',i:ListTodo,n:'Tasks and calendar',d:'Checklist items from every note, with dates and repeats',kb:8,cmds:[['Tasks','from every note','openTasks'],['Calendar','','calendar']],load:()=>import('./tasks.js')},
+  pomodoro:{cat:'plan',i:Timer,n:'Focus timer',d:'Pomodoro sessions with breaks',kb:4,cmds:[['Focus timer','pomodoro','openTimer'],['Start or pause focus timer','','toggle']],load:()=>import('./pomodoro.js')},
   cards:{cat:'study',i:GalleryVerticalEnd,n:'Flashcards',d:'Spaced repetition (FSRS) from “front :: back” lines and exam questions',kb:25,cmds:[['Flashcards','review and practise','home']],slash:[['Flashcard','front :: back','insert']],load:()=>import('./cards.js')},
   revise:{cat:'study',i:CalendarClock,n:'Revision planner',d:'Exam countdowns, timed papers, marking, confidence and timetables',kb:12,eager:true,cmds:[['Revision planner','exams, confidence, progress','home'],['Timed exam','','timed'],['Mark my answers','with a mark scheme','mark'],['Make a revision timetable','','plan']],load:()=>import('./revise.js')},
   anki:{cat:'study',i:FileStack,n:'Anki import and export',d:'Opens and saves .apkg flashcard decks',kb:750,off:true,cmds:[['Import an Anki deck','.apkg, .txt','importDeck'],['Export this note to Anki','.apkg','exportDeck']],load:()=>import('./anki.js')},
@@ -30,6 +34,11 @@ export const MODS={
   format:{cat:'dev',i:Braces,n:'Tidy code',d:'Formats JavaScript, CSS, HTML and JSON, and checks JSON',kb:1200,off:true,code:['Tidy','tidy',['js','json','css','html']],load:()=>import('./format.js')},
   diagrams:{cat:'dev',i:Workflow,n:'Diagrams',d:'Mermaid flowcharts, sequence diagrams, mind maps and Gantt charts',kb:1500,off:true,fence:['mermaid'],cmds:[['Insert a diagram','Mermaid','insert'],['Insert a Gantt chart','','gantt']],slash:[['Diagram','Mermaid','insert']],load:()=>import('./diagrams.js')},
   images:{cat:'media',i:Image,n:'Images',d:'Paste or drop pictures into notes',kb:2,load:()=>import('./images.js')},
+  mind:{cat:'media',i:Network,n:'Mind maps',d:'Draws an indented list as a mind map you can edit',kb:5,fence:['mindmap'],cmds:[['Insert a mind map','','insert']],slash:[['Mind map','','insert']],load:()=>import('./mind.js')},
+  audio:{cat:'media',i:Mic,n:'Voice recordings',d:'Record audio into a note. Asks for your microphone',kb:4,off:true,cmds:[['Record audio','start or stop','record'],['Recordings','','library']],slash:[['Recording','microphone','record']],load:()=>import('./audio.js')},
+  draw:{cat:'media',i:PenTool,n:'Drawing',d:'Whiteboard, circuit symbols and drawing on pictures',kb:14,off:true,cmds:[['New drawing','whiteboard, circuits','start']],slash:[['Drawing','whiteboard','start']],load:()=>import('./draw.js')},
+  pdf:{cat:'media',i:FileSearch,n:'PDF reader',d:'Read, highlight and quote PDFs beside your notes',kb:2600,off:true,vendor:'pdfjs',cmds:[['PDFs','open, highlight','library']],slash:[['PDF','link or quote','library']],load:()=>import('./pdf.js')},
+  ocr:{cat:'media',i:ScanText,n:'Text from pictures',d:'Reads English text in images, on your device',kb:7000,off:true,vendor:'ocr',cmds:[['Read text in the last picture','OCR','pick']],load:()=>import('./ocr.js')},
   docx:{cat:'io',i:FileText,n:'Word export',d:'Save notes as .docx',kb:4,load:()=>import('./docx.js')},
   ai:{cat:'ai',i:Sparkles,n:'Send to AI',d:'Claude, ChatGPT, Gemini and Perplexity',kb:2,eager:true,load:()=>import('./ai.js')}
 };
