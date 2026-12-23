@@ -180,6 +180,12 @@ dialog::backdrop{background:#0009}
 #pl{max-height:52vh;overflow-y:auto;margin-top:8px}
 #pl span{overflow:hidden;text-overflow:ellipsis}
 #pl p{padding:8px 14px}
+[hidden]{display:none!important}
+#mods{width:min(520px,94vw);max-height:88vh;padding:22px;overflow-y:auto}
+#mods b.t{display:block;font-size:17px;color:var(--strong);margin:6px 0}#mods p{margin:0 0 10px;font-size:13px}
+#mods label{display:flex;gap:12px;padding:9px 10px;border-radius:14px;cursor:pointer}#mods label:hover{background:var(--qBg)}
+#mods label b{display:block;font-size:14px;color:var(--strong)}#mods small{color:var(--muted);font-size:12.5px}
+#mods input{width:18px;height:18px;margin-top:2px;flex:none;accent-color:var(--acc)}
 #keys{width:min(620px,94vw);padding:22px}
 #keys b.t{display:block;font-size:17px;color:var(--strong);margin-bottom:12px}
 #kl{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;font-size:14px;max-height:65vh;overflow-y:auto}

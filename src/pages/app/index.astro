@@ -30,10 +30,10 @@ import Seo from '../../components/Seo.astro';
 <button class="ib" id="palBtn" data-i="cmd" title="Commands (Ctrl+P)"></button>
 <button class="ib" id="findBtn" data-i="find" title="Find & replace (Ctrl+F)"></button>
 <button class="ib" id="olBtn" data-i="outline" title="Outline"></button>
-<button class="ib" id="quizBtn" data-i="eye" title="Self-test: hide answers"></button>
+<button class="ib" id="quizBtn" data-mod="exam" data-i="eye" title="Self-test: hide answers"></button>
 <button class="ib hm" id="focusBtn" data-i="focus" title="Focus mode (Ctrl+Shift+F)"></button>
 <button class="ib hm" id="histBtn" data-i="hist" title="Version history"></button>
-<button class="ib" id="aiBtn" data-i="ai" title="Send to Claude, ChatGPT, Gemini…"></button>
+<button class="ib" id="aiBtn" data-i="ai" data-mod="ai" title="Send to Claude, ChatGPT, Gemini…"></button>
 <button class="ib" id="expBtn" data-i="exp" title="Export"></button>
 <a class="ib" id="helpBtn" href="/guides/" data-i="help" title="Guides and help" aria-label="Guides and help"></a>
 <button class="ib" id="setBtn" data-i="set" title="Settings"></button>
@@ -69,7 +69,7 @@ import Seo from '../../components/Seo.astro';
 <button data-c="mark" data-i="mark" title="Highlight"></button>
 <button data-c="code" data-i="code" title="Inline code"></button>
 <button data-c="link" data-i="link" title="Link (Ctrl+K)"></button>
-<button data-c="math" data-i="sigma" title="Maths (LaTeX)"></button>
+<button data-mod="maths" data-c="math" data-i="sigma" title="Maths (LaTeX)"></button>
 <i class="sep"></i>
 <button data-c="insertUnorderedList" data-i="ul" title="Bullet list"></button>
 <button data-c="insertOrderedList" data-i="ol" title="Numbered list"></button>
@@ -98,7 +98,7 @@ import Seo from '../../components/Seo.astro';
 <div id="tbar"><button data-t="row+">+ Row</button><button data-t="col+">+ Column</button><button data-t="row-">− Row</button><button data-t="col-">− Column</button><button data-t="del" class="dg">Delete table</button></div>
 <div class="pop menu" id="tpl">
 <button data-t="blank">Blank note</button>
-<button data-t="exam">Exam practice <small>Q + marks</small></button>
+<button data-mod="exam" data-t="exam">Exam practice <small>Q + marks</small></button>
 <button data-t="rev">Revision notes <small>terms, equations</small></button>
 <button data-t="prac">Practical write-up <small>method, risks</small></button>
 </div>
@@ -106,7 +106,7 @@ import Seo from '../../components/Seo.astro';
 <button data-a="md">Save as Markdown <small>.md</small></button>
 <button data-a="txt">Save as plain text <small>.txt</small></button>
 <button data-a="html">Save as web page <small>.html</small></button>
-<button data-a="docx">Save as Word <small>.docx</small></button>
+<button data-mod="docx" data-a="docx">Save as Word <small>.docx</small></button>
 <button data-a="copy">Copy as Markdown</button>
 <button data-a="rich">Copy with formatting <small>Docs, Notion</small></button>
 <button data-a="share" id="shareBtn" hidden>Share…</button>
@@ -143,12 +143,13 @@ import Seo from '../../components/Seo.astro';
 <label class="row"><input type="checkbox" id="sSmart"> Smart punctuation <span class="muted">“ ” – — → …</span></label>
 <label class="row"><input type="checkbox" id="sAuto"> Auto-format Markdown as you type</label>
 <label class="row"><input type="checkbox" id="sSound"> Typing sound</label>
-<label class="row" id="anRow"><input type="checkbox" id="sAnalytics"> Share anonymous usage analytics <span class="muted">never your notes</span></label>
+<button class="pill" id="modsBtn" style="width:100%;margin-top:6px">Modules and analytics</button>
 <button class="pill" id="keysBtn" style="width:100%;margin-top:6px">Keyboard shortcuts</button>
 </div>
 <dialog id="dlg"><form id="dlgF"><b id="dT"></b><p id="dX"></p><input id="dI" autocomplete="off" list="dL"><datalist id="dL"></datalist><div class="df"><button type="button" class="pill" id="dC">Cancel</button><button class="pill pri" id="dO">OK</button></div></form></dialog>
 <dialog id="pal"><input id="pq" autocomplete="off" aria-label="Command palette"><div id="pl"></div></dialog>
 <dialog id="keys"><b class="t">Keyboard shortcuts</b><div id="kl"></div><div class="df" style="margin-top:16px"><a class="pill" href="/guides/markdown-shortcuts/">Full guide</a><button class="pill pri" id="kClose">Done</button></div></dialog>
+<dialog id="mods"><b class="t">Modules</b><p class="muted">Untick what you don’t use. Unticked modules aren’t downloaded or kept for offline use, and your notes don’t change.</p><div id="modL"></div><b class="t">Analytics</b><div id="modA"></div><p class="muted">Changes to analytics finish when you reload.</p><div class="df"><button class="pill pri" id="mClose">Done</button></div></dialog>
 <dialog id="hist">
 <div class="hh"><b>Version history</b><span class="muted">A snapshot every 3 minutes while you write, plus before restores and switches. Last 40 kept.</span><button class="ib" id="hClose" data-i="x" title="Close"></button></div>
 <div class="hb"><div id="hList"></div><div id="hPrev"></div></div>

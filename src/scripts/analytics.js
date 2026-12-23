@@ -7,13 +7,14 @@
 // Amplitude ingestion key — public by design; move to an env var when you set up environments.
 const AMPLITUDE_API_KEY = '41bde7e60fa72201652ccdfe7ee7f93b'
 const OPT_OUT_KEY = 'dfn-analytics'
+const REPLAY_OFF_KEY = 'dfn-replay'
 
 const isApp = location.pathname.startsWith('/app')
 
 // Controls in the editor whose clicks are useful and contain no user content.
 const APP_CONTROLS = [
   '#bar button', '#bar a', '#tb button', '#mtb button', '#exp button', '#ai button', '#tpl button', '#cbar button', '#tbar button',
-  '#find button', '#hist .hf button', '#set input[type=checkbox]', '#set select', '#keysBtn', '#keys a', '#kClose',
+  '#find button', '#hist .hf button', '#set input[type=checkbox]', '#mods input', '#set select', '#keysBtn', '#keys a', '#kClose',
   '#newBtn', '#backupBtn', '#importBtn', '#side .home', '.sl a',
 ]
 
@@ -35,49 +36,60 @@ const privacyPlugin = (name) => ({
   },
 })
 
-const storedOff = () => {
-  try { return localStorage.getItem(OPT_OUT_KEY) === 'off' } catch { return false }
+const isOff = (key) => {
+  try { return localStorage.getItem(key) === 'off' } catch { return false }
+}
+const store = (key, on) => {
+  try { on ? localStorage.removeItem(key) : localStorage.setItem(key, 'off') } catch {}
 }
 const browserOptOut = () => navigator.globalPrivacyControl === true || navigator.doNotTrack === '1'
 
 export const analyticsBlockedByBrowser = browserOptOut()
-export const analyticsEnabled = () => !storedOff() && !analyticsBlockedByBrowser
+export const analyticsEnabled = () => !isOff(OPT_OUT_KEY) && !analyticsBlockedByBrowser
+export const replayEnabled = () => !isOff(REPLAY_OFF_KEY)
 
 let client = null
 let loading = null
 
 const start = () =>
-  (loading ??= import('@amplitude/unified').then((amplitude) => {
+  (loading ??= import('@amplitude/unified').then((sdk) => {
     if (window.__dfnAmplitude) return window.__dfnAmplitude
+    // The shared client has no analytics-only init(), so recording off uses its own instance.
+    const replay = replayEnabled(), amplitude = replay ? sdk : sdk.createInstance()
     window.__dfnAmplitude = amplitude
     client = amplitude
     amplitude.add(privacyPlugin('dfn-privacy'))
-    const ready = amplitude.initAll(AMPLITUDE_API_KEY, {
-      serverZone: 'EU',
-      analytics: {
-        autocapture: {
-          attribution: true,
-          pageViews: true,
-          sessions: true,
-          webVitals: true,
-          pageUrlEnrichment: !isApp,
-          formInteractions: false,
-          fileDownloads: false,
-          networkTracking: false,
-          frustrationInteractions: !isApp,
-          elementInteractions: isApp
-            ? { cssSelectorAllowlist: APP_CONTROLS, viewportContentUpdated: { enabled: false } }
-            : true,
-        },
-        trackingOptions: { ipAddress: false },
+    const analytics = {
+      autocapture: {
+        attribution: true,
+        pageViews: true,
+        sessions: true,
+        webVitals: true,
+        pageUrlEnrichment: !isApp,
+        formInteractions: false,
+        fileDownloads: false,
+        networkTracking: false,
+        frustrationInteractions: !isApp,
+        elementInteractions: isApp
+          ? { cssSelectorAllowlist: APP_CONTROLS, viewportContentUpdated: { enabled: false } }
+          : true,
       },
-      sessionReplay: {
-        sampleRate: 1,
-        privacyConfig: isApp
-          ? { defaultMaskLevel: 'conservative', blockSelector: PRIVATE_SELECTORS }
-          : { defaultMaskLevel: 'medium' },
-      },
-    })
+      trackingOptions: { ipAddress: false },
+    }
+    // Without recording, only the analytics SDK starts and the recorder is never downloaded.
+    const ready = replay
+      ? amplitude.initAll(AMPLITUDE_API_KEY, {
+          serverZone: 'EU',
+          analytics,
+          sessionReplay: {
+            sampleRate: 1,
+            privacyConfig: isApp
+              ? { defaultMaskLevel: 'conservative', blockSelector: PRIVATE_SELECTORS }
+              : { defaultMaskLevel: 'medium' },
+          },
+        })
+      : // Options must be the third argument: as the second, this SDK drops them (US servers, form tracking on).
+        amplitude.init(AMPLITUDE_API_KEY, undefined, { ...analytics, serverZone: 'EU' }).promise
     // Runs after Amplitude's own enrichment plugins, so nothing they add can carry a note title.
     ready.then(() => amplitude.add(privacyPlugin('dfn-privacy-final')))
     if (isApp) amplitude.track('Opened Editor', { prompt_version: 'BA400.4' }) // helps improve this setup flow — safe to remove once you've verified the event lands
@@ -85,9 +97,15 @@ const start = () =>
   }))
 
 export const setAnalyticsEnabled = (on) => {
-  try { on ? localStorage.removeItem(OPT_OUT_KEY) : localStorage.setItem(OPT_OUT_KEY, 'off') } catch {}
+  store(OPT_OUT_KEY, on)
   if (!on) client?.setOptOut(true)
   else if (!analyticsBlockedByBrowser) client ? client.setOptOut(false) : start()
+}
+
+// Turning recording off stops it now; turning it on takes effect on the next page load.
+export const setReplayEnabled = (on) => {
+  store(REPLAY_OFF_KEY, on)
+  if (!on) client?.remove?.('@amplitude/plugin-session-replay-browser')
 }
 
 // Load the SDK after the page has rendered: on the first interaction, or 4 s after load, whichever comes first.
