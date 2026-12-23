@@ -1,4 +1,4 @@
-const CACHE = 'dfn-v6'
+const CACHE = 'dfn-v7'
 const SHELL = ['/app/', '/manifest.webmanifest', '/favicon.svg', '/icon-192.png', '/icon-512.png']
 
 // Build files have hashed names, so find them by reading the editor page, then the files it loads.
@@ -27,6 +27,8 @@ const syncModules = async ({ off, all, vendor = [] }) => {
     const path = queue.shift()
     if (off.includes(owner(path, all))) { seen.delete(path); continue }
     if (path.includes('/analytics.')) continue
+    // Saved the first time they are used instead.
+    if (/-(cyrillic|cyrillic-ext|vietnamese)-.*\.woff2$/.test(path)) continue
     try {
       if (!(await cache.match(path, { ignoreVary: true }))) await cache.add(path)
     } catch { complete = false; continue }

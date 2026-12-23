@@ -14,7 +14,7 @@ const features = [
   ['Table', 'Tables and boards', 'Paste from Excel or Google Sheets, sort columns, add checkboxes, dates and select options, or view a table as a board.'],
   ['Link', 'Linked, organised notes', 'Type [[ to link notes, add #tags, nest folders and start from your own templates or a daily note.'],
   ['Sparkles', 'Send to AI in one click', 'Open a note in Claude, ChatGPT, Gemini or Perplexity with a ready-made prompt. Nothing is sent until you click.'],
-  ['ToggleRight', 'Load only what you use', 'Switch more than 40 modules on or off, or start from a preset, from maths and PDFs to drawing and voice notes. Modules that are off aren’t downloaded, and heavy ones start off.'],
+  ['ToggleRight', 'Load only what you use', 'Switch more than 40 modules on or off, or start from a preset, from maths and PDFs to drawing and voice notes. Heavy ones start off, and are only downloaded once you turn them on.'],
   ['Palette', 'Calm themes', 'Dark, light and paper themes, with a choice of writing fonts. Focus mode hides the interface and dims every other paragraph.'],
   ['History', 'History and backups', 'Automatic version history, undo for everything, one-click .zip backups, automatic backups to a folder in Chrome and Edge, optional folder or WebDAV sync, and password-encrypted notes.'],
   ['ShieldCheck', 'Private by design', 'No account and no upload. Your notes are stored in your own browser and stay there unless you export or send them.'],
@@ -216,7 +216,7 @@ const jsonld = [
   <section aria-labelledby="mods">
     <div class="wrap">
       <h2 id="mods">Simple until you need more</h2>
-      <p class="lead">There are {modules.length} optional modules. Turn on the ones you use, or start from a preset for students, developers, writers or researchers. The rest are never downloaded.</p>
+      <p class="lead">There are {modules.length} optional modules. Turn on the ones you use, or start from a preset for students, developers, writers or researchers. Large ones are only downloaded once you turn them on.</p>
       <ul class="mods">
         {modules.map((m) => <li><Icon name={m.icon} size={18} />{m.name}</li>)}
       </ul>
