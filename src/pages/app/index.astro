@@ -13,6 +13,7 @@ import Seo from '../../components/Seo.astro';
 <aside id="side">
 <div class="sh"><a class="home" href="/?home" title="Distractfree Note home page"><img src="/favicon.svg" alt="" width="24" height="24"><b>Notes</b></a><button class="ib" id="newBtn" data-i="plus" title="New note"></button></div>
 <input id="q" type="search" placeholder="Search notes" aria-label="Search notes">
+<select id="ws" data-mod="spaces" aria-label="Workspace" hidden></select>
 <div id="tags" data-mod="links"></div>
 <div id="docs"></div>
 <div class="sf"><button class="pill" id="backupBtn" title="Download every note as .md files in a .zip">Back up all</button><button class="pill" id="importBtn" title="Import a backup .zip or .md / .txt files">Import</button><button class="ib sm" id="trashBtn" data-i="trash" title="Trash"></button></div>
@@ -46,6 +47,7 @@ import Seo from '../../components/Seo.astro';
 <input id="fq" type="text" placeholder="Find" aria-label="Find">
 <span id="fcount"></span>
 <button class="pill" id="fcase" title="Match case">Aa</button>
+<button class="pill" id="fre" title="Use a regular expression">.*</button>
 <button class="ib sm" id="fprev" data-i="up" title="Previous (Shift+Enter)"></button>
 <button class="ib sm" id="fnext" data-i="down" title="Next (Enter)"></button>
 <input id="fr" type="text" placeholder="Replace with" aria-label="Replace with">
@@ -54,8 +56,10 @@ import Seo from '../../components/Seo.astro';
 <button class="ib sm" id="fclose" data-i="x" title="Close (Esc)"></button>
 </div>
 
+<nav id="tabs" role="tablist" aria-label="Open notes" hidden></nav>
 <div id="body">
-<div id="wrap"><div id="ed" contenteditable="true" spellcheck="true"></div><div id="lock"><p><b>This note is encrypted</b></p><p class="muted">Enter your password to read it.</p><button class="pill pri" id="lockB">Unlock</button></div></div>
+<div id="wrap"><div id="ed" contenteditable="true" spellcheck="true"></div><div id="lock"><p><b>This note is encrypted</b></p><p class="muted">Enter your password to read it.</p><button class="pill pri" id="lockB">Unlock</button></div><ol id="fns" hidden></ol></div>
+<aside id="split" aria-label="Second note" hidden></aside>
 <nav id="outline"></nav>
 </div>
 </main>
@@ -146,6 +150,8 @@ import Seo from '../../components/Seo.astro';
 <label class="row"><input type="checkbox" id="sSpell"> Spellcheck</label>
 <label class="row"><input type="checkbox" id="sSmart"> Smart punctuation <span class="muted">“ ” – — → …</span></label>
 <label class="row"><input type="checkbox" id="sAuto"> Auto-format Markdown as you type</label>
+<label class="row"><input type="checkbox" id="sType"> Typewriter scrolling</label>
+<label class="row"><input type="checkbox" id="sSent"> Focus mode: one sentence at a time</label>
 <label class="row"><input type="checkbox" id="sSound"> Typing sound</label>
 <button class="pill" id="modsBtn" style="width:100%;margin-top:6px">Modules and analytics</button>
 <button class="pill" id="storeBtn" style="width:100%;margin-top:6px">Storage and backups</button>
@@ -160,7 +166,7 @@ import Seo from '../../components/Seo.astro';
 <dialog id="hist">
 <div class="hh"><b>Version history</b><span class="muted">A snapshot every 3 minutes while you write, plus before restores and switches. Last 40 kept.</span><button class="ib" id="hClose" data-i="x" title="Close"></button></div>
 <div class="hb"><div id="hList"></div><div id="hPrev"></div></div>
-<div class="hf"><button class="pill" id="hCancel">Cancel</button><button class="pill pri" id="hRestore">Restore this version</button></div>
+<div class="hf"><label data-mod="compare"><input type="checkbox" id="hDiff"> Show changes since this version</label><button class="pill" id="hCancel">Cancel</button><button class="pill pri" id="hRestore">Restore this version</button></div>
 </dialog>
 <button id="grip" data-i="grip" title="Drag to move, click for options" tabindex="-1"></button><div id="dropl"></div>
 <input id="imgFile" type="file" accept="image/*" multiple hidden>
