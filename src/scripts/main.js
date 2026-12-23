@@ -1,15 +1,17 @@
 import { analyticsEnabled, analyticsBlockedByBrowser, setAnalyticsEnabled, replayEnabled, setReplayEnabled } from './analytics.js';
-import { PanelLeft, Search, TableOfContents, Focus, History, SlidersHorizontal, Download, Plus, X, ChevronUp, ChevronDown, Highlighter, Code, Link, List, ListOrdered, ListChecks, TextQuote, Trash2, Pin, Command, Eye, Undo2, Redo2, KeyboardOff, CircleHelp, Heading1, Heading2, Heading3, Heading, Bold, Italic, Strikethrough, Sigma, Omega, SquareSlash, Moon, Sun, BookOpen, Sparkles, GripVertical } from 'lucide';
+import { PanelLeft, Search, TableOfContents, Focus, History, SlidersHorizontal, Download, Plus, X, ChevronUp, ChevronDown, Highlighter, Code, Link, List, ListOrdered, ListChecks, TextQuote, Trash2, Pin, Command, Eye, Undo2, Redo2, KeyboardOff, CircleHelp, Heading1, Heading2, Heading3, Heading, Bold, Italic, Strikethrough, Sigma, Omega, SquareSlash, Moon, Sun, BookOpen, Sparkles, GripVertical, ChevronRight } from 'lucide';
 const $=i=>document.getElementById(i),ed=$('ed'),wrap=$('wrap'),tb=$('tb'),root=document.documentElement,B=document.body;
 const MAC=/Mac|iP(hone|ad)/.test(navigator.platform),MK=MAC?'⌘':'Ctrl';
 const toastEl=$('toast'),tmsg=$('tmsg'),tact=$('tact');let tt;
 const hideToast=()=>toastEl.classList.remove('on');
 const toast=(m,act)=>{tmsg.textContent=m;tact.hidden=!act;if(act){tact.textContent=act.label;tact.onclick=()=>{hideToast();act.fn()}}toastEl.classList.add('on');clearTimeout(tt);tt=setTimeout(hideToast,act?7000:2600)};
 const get=(k,d=null)=>{try{const v=localStorage.getItem(k);return v===null?d:v}catch{return d}};
-const set=(k,v)=>{try{localStorage.setItem(k,v);return true}catch{toast('Browser storage is full: back up, then delete some notes');return false}};
+// when storage is full, the oldest note in the trash makes room first
+const dropOldest=()=>{const T=getJ('wb-trash',[]);if(!T.length)return false;const x=T.shift();del('wb-d-'+x.d.id);del('wb-h-'+x.d.id);try{localStorage.setItem('wb-trash',JSON.stringify(T))}catch{}return true};
+const set=(k,v,room=true)=>{for(;;){try{localStorage.setItem(k,v);return true}catch{if(room&&dropOldest())continue;toast('Browser storage is full: back up, then delete some notes');return false}}};
 const del=k=>{try{localStorage.removeItem(k)}catch{}};
 const getJ=(k,d)=>{try{return JSON.parse(get(k))??d}catch{return d}};
-const setJ=(k,v)=>set(k,JSON.stringify(v));
+const setJ=(k,v,room)=>set(k,JSON.stringify(v),room);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ex=(c,v=null)=>document.execCommand(c,false,v);
 const count=s=>(s.match(/\S+/g)||[]).length;
@@ -23,7 +25,7 @@ const okUrl=u=>/^(https?:|mailto:|#|\/)/i.test(u);
 const plain=h=>h.replace(/<[^>]+>/g,' ').replace(/&nbsp;/g,' ').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&');
 const plainBlocks=h=>plain(h.replace(/<\/(p|h\d|li|div|pre|blockquote|tr)>|<br\s*\/?>/gi,'\n'));
 
-const I={menu:PanelLeft,find:Search,outline:TableOfContents,focus:Focus,hist:History,set:SlidersHorizontal,exp:Download,plus:Plus,x:X,up:ChevronUp,down:ChevronDown,mark:Highlighter,code:Code,link:Link,ul:List,ol:ListOrdered,task:ListChecks,quote:TextQuote,trash:Trash2,pin:Pin,cmd:Command,eye:Eye,undo:Undo2,redo:Redo2,kbd:KeyboardOff,help:CircleHelp,h1:Heading1,h2:Heading2,h3:Heading3,heading:Heading,bold:Bold,italic:Italic,strike:Strikethrough,sigma:Sigma,omega:Omega,slash:SquareSlash,dark:Moon,light:Sun,paper:BookOpen,ai:Sparkles,grip:GripVertical};
+const I={menu:PanelLeft,find:Search,outline:TableOfContents,focus:Focus,hist:History,set:SlidersHorizontal,exp:Download,plus:Plus,x:X,up:ChevronUp,down:ChevronDown,mark:Highlighter,code:Code,link:Link,ul:List,ol:ListOrdered,task:ListChecks,quote:TextQuote,trash:Trash2,pin:Pin,cmd:Command,eye:Eye,undo:Undo2,redo:Redo2,kbd:KeyboardOff,help:CircleHelp,h1:Heading1,h2:Heading2,h3:Heading3,heading:Heading,bold:Bold,italic:Italic,strike:Strikethrough,sigma:Sigma,omega:Omega,slash:SquareSlash,dark:Moon,light:Sun,paper:BookOpen,ai:Sparkles,grip:GripVertical,chev:ChevronRight};
 const svg=n=>`<svg class="lc" viewBox="0 0 24 24" aria-hidden="true">${(n||[]).map(([t,a])=>`<${t} ${Object.entries(a).map(([k,v])=>`${k}="${v}"`).join(' ')}/>`).join('')}</svg>`;
 document.querySelectorAll('[data-i]').forEach(b=>{if(I[b.dataset.i])b.innerHTML=svg(I[b.dataset.i])});
 
@@ -34,6 +36,7 @@ const inl=s=>{
   s=esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/__(.+?)__/g,'<b>$1</b>').replace(/~~(.+?)~~/g,'<strike>$1</strike>').replace(/==(.+?)==/g,'<mark>$1</mark>')
     .replace(/(^|[^*\w])\*([^*\s][^*]*?)\*/g,'$1<i>$2</i>').replace(/(^|\W)_([^_\s][^_]*?)_(?=\W|$)/g,'$1<i>$2</i>')
     .replace(/!\[([^\]|]*)(?:\|(\d+))?\]\(images\/([\w-]+\.(?:png|jpg|gif))\)/g,(m,t,w,id)=>`<img data-img="${id}" alt="${t}"${w?` data-w="${w}"`:''}>`).replace(/!(?=\[[^\]]+\]\()/g,'')
+    .replace(/\[\[([^\[\]|\n]+)\]\]/g,(m,t)=>`<a class="nl" contenteditable="false">${t.trim()}</a>`)
     .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g,(m,t,u)=>okUrl(u)?`<a href="${u}">${t}</a>`:m);
   return s.replace(/\u0001(\d+)\u0001/g,(m,i)=>T[i]);
 };
@@ -82,7 +85,7 @@ const mdToHtml=src=>{
 
 // ---------- Markdown out ----------
 // file: also keep what Markdown can't express (column types), as an HTML comment
-const toMd=(rootEl,{file=false}={})=>{
+const toMd=(rootEl,{file=false,names}={})=>{
   const il=n=>[...n.childNodes].map(c=>{
     if(c.nodeType===3)return c.textContent.replace(/ /g,' ').replace(/​/g,'');
     if(c.nodeType!==1)return '';
@@ -96,6 +99,7 @@ const toMd=(rootEl,{file=false}={})=>{
     if(t==='S'||t==='STRIKE'||t==='DEL')return `~~${x}~~`;
     if(t==='MARK')return `==${x}==`;
     if(t==='CODE')return '`'+x+'`';
+    if(c.classList.contains('nl')){const id=c.dataset.note||'',d=doc(id);return `[[${(names?.get(id)||(d?titleOf(d):x)).replace(/[[\]|]/g,'')}]]`}
     if(t==='A')return `[${x}](${c.getAttribute('href')||''})`;
     return x;
   }).join('');
@@ -196,6 +200,7 @@ const MODS={
   ai:{n:'Send to AI',d:'Claude, ChatGPT, Gemini and Perplexity',kb:2,eager:true,load:()=>import('./modules/ai.js')},
   docx:{n:'Word export',d:'Save notes as .docx',kb:4,load:()=>import('./modules/docx.js')},
   images:{n:'Images',d:'Paste or drop pictures into notes',kb:2,load:()=>import('./modules/images.js')},
+  links:{n:'Links and tags',d:'[[Note links]], what links here, and #tags in the sidebar',kb:2,eager:true,load:()=>import('./modules/links.js')},
   board:{n:'Board view',d:'Shows a table as cards you can drag between columns',kb:2,load:()=>import('./modules/board.js')}
 };
 const MX={},OFF=new Set(getJ('wb-mods-off',[])),on=k=>!OFF.has(k);
@@ -206,11 +211,12 @@ const syncOffline=()=>{if(import.meta.env.PROD)navigator.serviceWorker?.ready.th
 const applyMods=async()=>{
   document.querySelectorAll('[data-mod]').forEach(e=>e.hidden=!on(e.dataset.mod));
   await Promise.all(Object.keys(MODS).filter(k=>MODS[k].eager&&on(k)).map(k=>need(k).catch(()=>{})));
-  refresh();renderMath();renderOutline();syncOffline();
+  refresh();renderMath();renderOutline();renderList();syncOffline();
 };
 const setMod=(k,v)=>{
   if(v)OFF.delete(k);else OFF.add(k);
   setJ('wb-mods-off',[...OFF]);
+  if(k==='links'&&!v)MX.links?.clear();
   if(k==='exam'&&!v){if(B.classList.contains('quiz'))toggleQuiz(false);MX.exam?.clear(ed,setA)}
   applyMods();
 };
@@ -286,23 +292,38 @@ const P=getJ('wb-pos',{});
 const doc=(id=cur)=>idx.find(d=>d.id===id);
 const titleOf=d=>d.name||d.first||'Untitled';
 const fmt=t=>{const d=new Date(t),n=new Date();return d.toDateString()===n.toDateString()?d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):d.toLocaleDateString([],{day:'numeric',month:'short',year:d.getFullYear()===n.getFullYear()?undefined:'numeric'})};
+const normF=s=>(s||'').split('/').map(x=>x.trim()).filter(Boolean).join('/');
+const FOLD=new Set(getJ('wb-fold',[]));
+const inTrash=id=>getJ('wb-trash',[]).some(x=>x.d.id===id);
+// titles are compared without the characters file names and links can't hold
+const linkKey=s=>s.replace(/[\\/:*?"<>|[\]]/g,'').replace(/\s+/g,' ').trim().slice(0,120).toLowerCase();
+const findNote=t=>{const k=linkKey(t),s=[...idx].sort((a,b)=>b.updated-a.updated);return s.find(d=>d.folder&&linkKey(d.folder+'/'+titleOf(d))===k)||s.find(d=>linkKey(titleOf(d))===k)||s.find(d=>linkKey(titleOf(d)).slice(0,60)===k.slice(0,60))};
 const folders=()=>[...new Set(idx.map(d=>d.folder).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
 
 const renderList=()=>{
   const q=$('q').value.trim().toLowerCase(),sorted=[...idx].sort((a,b)=>b.updated-a.updated);
-  const row=d=>`<div class="doc${d.id===cur?' on':''}" data-id="${esc(d.id)}"><button class="dt"><span>${esc(titleOf(d))}</span><small>${esc(fmt(d.updated))}${q&&d.folder?' · '+esc(d.folder):''}</small></button><button class="ib sm${d.pin?' on':''}" data-pin title="${d.pin?'Unpin':'Pin to top'}">${svg(I.pin)}</button><button class="ib sm" data-del title="Delete note">${svg(I.trash)}</button></div>`;
-  const grp=t=>`<div class="grp">${esc(t)}</div>`;
+  const row=d=>`<div class="doc${d.id===cur?' on':''}" draggable="true" data-id="${esc(d.id)}"><button class="dt"><span>${esc(titleOf(d))}</span><small>${esc(fmt(d.updated))}${q&&d.folder?' · '+esc(d.folder):''}</small></button><button class="ib sm${d.pin?' on':''}" data-pin title="${d.pin?'Unpin':'Pin to top'}">${svg(I.pin)}</button><button class="ib sm" data-del title="Delete note">${svg(I.trash)}</button></div>`;
+  const grp=t=>`<div class="grp" data-f="">${esc(t)}</div>`;
   let h='';
-  if(q){h=sorted.filter(d=>titleOf(d).toLowerCase().includes(q)||(d.folder||'').toLowerCase().includes(q)||plain(get('wb-d-'+d.id,'')).toLowerCase().includes(q)).map(row).join('')||'<p class="hint">No matching notes</p>'}
+  const L=on('links')&&MX.links;if(L)L.tagBar();
+  if(L&&/^#\S+$/.test(q)){const l=sorted.filter(d=>L.hasTag(d,q.slice(1)));h=(l.length?l:sorted.filter(d=>L.anyTag(d,q.slice(1)))).map(row).join('')||'<p class="hint">No notes with this tag</p>'}
+  else if(q){h=sorted.filter(d=>titleOf(d).toLowerCase().includes(q)||(d.folder||'').toLowerCase().includes(q)||plain(get('wb-d-'+d.id,'')).toLowerCase().includes(q)).map(row).join('')||'<p class="hint">No matching notes</p>'}
   else{
     const pins=sorted.filter(d=>d.pin),fs=folders(),rest=sorted.filter(d=>!d.pin&&!d.folder);
     if(pins.length)h+=grp('Pinned')+pins.map(row).join('');
-    fs.forEach(f=>{const l=sorted.filter(d=>!d.pin&&d.folder===f);if(l.length)h+=grp(f)+l.map(row).join('')});
+    const tree=(base,depth)=>{
+      const kids=[...new Set(fs.filter(f=>!base||f.startsWith(base+'/')).map(f=>f.slice(base?base.length+1:0).split('/')[0]))].sort((a,b)=>a.localeCompare(b));
+      return kids.map(k=>{
+        const p=base?base+'/'+k:k,all=sorted.filter(d=>!d.pin&&(d.folder===p||d.folder.startsWith(p+'/')));if(!all.length)return '';
+        const shut=FOLD.has(p);
+        return `<div class="fld" style="--d:${depth}"><button class="grp" data-f="${esc(p)}" aria-expanded="${!shut}">${svg(I.chev)}<span>${esc(k)}</span>${shut?`<small>${all.length}</small>`:''}</button>${shut?'':all.filter(d=>d.folder===p).map(row).join('')+tree(p,depth+1)}</div>`}).join('')};
+    h+=tree('',0);
     if(rest.length){if(pins.length||fs.length)h+=grp('Notes');h+=rest.map(row).join('')}
   }
   $('docs').innerHTML=h;
 };
 $('docs').onclick=e=>{
+  const g=e.target.closest('button.grp');if(g){const f=g.dataset.f;if(!FOLD.delete(f))FOLD.add(f);setJ('wb-fold',[...FOLD]);renderList();return}
   const r=e.target.closest('.doc');if(!r)return;const id=r.dataset.id;
   if(e.target.closest('[data-del]'))return delDoc(id);
   if(e.target.closest('[data-pin]'))return togglePin(id);
@@ -311,6 +332,15 @@ $('docs').onclick=e=>{
   ed.focus({preventScroll:true});
 };
 $('q').oninput=renderList;
+const moveTo=(d,f)=>{const was=d.folder;if(was===f)return;d.folder=f;setJ('wb-index',idx);titleUI();renderList();toast(f?`Moved to ${f}`:'Moved out of its folder',{label:'Undo',fn:()=>{d.folder=was;setJ('wb-index',idx);titleUI();renderList()}})};
+{
+  const el=$('docs'),TY='text/x-dfn-note',to=e=>{const g=e.target.closest('.grp');if(g)return [g,g.dataset.f];const r=e.target.closest('.doc'),d=r&&doc(r.dataset.id);return d&&!d.pin?[r,d.folder]:null};
+  const off=()=>el.querySelectorAll('.over').forEach(x=>x.classList.remove('over'));
+  el.addEventListener('dragstart',e=>{const r=e.target.closest?.('.doc');if(r){e.dataTransfer.setData(TY,r.dataset.id);e.dataTransfer.effectAllowed='move';el.classList.add('drag')}});
+  el.addEventListener('dragover',e=>{if(!e.dataTransfer.types.includes(TY))return;off();const t=to(e);if(t){e.preventDefault();t[0].classList.add('over')}});
+  el.addEventListener('drop',e=>{const id=e.dataTransfer.getData(TY),t=to(e);if(id&&t){e.preventDefault();const d=doc(id);if(d)moveTo(d,t[1])}});
+  el.addEventListener('dragend',()=>{off();el.classList.remove('drag')});
+}
 const togglePin=(id=cur)=>{const d=doc(id);d.pin=!d.pin;setJ('wb-index',idx);renderList();toast(d.pin?'Pinned to top':'Unpinned')};
 
 const snap=(h,force)=>{
@@ -320,7 +350,7 @@ const snap=(h,force)=>{
   if(!force&&last&&Date.now()-last.t<180000)return;
   if(!h.replace(/<[^>]+>/g,'').trim()&&!last)return;
   H.push({t:Date.now(),h});while(H.length>40)H.shift();
-  if(!setJ(k,H)){H.splice(0,10);setJ(k,H)}
+  if(!setJ(k,H,false)){H.splice(0,10);setJ(k,H,false)}
 };
 const savedEl=$('saved');
 const savedUI=st=>{savedEl.className=st;savedEl.textContent=st==='ok'?'✓ Saved':st==='err'?'Not saved':'Saving…'};
@@ -356,26 +386,64 @@ const newDoc=(html='',name='',folder='')=>{saveNow();const id=addDoc(html,name,f
 const delDoc=id=>{
   const d=doc(id);if(!d)return;
   if(id===cur)saveNow();
-  const trash={d:{...d},h:get('wb-d-'+id,''),hs:get('wb-h-'+id)};
-  del('wb-d-'+id);del('wb-h-'+id);idx=idx.filter(x=>x.id!==id);setJ('wb-index',idx);delete P[id];
+  setJ('wb-trash',[...getJ('wb-trash',[]),{d:{...d},t:Date.now()}]);
+  idx=idx.filter(x=>x.id!==id);setJ('wb-index',idx);delete P[id];
   if(fhDoc===id){fh=null;fhDoc=null}
   if(id===cur){dirty=false;cur=null;if(idx.length)load([...idx].sort((a,b)=>b.updated-a.updated)[0].id);else newDoc()}
   else renderList();
-  toast(`Deleted "${titleOf(trash.d)}"`,{label:'Undo',fn:()=>{idx.push(trash.d);set('wb-d-'+id,trash.h);if(trash.hs)set('wb-h-'+id,trash.hs);setJ('wb-index',idx);load(id);toast('Note restored')}});
+  toast(`Moved "${titleOf(d)}" to the trash`,{label:'Undo',fn:()=>unTrash(id)});
 };
+const unTrash=id=>{
+  const T=getJ('wb-trash',[]),x=T.find(x=>x.d.id===id);if(!x)return toast('That note is no longer in the trash');
+  if(!doc(id))idx.push(x.d);setJ('wb-index',idx);setJ('wb-trash',T.filter(y=>y!==x));load(id);toast('Note restored');
+};
+// the note's text and versions stay under their own keys until it leaves the trash
+const purge=gone=>{const T=getJ('wb-trash',[]),keep=T.filter(x=>!gone(x));if(keep.length===T.length)return;setJ('wb-trash',keep);T.filter(x=>!keep.includes(x)).forEach(({d})=>{if(!doc(d.id)){del('wb-d-'+d.id);del('wb-h-'+d.id)}})};
+const renderTrash=()=>{
+  const T=getJ('wb-trash',[]).reverse();$('trE').hidden=!T.length;
+  $('trL').innerHTML=T.map(x=>`<div class="tr" data-id="${esc(x.d.id)}"><span><b>${esc(titleOf(x.d))}</b><small>${esc(x.d.folder?x.d.folder+' · ':'')}deleted ${esc(fmt(x.t))}, ${Math.max(1,30-Math.floor((Date.now()-x.t)/864e5))} days left</small></span><button class="pill" data-r>Restore</button><button class="ib sm" data-x title="Delete for good">${svg(I.trash)}</button></div>`).join('')||'<p class="muted">The trash is empty.</p>';
+};
+const openTrash=()=>{closePops();renderTrash();$('trash').showModal()};
+$('trash').onclick=async e=>{
+  if(e.target===$('trash')||e.target.closest('#trX')){$('trash').close();return}
+  const id=e.target.closest('.tr')?.dataset.id;
+  if(e.target.closest('[data-r]')){$('trash').close();unTrash(id)}
+  else if(e.target.closest('[data-x]')){if(await ask({title:'Delete this note for good?',text:'This can’t be undone.',ok:'Delete',danger:true})){purge(x=>x.d.id===id);renderTrash()}}
+  else if(e.target.closest('#trE')){if(await ask({title:'Empty the trash?',text:'Every note in it is deleted for good. This can’t be undone.',ok:'Empty trash',danger:true})){purge(()=>true);renderTrash()}}
+};
+$('trashBtn').onclick=openTrash;
 const TPL={
   exam:`# Exam practice\n\n**Q1. (3 marks)**\n\nWrite the question here.\n\n**Q2. (4 marks)**\n\nWrite the question here.\n\n**Q3. (6 marks)**\n\nWrite the question here.\n`,
   rev:`# Topic\n\n## Key ideas\n\n- \n\n## Key terms\n\n| Term | Meaning |\n| --- | --- |\n|  |  |\n\n## Equations\n\n| Equation | Symbols and units |\n| --- | --- |\n|  |  |\n\n## Common mistakes\n\n- \n\n## Check yourself\n\n- [ ] \n`,
   prac:`# Practical: \n\n## Aim\n\nTo investigate how … affects …\n\n## Variables\n\n- Independent: \n- Dependent: \n- Control: \n\n## Equipment\n\n- \n\n## Method\n\n1. \n\n## Risk assessment\n\n| Hazard | Risk | Precaution |\n| --- | --- | --- |\n|  |  |  |\n\n## Results\n\n|  |  |\n| --- | --- |\n|  |  |\n\n## Conclusion\n\n## Evaluation\n`
 };
-const newFromTpl=k=>{closePops();if(k==='blank'||!TPL[k])newDoc();else newDoc(mdToHtml(TPL[k]));if(innerWidth<=900)toggleSide(false)};
-$('newBtn').onclick=()=>openPop($('tpl'),$('newBtn'));
-$('tpl').onclick=e=>{const b=e.target.closest('button');if(b)newFromTpl(b.dataset.t)};
+const userTpl=()=>getJ('wb-tpl',[]);
+const newFromUser=id=>{const t=userTpl().find(x=>x.id===id);closePops();if(t)newDoc(t.h);if(innerWidth<=900)toggleSide(false)};
+const saveTpl=async()=>{
+  saveNow();const T=userTpl(),n=(await ask({title:'Save as template',text:'New notes can start from a copy of this one. An existing template with the same name is replaced.',input:true,value:titleOf(doc()),list:T.map(t=>t.n),ok:'Save'}))?.trim();if(!n)return;
+  const old=T.find(t=>t.n.toLowerCase()===n.toLowerCase()),h=serialize();if(old){old.h=h;old.n=n}else T.push({id:nid(),n,h});
+  if(setJ('wb-tpl',T))toast(`Template "${n}" saved`);
+};
+// one note per day; a template called "Daily" is used if there is one
+const daily=()=>{
+  closePops();const t=new Date(),day=`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`,name=t.toLocaleDateString(S.lang,{weekday:'long',day:'numeric',month:'long',year:'numeric'}).replace(/,/g,'');
+  const had=idx.find(d=>d.day===day)||idx.find(d=>d.folder==='Daily'&&d.name===name);
+  if(had){if(had.id!==cur)load(had.id);ed.focus()}
+  else{const id=newDoc(userTpl().find(x=>x.n.toLowerCase()==='daily')?.h||'',name,'Daily');doc(id).day=day;setJ('wb-index',idx)}
+  if(innerWidth<=900)toggleSide(false);
+};
+const newFromTpl=k=>{if(k==='daily')return daily();closePops();if(k==='blank'||!TPL[k])newDoc();else newDoc(mdToHtml(TPL[k]));if(innerWidth<=900)toggleSide(false)};
+$('newBtn').onclick=()=>{const T=userTpl();$('tplU').innerHTML=T.length?'<hr>'+T.map(t=>`<div class="tu"><button data-u="${esc(t.id)}">${esc(t.n)}</button><button class="ib sm" data-ux="${esc(t.id)}" title="Delete template">${svg(I.trash)}</button></div>`).join(''):'';openPop($('tpl'),$('newBtn'))};
+$('tpl').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.u)newFromUser(b.dataset.u);
+  else if(b.dataset.ux){const T=userTpl(),i=T.findIndex(t=>t.id===b.dataset.ux),x=T[i];closePops();if(x){T.splice(i,1);setJ('wb-tpl',T);toast(`Template "${x.n}" deleted`,{label:'Undo',fn:()=>setJ('wb-tpl',[...userTpl(),x])})}}
+  else newFromTpl(b.dataset.t)};
 $('title').oninput=e=>{const d=doc();d.name=e.target.value.trim();d.updated=Date.now();setJ('wb-index',idx);renderList();document.title=titleOf(d)+' · Distractfree Note'};
 $('title').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ed.focus()}};
 const setFolder=async()=>{
-  const d=doc(),f=await ask({title:'Folder',text:'Group this note by subject, e.g. Physics. Leave empty for none.',input:true,value:d.folder||'',list:folders(),placeholder:'Physics',ok:'Save'});
-  if(f===null)return;d.folder=f.trim();setJ('wb-index',idx);titleUI();renderList();
+  const d=doc(),f=await ask({title:'Folder',text:'Use / for folders inside folders, e.g. Physics/Electricity. Leave empty for none.',input:true,value:d.folder||'',list:folders(),placeholder:'Physics',ok:'Save'});
+  if(f===null)return;d.folder=normF(f);setJ('wb-index',idx);titleUI();renderList();
 };
 $('folderBtn').onclick=setFolder;
 const toggleSide=v=>{S.side=v??!S.side;B.classList.toggle('noside',!S.side);$('sideBtn').classList.toggle('on',S.side);saveSet()};
@@ -445,7 +513,7 @@ const stats=()=>{
   $('stat').title=tip+' · click to set a word goal';
 };
 let rq=0;
-const refresh=()=>{rq=0;syncToc();ed.querySelectorAll('table').forEach(syncTable);applyFolds();analyze();hlAll();stats()};
+const refresh=()=>{rq=0;syncToc();ed.querySelectorAll('table').forEach(syncTable);applyFolds();analyze();hlAll();stats();if(on('links'))MX.links?.sync()};
 const refreshSoon=()=>{if(!rq)rq=requestAnimationFrame(refresh)};
 $('stat').onclick=()=>{openPop($('set'),$('setBtn'));$('sGoal').focus();$('sGoal').select()};
 
@@ -593,6 +661,20 @@ const checkMenus=()=>{
   }
   const n=s.anchorNode,o=s.anchorOffset;
   if(n.nodeType===3&&!n.parentElement.closest('code,pre,.math')){
+    const w=on('links')&&MX.links&&n.data.slice(0,o).match(/\[\[([^\[\]|\n]{0,60})$/);
+    if(w){
+      const start=o-w[0].length,key='n:'+w[1];
+      if(dismissed&&dismissed.n===n&&dismissed.start===start)return closeMenu();
+      const items=MX.links.suggest(w[1]);
+      if(items.length){
+        M={key,n,start,items,i:M&&M.key===key?Math.min(M.i,items.length-1):0,kind:'note',
+          rect:()=>{const r=document.createRange();r.setStart(n,Math.min(start,n.length));r.setEnd(n,Math.min(start+1,n.length));return r.getBoundingClientRect()},
+          pick:x=>{const s2=sel();if(!n.isConnected)return;const id=x[2](),to=s2.anchorNode===n?s2.anchorOffset:n.length;
+            manual(()=>{const r=document.createRange();r.setStart(n,start);r.setEnd(n,n.data.slice(to,to+2)===']]'?to+2:to);r.deleteContents();
+              const a=document.createElement('a'),sp=document.createTextNode('\u00a0');a.className='nl';a.contentEditable='false';a.dataset.note=id;a.textContent=titleOf(doc(id));r.insertNode(sp);r.insertNode(a);caretTo(sp)});
+            schedule();refreshSoon();renderList()}};
+        renderMenu();return}
+    }
     const m=n.data.slice(0,o).match(/\\([A-Za-z]{0,14})$/);
     if(m){
       const start=o-m[0].length,q=m[1].toLowerCase(),key='y:'+q;
@@ -1006,7 +1088,7 @@ ed.addEventListener('keydown',e=>{
   if(M){
     if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();M.i=(M.i+(e.key==='ArrowDown'?1:-1)+M.items.length)%M.items.length;renderMenu();return}
     if(e.key==='Enter'||e.key==='Tab'){e.preventDefault();pickMenu(M.i);return}
-    if(e.key==='Escape'){e.preventDefault();e.stopPropagation();dismissed=M.kind==='sym'?{n:M.n,start:M.start}:blockEl();closeMenu();return}
+    if(e.key==='Escape'){e.preventDefault();e.stopPropagation();dismissed=M.kind!=='slash'&&M.n?{n:M.n,start:M.start}:blockEl();closeMenu();return}
     if(e.key===' '&&M.kind==='sym'){const x=M.items.find(it=>it[3]===M.q);if(x){const m=M;closeMenu();m.pick(x)}else closeMenu()}
   }
   if(e.altKey&&!mod&&/^Arrow(Up|Down)$/.test(e.key)){e.preventDefault();const d=e.key==='ArrowUp'?-1:1,c=up('TD')||up('TH');if(e.shiftKey){if(d>0)dupBlk()}else if(c)moveRow(c,d);else moveBlk(d);return}
@@ -1086,6 +1168,8 @@ ed.addEventListener('click',e=>{
   const h=e.target.closest('#ed>h1,#ed>h2,#ed>h3');
   if(h&&e.clientX<h.getBoundingClientRect().left){e.preventDefault();toggleFold(h);return}
   const m=e.target.closest('.math');if(m){e.preventDefault();editMath(m);return}
+  const nl=e.target.closest('a.nl');
+  if(nl){const d=doc(nl.dataset.note||'')||findNote(nl.textContent);if(d)load(d.id);else if(inTrash(nl.dataset.note))toast('That note is in the trash',{label:'Restore',fn:()=>unTrash(nl.dataset.note)});else toast('No note with that name',{label:'Create it',fn:()=>newDoc('',nl.textContent.trim(),doc().folder)});return}
   const tg=e.target.closest('.tog');
   if(tg&&e.target===tg&&e.clientX-tg.getBoundingClientRect().left<28){manual(()=>{if(tg.dataset.open)delete tg.dataset.open;else tg.dataset.open='1'});schedule();refreshSoon();return}
   const cq=e.target.closest('[data-callout]');if(cq&&e.target===cq&&e.clientX-cq.getBoundingClientRect().left<40){callMenu(cq);return}
@@ -1094,7 +1178,7 @@ ed.addEventListener('click',e=>{
   const tc=e.target.closest('td[data-t]');if(tc&&sel().isCollapsed){cellClick(tc);return}
   const li=e.target.closest('ul.task>li');
   if(li&&e.target===li&&e.clientX-li.getBoundingClientRect().left<28){manual(()=>{li.dataset.checked=li.dataset.checked!=='true'});schedule();return}
-  const a=e.target.closest('a');if(a&&(e.ctrlKey||e.metaKey))window.open(a.href,'_blank','noopener');
+  const a=e.target.closest('a[href]');if(a&&(e.ctrlKey||e.metaKey))window.open(a.href,'_blank','noopener');
 });
 const MDRE=/(^|\n)\s*(#{1,6}\s|[-*+]\s|\d+[.)]\s|>\s?|```|\|.*\||<details)|\*\*[^*\n]+\*\*|(?:^|[^*\w])\*[^*\s](?:[^*\n]*[^*\s])?\*(?![*\w])|`[^`\n]+`|~~[^~\n]+~~|==[^=\n]+==|\[[^\]\n]+\]\([^)\s]+\)|\\[*_`#|]/;
 ed.addEventListener('paste',e=>{
@@ -1170,17 +1254,17 @@ const renderOutline=()=>{
   if(!B.classList.contains('ol'))return;
   analyze();HS=HSall();
   $('outline').innerHTML='<b>Outline</b>'+(HS.length?HS.map((h,i)=>{const q=h.dataset.st;const t=h.textContent.replace(/​/g,'').trim()||'Untitled heading';
-    return `<button class="${q?'lq':'l'+h.tagName[1]}" data-i="${i}" title="${esc(t+(q?' · '+h.dataset.badge:''))}">${q?`<i class="${q}"></i>`:''}<span>${esc(t)}</span></button>`}).join(''):'<p>Add headings (type # then space) or questions (/ then Question) to build an outline.</p>');
+    return `<button class="${q?'lq':'l'+h.tagName[1]}" data-i="${i}" title="${esc(t+(q?' · '+h.dataset.badge:''))}">${q?`<i class="${q}"></i>`:''}<span>${esc(t)}</span></button>`}).join(''):'<p>Add headings (type # then space) or questions (/ then Question) to build an outline.</p>')+(on('links')&&MX.links?.backlinks()||'');
   outlineActive();
 };
 const outlineActive=()=>{
   if(!HS.length||!B.classList.contains('ol'))return;
   const top=wrap.getBoundingClientRect().top+90;let a=0;
   HS.forEach((h,i)=>{if(h.getBoundingClientRect().top<top&&!h.classList.contains('fh'))a=i});
-  $('outline').querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',i===a));
+  $('outline').querySelectorAll('[data-i]').forEach((b,i)=>b.classList.toggle('on',i===a));
 };
 const jumpTo=h=>{if(h.classList.contains('fh'))unfoldAll();h.scrollIntoView({behavior:'smooth',block:'start'});ed.focus({preventScroll:true});caretTo(h)};
-$('outline').onclick=e=>{const b=e.target.closest('button');if(!b)return;const h=HS[+b.dataset.i];if(h)jumpTo(h);if(innerWidth<=900)toggleOutline(false)};
+$('outline').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.n){load(b.dataset.n);if(innerWidth<=900)toggleOutline(false);return}const h=HS[+b.dataset.i];if(h)jumpTo(h);if(innerWidth<=900)toggleOutline(false)};
 const toggleOutline=v=>{S.ol=v??!S.ol;B.classList.toggle('ol',S.ol);$('olBtn').classList.toggle('on',S.ol);saveSet();renderOutline()};
 $('olBtn').onclick=()=>toggleOutline();
 
@@ -1218,6 +1302,7 @@ const exportClone=async()=>{
   const hs=[...c.children].filter(n=>/^H[1-3]$/.test(n.tagName));
   c.querySelectorAll('[data-toc]').forEach(t=>{const u=document.createElement('ul');hs.forEach((h,i)=>{h.id='h-'+i;const l=document.createElement('li'),a=document.createElement('a');a.href='#h-'+i;a.textContent=cellText(h);l.append(a);l.style.marginLeft=(+h.tagName[1]-1)*1.2+'em';u.append(l)});t.replaceWith(u)});
   [...c.querySelectorAll('.tog')].reverse().forEach(t=>{const d=document.createElement('details'),s=document.createElement('summary');d.open=!!t.dataset.open;const [h,...r]=t.childNodes;if(h)s.append(...(h.nodeType===1?[...h.childNodes]:[h]));d.append(s,...r);t.replaceWith(d)});
+  c.querySelectorAll('a.nl').forEach(a=>a.replaceWith(a.textContent));
   c.querySelectorAll('[data-callout]').forEach(q=>{const b=document.createElement('b');b.textContent=CALL[q.dataset.callout]+': ';q.prepend(b);delete q.dataset.callout});
   for(const i of c.querySelectorAll('img[data-img]')){const u=await need('images').then(m=>m.dataUrl(i.dataset.img)).catch(()=>null);if(u)i.src=u;i.style.maxWidth=(i.dataset.w||100)+'%';delete i.dataset.img;delete i.dataset.w}
   c.querySelectorAll('[data-a]').forEach(n=>n.style.textAlign=n.dataset.a==='c'?'center':'right');
@@ -1298,23 +1383,26 @@ const readZip=async buf=>{
 };
 const backupAll=async()=>{
   saveNow();const used=new Set(),clean=s=>s.replace(/[\\/:*?"<>|]/g,'').trim();
-  const files=idx.map(d=>{
-    const div=document.createElement('div');div.innerHTML=get('wb-d-'+d.id,'');
-    const base=clean(titleOf(d)).slice(0,60)||'Untitled',dir=d.folder?clean(d.folder)+'/':'';
-    let nm=dir+base+'.md',i=2;while(used.has(nm.toLowerCase()))nm=`${dir}${base} ${i++}.md`;used.add(nm.toLowerCase());
-    return {name:nm,text:toMd(div,{file:true})};
-  });
-  const ids=new Set(idx.flatMap(d=>imgIds(get('wb-d-'+d.id,'')))),notes=files.length;
+  const pathFor=(t,f)=>{const base=clean(t).slice(0,60)||'Untitled',dir=normF((f||'').split('/').map(clean).join('/')),pre=dir?dir+'/':'';let nm=pre+base,i=2;while(used.has(nm.toLowerCase()))nm=`${pre}${base} ${i++}`;used.add(nm.toLowerCase());return nm};
+  const T=userTpl(),paths=new Map(idx.map(d=>[d.id,pathFor(titleOf(d),d.folder)])),bases=[...paths.values()].map(p=>p.split('/').pop().toLowerCase());
+  // links use the file name, with its folder only when two notes share a name
+  const names=new Map([...paths].map(([id,p])=>{const b=p.split('/').pop();return [id,bases.filter(x=>x===b.toLowerCase()).length>1?p:b]}));
+  const md=(h,name)=>{const div=document.createElement('div');div.innerHTML=h;return {name:name+'.md',text:toMd(div,{file:true,names})}};
+  const files=idx.map(d=>md(get('wb-d-'+d.id,''),paths.get(d.id))),notes=files.length;
+  T.forEach(t=>files.push(md(t.h,pathFor(t.n,'.templates'))));
+  const ids=new Set([...idx.map(d=>get('wb-d-'+d.id,'')),...T.map(t=>t.h)].flatMap(imgIds));
   if(ids.size){const im=await need('images').then(m=>m.zipFiles(ids)).catch(()=>[]);files.push(...im);if(im.length<ids.size)toast('Some images could not be added to the backup')}
   const t=new Date(),ds=`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`;
   saveBlob(`distractfree-note-backup-${ds}.zip`,makeZip(files));set('wb-lastBackup',String(Date.now()));
   toast(`Backed up ${notes} note${notes>1?'s':''}`);
 };
 const importFiles=async files=>{
-  let n=0,last=null;saveNow();
-  const add=(name,text)=>{const parts=name.split('/'),file=parts.pop(),folder=parts.filter(Boolean).pop()||'';
+  let n=0,nt=0,last=null;const added=[];saveNow();
+  const add=(name,text)=>{const parts=name.split('/'),file=parts.pop(),folder=normF(parts.join('/'));
+    if(parts[0]==='__MACOSX'||file.startsWith('.'))return;
+    if(parts[0]==='.templates'){if(/\.md$/i.test(file)){const T=userTpl(),nm=file.slice(0,-3),h=mdToHtml(text);if(!T.some(t=>t.n===nm&&t.h===h)){T.push({id:nid(),n:nm,h});if(setJ('wb-tpl',T))nt++}}return}
     if(!/\.(md|markdown|txt|text|csv|tsv)$/i.test(file))return;
-    last=addDoc(/\.(md|markdown)$/i.test(file)?mdToHtml(text):/\.[ct]sv$/i.test(file)?rowsHtml(parseSep(text.replace(/^\ufeff|\r/g,''),/\.csv$/i.test(file)?',':'\t')):txtToHtml(text),file.replace(/\.[^.]+$/,''),folder);n++};
+    last=addDoc(/\.(md|markdown)$/i.test(file)?mdToHtml(text):/\.[ct]sv$/i.test(file)?rowsHtml(parseSep(text.replace(/^\ufeff|\r/g,''),/\.csv$/i.test(file)?',':'\t')):txtToHtml(text),file.replace(/\.[^.]+$/,''),folder);added.push(last);n++};
   for(const f of files){
     try{if(/\.zip$/i.test(f.name)||f.type==='application/zip'){
         const all=await readZip(await f.arrayBuffer()),im=all.filter(x=>/(^|\/)images\/[^/]+\.(png|jpe?g|gif)$/i.test(x.name)),map=[];
@@ -1323,8 +1411,10 @@ const importFiles=async files=>{
       else if(/\.(md|markdown|txt|text|csv|tsv)$/i.test(f.name)||f.type.startsWith('text/'))add(f.name,await f.text())}
     catch{toast(`Couldn't read ${f.name}`)}
   }
+  // point [[links]] at their notes now, so renaming a note later doesn't break them
+  added.forEach(id=>{const h=get('wb-d-'+id,'');if(!h.includes('class="nl"'))return;const t=document.createElement('template');t.innerHTML=h;t.content.querySelectorAll('a.nl').forEach(a=>{const d=findNote(a.textContent);if(d)a.dataset.note=d.id});set('wb-d-'+id,t.innerHTML)});
   if(last){load(last);renderList()}
-  toast(n?`Imported ${n} note${n>1?'s':''}`:'No .md, .txt or .csv files found');
+  toast(n?`Imported ${n} note${n>1?'s':''}`:nt?`Imported ${nt} template${nt>1?'s':''}`:'No .md, .txt or .csv files found');
 };
 const fileIn=$('file');
 fileIn.onchange=()=>{importFiles([...fileIn.files]);fileIn.value=''};
@@ -1352,7 +1442,7 @@ $('exp').onclick=e=>{const a=e.target.closest('button')?.dataset.a;if(a)expo(a)}
 // ---------- command palette ----------
 const pal=$('pal'),pq=$('pq'),pl=$('pl');let PA=[],PI=[],pi=0,pMode='all',pSel=null;
 const commandList=()=>[
-  ['New note','',()=>newDoc()],['New note: Revision notes','template',()=>newFromTpl('rev')],['New note: Practical write-up','template',()=>newFromTpl('prac')],
+  ['New note','',()=>newDoc()],['Today’s note','daily note',()=>daily()],['Save this note as a template','',saveTpl],...userTpl().map(t=>['New note: '+t.n,'your template',()=>newFromUser(t.id)]),['Trash','deleted notes',openTrash],['New note: Revision notes','template',()=>newFromTpl('rev')],['New note: Practical write-up','template',()=>newFromTpl('prac')],
   ['Find and replace',MK+'+F',()=>openFind(false)],['Outline panel','',()=>toggleOutline()],['Focus mode',MK+'+Shift+F',()=>toggleFocus()],...(on('exam')?[['Self-test: hide answers','',()=>toggleQuiz()],['New note: Exam practice','template',()=>newFromTpl('exam')],['Insert question','Q + marks',()=>run('question')]]:[]),['Modules: choose features','',openMods],
   ['Version history','',openHist],['Settings','',()=>openPop($('set'),$('setBtn'))],['Switch theme','',()=>$('themeBtn').click()],['Show / hide sidebar',MK+'+\\',()=>toggleSide()],
   ['Set folder for this note','',setFolder],['Pin / unpin this note','',()=>togglePin()],['Delete this note','',()=>delDoc(cur)],['Expand all folded headings','',unfoldAll],
@@ -1387,7 +1477,7 @@ pal.addEventListener('click',e=>{if(e.target===pal)pal.close()});
 $('palBtn').onclick=()=>openPal('all');
 
 // ---------- shortcuts sheet ----------
-const KEYS=[[MK+'+P','Command palette: every action, note and heading'],[MK+'+O','Jump to a note'],[MK+'+F  /  '+MK+'+H','Find  /  replace'],[MK+'+S','Save as .md (or to the linked file)'],[MK+'+Z  /  '+MK+'+Shift+Z','Undo  /  redo'],[MK+'+B  /  '+MK+'+I','Bold  /  italic'],[MK+'+K','Add or edit a link'],[MK+'+Shift+F','Focus mode'],[MK+'+\\','Show or hide notes'],[MK+'+Shift+V','Paste without formatting'],[MK+'+/','This list'],['/','Insert a block (start of a line)'],['\\','Insert a symbol: \\ohm  \\micro  \\degree…'],['#  ##  ###','Headings (then space)'],['-  1.  []  >','Bullet, numbered, checklist, quote'],['```  ---','Code block, divider'],['**b**  *i*  `c`  ~~s~~  ==h==','Inline formatting'],['" \'  --  ->  ...','Smart quotes, dashes, arrows, ellipsis'],['Backspace','Right after a shortcut: undo it'],['Alt+↑  /  Alt+↓','Move the block, list item or table row'],['Alt+Shift+↓','Duplicate the block'],['Tab  /  Shift+Tab','Indent list  /  next or previous table cell'],['```python  (then Enter)','Code block in a language: js, py, java, cpp, cs, html, css, json, sql, bash'],['In code: Tab  /  Shift+Tab','Indent  /  outdent the selected lines'],['In code: '+MK+'+/','Comment or uncomment lines'],['In code: Shift+Enter (or Enter on 2 empty lines)','Leave the code block'],['In code: Backspace at the start, twice','Delete the code block (or use Delete on its bar)'],['In code: '+MK+'+A','Select just the code (press again for the whole note)'],['Click left of a heading','Fold or unfold its section'],['Esc','Close menus, find, focus or self-test']];
+const KEYS=[[MK+'+P','Command palette: every action, note and heading'],[MK+'+O','Jump to a note'],[MK+'+F  /  '+MK+'+H','Find  /  replace'],[MK+'+S','Save as .md (or to the linked file)'],[MK+'+Z  /  '+MK+'+Shift+Z','Undo  /  redo'],[MK+'+B  /  '+MK+'+I','Bold  /  italic'],[MK+'+K','Add or edit a link'],[MK+'+Shift+F','Focus mode'],[MK+'+\\','Show or hide notes'],[MK+'+Shift+V','Paste without formatting'],[MK+'+/','This list'],['/','Insert a block (start of a line)'],['[[','Link to another note'],['#tag','Tag a note, then filter by it in the sidebar'],['\\','Insert a symbol: \\ohm  \\micro  \\degree…'],['#  ##  ###','Headings (then space)'],['-  1.  []  >','Bullet, numbered, checklist, quote'],['```  ---','Code block, divider'],['**b**  *i*  `c`  ~~s~~  ==h==','Inline formatting'],['" \'  --  ->  ...','Smart quotes, dashes, arrows, ellipsis'],['Backspace','Right after a shortcut: undo it'],['Alt+↑  /  Alt+↓','Move the block, list item or table row'],['Alt+Shift+↓','Duplicate the block'],['Tab  /  Shift+Tab','Indent list  /  next or previous table cell'],['```python  (then Enter)','Code block in a language: js, py, java, cpp, cs, html, css, json, sql, bash'],['In code: Tab  /  Shift+Tab','Indent  /  outdent the selected lines'],['In code: '+MK+'+/','Comment or uncomment lines'],['In code: Shift+Enter (or Enter on 2 empty lines)','Leave the code block'],['In code: Backspace at the start, twice','Delete the code block (or use Delete on its bar)'],['In code: '+MK+'+A','Select just the code (press again for the whole note)'],['Click left of a heading','Fold or unfold its section'],['Esc','Close menus, find, focus or self-test']];
 $('kl').innerHTML=KEYS.map(([k,d])=>`<kbd>${esc(k)}</kbd><span>${esc(d)}</span>`).join('');
 const openKeys=()=>{closePops();$('keys').showModal()};
 $('kClose').onclick=()=>$('keys').close();$('keysBtn').onclick=openKeys;
@@ -1421,14 +1511,15 @@ document.addEventListener('click',e=>{if(e.target.closest('a[href^="/"]')){saveN
 document.addEventListener('visibilitychange',()=>{if(document.hidden){saveNow();savePos()}});
 
 // ---------- init ----------
-const api={nid,set,insBlock,restoreSel,$,esc,ask,manual,schedule,refreshSoon,refresh,colsOf,setCols,bodyRows,cellText,setCell,optsOf,caretTo,ed,S,MK,saveSet,doc,toMd,count,toast,copySync,keepSel,openPop,closePops,saveNow};
+const api={keep:()=>set('wb-d-'+cur,serialize()),get,plainBlocks,titleOf,linkKey,findNote,inTrash,addDoc,renderList:()=>renderList(),docs:()=>idx,nid,set,insBlock,restoreSel,$,esc,ask,manual,schedule,refreshSoon,refresh,colsOf,setCols,bodyRows,cellText,setCell,optsOf,caretTo,ed,S,MK,saveSet,doc,toMd,count,toast,copySync,keepSel,openPop,closePops,saveNow};
 ed.dataset.k=MK+'+P';
 if(!Array.isArray(idx)||!idx.length){
   const oldH=get('writebox-dark-html'),oldT=get('writebox-dark');
   const h=oldH??(oldT?txtToHtml(oldT):'');
   idx=[];const id=addDoc(h);set('wb-cur',id);
 }
-idx.forEach(d=>{d.folder??='';d.pin??=false});
+idx.forEach(d=>{d.folder=normF(d.folder);d.pin??=false});
+purge(x=>Date.now()-x.t>30*864e5);
 applyTheme(themePref);
 applySet();
 B.classList.toggle('noside',!S.side);$('sideBtn').classList.toggle('on',S.side);

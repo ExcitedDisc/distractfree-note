@@ -27,6 +27,13 @@ body.noside #side{display:none}
 #q:focus{box-shadow:0 0 0 2px var(--actBg)}
 #docs{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:2px}
 .grp{font-size:12px;font-weight:800;color:var(--muted);padding:12px 12px 4px}
+button.grp{display:flex;align-items:center;gap:6px;width:100%;border:0;background:none;text-align:left;border-radius:12px;padding:8px 12px 6px 6px}
+button.grp:hover{color:var(--strong)}button.grp svg{width:14px;height:14px;flex:none;transition:transform .15s}button.grp[aria-expanded=true] svg{transform:rotate(90deg)}
+button.grp span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fld .fld{margin-left:12px}#docs .over{box-shadow:inset 0 0 0 2px var(--acc)}
+#tags{display:flex;flex-wrap:wrap;gap:5px;max-height:88px;overflow-y:auto;flex:none}#tags:empty{display:none}
+#tags button{border:0;background:var(--bar);color:var(--btn);border-radius:999px;font-size:12px;font-weight:700;padding:3px 9px}#tags button.on{background:var(--acc);color:var(--card)}#tags small{opacity:.7}
+.tu{display:flex;align-items:center}.tu>button:first-child{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .doc{display:flex;align-items:center;border-radius:16px}
 .doc:hover{background:var(--bar)}.doc.on{background:var(--hov)}
 .doc .dt{flex:1;min-width:0;text-align:left;border:0;background:none;padding:8px 6px 8px 12px;border-radius:16px;display:flex;flex-direction:column}
@@ -127,6 +134,9 @@ body.dragging{cursor:grabbing;user-select:none}
 #ed pre{position:relative;white-space:pre;overflow-x:auto;tab-size:4;padding:14px 18px 14px 3.8em;color:var(--ink)}
 #ed pre[data-ln]::before{content:attr(data-ln);position:absolute;left:0;top:14px;width:2.8em;text-align:right;white-space:pre;color:var(--muted);opacity:.55;pointer-events:none;user-select:none;-webkit-user-modify:read-only}
 ::highlight(c-kw){color:var(--c-kw)}::highlight(c-str){color:var(--c-str)}::highlight(c-num){color:var(--c-num)}::highlight(c-com){color:var(--c-com)}::highlight(c-fn){color:var(--c-fn)}::highlight(c-ty){color:var(--c-ty)}::highlight(c-prop){color:var(--c-prop)}::highlight(c-tag){color:var(--c-tag)}::highlight(c-attr){color:var(--c-attr)}::highlight(c-lit){color:var(--c-lit)}::highlight(c-op){color:var(--c-op)}
+::highlight(tag){color:var(--acc)}
+:is(#ed,#hPrev) a.nl{color:var(--acc);font-weight:600;cursor:pointer;text-decoration:none;background:color-mix(in srgb,var(--acc) 10%,transparent);border-radius:7px;padding:.05em .35em}:is(#ed,#hPrev) a.nl.gone{color:var(--muted);text-decoration:line-through}
+#outline b.bl{padding-top:16px}
 ::highlight(c-match){background-color:color-mix(in srgb,var(--acc) 32%,transparent)}
 #cbar,#tbar{position:fixed;z-index:44;display:none;gap:4px;flex-wrap:wrap;justify-content:flex-end;max-width:calc(100vw - 16px)}#cbar.on,#tbar.on{display:flex}
 :is(#cbar,#tbar) button{border:0;background:var(--tb);color:var(--btn);font:700 12px var(--ui);padding:4px 11px;border-radius:999px;box-shadow:0 2px 8px var(--sh)}
@@ -206,10 +216,12 @@ dialog::backdrop{background:#0009}
 #pl span{overflow:hidden;text-overflow:ellipsis}
 #pl p{padding:8px 14px}
 [hidden]{display:none!important}
-#mods{width:min(520px,94vw);max-height:88vh;padding:22px;overflow-y:auto}
-#mods b.t{display:block;font-size:17px;color:var(--strong);margin:6px 0}#mods p{margin:0 0 10px;font-size:13px}
+:is(#mods,#trash){width:min(520px,94vw);max-height:88vh;padding:22px;overflow-y:auto}
+:is(#mods,#trash) b.t{display:block;font-size:17px;color:var(--strong);margin:6px 0}:is(#mods,#trash) p{margin:0 0 10px;font-size:13px}
 #mods label{display:flex;gap:12px;padding:9px 10px;border-radius:14px;cursor:pointer}#mods label:hover{background:var(--qBg)}
-#mods label b{display:block;font-size:14px;color:var(--strong)}#mods small{color:var(--muted);font-size:12.5px}
+#mods label b{display:block;font-size:14px;color:var(--strong)}:is(#mods,#trash) small{color:var(--muted);font-size:12.5px}
+.tr{display:flex;align-items:center;gap:8px;padding:8px 4px}.tr span{flex:1;min-width:0}.tr b,.tr small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tr b{font-size:14px;color:var(--strong)}
+#trash .df{margin-top:14px}
 #mods input{width:18px;height:18px;margin-top:2px;flex:none;accent-color:var(--acc)}
 #keys{width:min(620px,94vw);padding:22px}
 #keys b.t{display:block;font-size:17px;color:var(--strong);margin-bottom:12px}

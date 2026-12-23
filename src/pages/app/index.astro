@@ -13,8 +13,9 @@ import Seo from '../../components/Seo.astro';
 <aside id="side">
 <div class="sh"><a class="home" href="/?home" title="Distractfree Note home page"><img src="/favicon.svg" alt="" width="24" height="24"><b>Notes</b></a><button class="ib" id="newBtn" data-i="plus" title="New note"></button></div>
 <input id="q" type="search" placeholder="Search notes" aria-label="Search notes">
+<div id="tags" data-mod="links"></div>
 <div id="docs"></div>
-<div class="sf"><button class="pill" id="backupBtn" title="Download every note as .md files in a .zip">Back up all</button><button class="pill" id="importBtn" title="Import a backup .zip or .md / .txt files">Import</button></div>
+<div class="sf"><button class="pill" id="backupBtn" title="Download every note as .md files in a .zip">Back up all</button><button class="pill" id="importBtn" title="Import a backup .zip or .md / .txt files">Import</button><button class="ib sm" id="trashBtn" data-i="trash" title="Trash"></button></div>
 <nav class="sl" aria-label="Site"><a href="/?home">Home</a><a href="/guides/">Guides</a><a href="/privacy/">Privacy</a></nav>
 <p class="hint">Saved in this browser · drop files to import</p>
 </aside>
@@ -98,9 +99,11 @@ import Seo from '../../components/Seo.astro';
 <div id="tbar"><button data-t="row+">+ Row</button><button data-t="col+">+ Column</button><button data-t="row-">− Row</button><button data-t="col-">− Column</button><button data-t="more">More ▾</button><button data-t="del" class="dg">Delete table</button></div>
 <div class="pop menu" id="tpl">
 <button data-t="blank">Blank note</button>
+<button data-t="daily">Today’s note <small>daily</small></button>
 <button data-mod="exam" data-t="exam">Exam practice <small>Q + marks</small></button>
 <button data-t="rev">Revision notes <small>terms, equations</small></button>
 <button data-t="prac">Practical write-up <small>method, risks</small></button>
+<div id="tplU"></div>
 </div>
 <div class="pop menu" id="exp">
 <button data-a="md">Save as Markdown <small>.md</small></button>
@@ -150,6 +153,7 @@ import Seo from '../../components/Seo.astro';
 <dialog id="pal"><input id="pq" autocomplete="off" aria-label="Command palette"><div id="pl"></div></dialog>
 <dialog id="keys"><b class="t">Keyboard shortcuts</b><div id="kl"></div><div class="df" style="margin-top:16px"><a class="pill" href="/guides/markdown-shortcuts/">Full guide</a><button class="pill pri" id="kClose">Done</button></div></dialog>
 <dialog id="mods"><b class="t">Modules</b><p class="muted">Untick what you don’t use. Unticked modules aren’t downloaded or kept for offline use, and your notes don’t change.</p><div id="modL"></div><b class="t">Analytics</b><div id="modA"></div><p class="muted">Changes to analytics finish when you reload.</p><div class="df"><button class="pill pri" id="mClose">Done</button></div></dialog>
+<dialog id="trash"><b class="t">Trash</b><p class="muted">Deleted notes stay here for 30 days, or until browser storage is full. Backups don’t include them.</p><div id="trL"></div><div class="df"><button class="pill" id="trE">Empty trash</button><button class="pill pri" id="trX">Done</button></div></dialog>
 <dialog id="hist">
 <div class="hh"><b>Version history</b><span class="muted">A snapshot every 3 minutes while you write, plus before restores and switches. Last 40 kept.</span><button class="ib" id="hClose" data-i="x" title="Close"></button></div>
 <div class="hb"><div id="hList"></div><div id="hPrev"></div></div>
