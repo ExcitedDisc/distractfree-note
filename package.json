@@ -30,6 +30,12 @@
     "diff": "^9.0.0",
     "katex": "^0.19.1",
     "lucide": "^1.93.0",
-    "minisearch": "^7.3.0"
+    "mathjs": "^15.3.0",
+    "mermaid": "^13.0.0",
+    "minisearch": "^7.3.0",
+    "prettier": "^3.10.3",
+    "pyodide": "^314.0.8",
+    "sql.js": "^1.17.0",
+    "ts-fsrs": "^5.4.2"
   }
 }

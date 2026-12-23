@@ -4,7 +4,7 @@ const SHELL = ['/app/', '/manifest.webmanifest', '/favicon.svg', '/icon-192.png'
 // Build files have hashed names, so find them by reading the editor page, then the files it loads.
 const read = async (cache, path) => (await cache.match(path, { ignoreVary: true }))?.text() ?? ''
 const paths = (found, from) => [...new Set(found.map((f) => new URL(f, new URL(from, location.origin)).pathname))]
-const refs = async (cache, path) => paths((await read(cache, path)).match(/(?:\/_astro\/|\.\/)[\w.-]+\.(?:m?js|css|woff2|wasm)\b/g) || [], path)
+const refs = async (cache, path) => paths((await read(cache, path)).match(/(?:\/_astro\/|\.\/)[\w.-]+\.(?:m?js|css|woff2|wasm|zip|json)\b/g) || [], path)
 const staticImports = async (cache, path) => paths([...(await read(cache, path)).matchAll(/(?:from|import)\s*["'](\.\/[\w.-]+\.js)["']/g)].map((m) => m[1]), path)
 
 // The editor itself. Optional modules are added by syncModules.
@@ -17,7 +17,7 @@ const precache = async () => {
 }
 
 // Keeps the files of modules the user has on, and drops the ones they turned off.
-const owner = (path, all) => (/\/(maths|katex)/i.test(path) ? 'maths' : all.find((k) => path.includes(`/${k}.`)))
+const owner = (path, all) => all.find((k) => path.includes(`/mod-${k}.`))
 const syncModules = async ({ off, all }) => {
   const cache = await caches.open(CACHE)
   const queue = await refs(cache, '/app/')

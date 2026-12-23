@@ -40,7 +40,7 @@ public/                        robots.txt, llms.txt, _headers, manifest, service
 
 ## Modules
 
-`MODS` in `src/scripts/modules/registry.js` lists the optional features. Each is a file in `src/scripts/modules/` loaded with `import()`; `eager` ones load at start, the rest on first use. Gate any UI for a module with `data-mod="name"` or `on('name')`. The page tells the service worker which modules are off, and it drops files only they use from the offline cache (it finds a module by file name, so keep file and module names the same).
+`MODS` in `src/scripts/modules/registry.js` lists the optional features. Each is a file in `src/scripts/modules/` loaded with `import()`; `eager` ones load at start, the rest on first use. Gate any UI for a module with `data-mod="name"` or `on('name')`. The page tells the service worker which modules are off, and it drops files only they use from the offline cache (it finds a module by its `mod-NAME` build file, so keep file and module names the same).
 
 Set `off:true` on heavy modules (over about 100 KB) so they start off. `wb-mods` stores only the user's own choices; `offer('name')` suggests a module when a note needs one that is off.
 

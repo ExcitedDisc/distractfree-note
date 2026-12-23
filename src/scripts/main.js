@@ -22,9 +22,9 @@ const count=s=>(s.match(/\S+/g)||[]).length;
 const firstLine=s=>s.replace(/​/g,'').trim().split('\n')[0].trim().slice(0,60);
 const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const txtToHtml=s=>s.replace(/\r/g,'').split('\n').map(l=>`<p>${esc(l)||'<br>'}</p>`).join('');
-const ALIAS={js:'js',javascript:'js',ts:'js',typescript:'js',jsx:'js',tsx:'js',node:'js',py:'py',python:'py',python3:'py',java:'java',c:'c',cpp:'c','c++':'c',h:'c',hpp:'c',cc:'c',cs:'cs',csharp:'cs','c#':'cs',html:'html',xml:'html',svg:'html',htm:'html',vue:'html',css:'css',scss:'css',less:'css',json:'json',sql:'sql',mysql:'sql',postgres:'sql',sqlite:'sql',sh:'sh',bash:'sh',shell:'sh',zsh:'sh',console:'sh',terminal:'sh',text:'plain',txt:'plain',plain:'plain'};
+const ALIAS={js:'js',javascript:'js',ts:'js',typescript:'js',jsx:'js',tsx:'js',node:'js',py:'py',python:'py',python3:'py',java:'java',c:'c',cpp:'c','c++':'c',h:'c',hpp:'c',cc:'c',cs:'cs',csharp:'cs','c#':'cs',html:'html',xml:'html',svg:'html',htm:'html',vue:'html',css:'css',scss:'css',less:'css',json:'json',sql:'sql',mysql:'sql',postgres:'sql',sqlite:'sql',sh:'sh',bash:'sh',shell:'sh',zsh:'sh',console:'sh',terminal:'sh',text:'plain',txt:'plain',plain:'plain',diff:'diff',patch:'diff',mermaid:'mermaid',plot:'plot',graph:'plot'};
 const normLang=s=>ALIAS[(s||'').toLowerCase()]||'';
-const EXN={js:'javascript',py:'python',java:'java',c:'cpp',cs:'csharp',html:'html',css:'css',json:'json',sql:'sql',sh:'bash',plain:'text'};
+const EXN={js:'javascript',py:'python',java:'java',c:'cpp',cs:'csharp',html:'html',css:'css',json:'json',sql:'sql',sh:'bash',plain:'text',diff:'diff',mermaid:'mermaid',plot:'plot'};
 const okUrl=u=>/^(https?:|mailto:|#|\/)/i.test(u);
 const plain=h=>h.replace(/<[^>]+>/g,' ').replace(/&nbsp;/g,' ').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&');
 const plainBlocks=h=>plain(h.replace(/<\/(p|h\d|li|div|pre|blockquote|tr)>|<br\s*\/?>/gi,'\n'));
@@ -278,7 +278,7 @@ $('mClose').onclick=()=>$('mods').close();$('modsBtn').onclick=$('modsBtn2').onc
 const meta=document.querySelector('meta[name=theme-color]'),THEMES=['dark','light','paper'];
 let themePref=get('writebox-theme','system');
 const sysT=()=>matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';
-const applyTheme=p=>{themePref=p;set('writebox-theme',p);const t=p==='system'?sysT():p;root.dataset.theme=t;$('themeBtn').innerHTML=svg(I[t]);$('sTheme').value=p;$('themeBtn').title=`Theme: ${p==='system'?'system ('+t+')':t}. Click to switch`;requestAnimationFrame(()=>meta.content=getComputedStyle(root).getPropertyValue('--bg').trim())};
+const applyTheme=p=>{themePref=p;set('writebox-theme',p);const t=p==='system'?sysT():p;root.dataset.theme=t;$('themeBtn').innerHTML=svg(I[t]);$('sTheme').value=p;$('themeBtn').title=`Theme: ${p==='system'?'system ('+t+')':t}. Click to switch`;if(loaded)refreshSoon();requestAnimationFrame(()=>meta.content=getComputedStyle(root).getPropertyValue('--bg').trim())};
 $('themeBtn').onclick=()=>{const t=THEMES[(THEMES.indexOf(root.dataset.theme)+1)%3];applyTheme(t);toast('Theme: '+t[0].toUpperCase()+t.slice(1))};
 $('sTheme').onchange=e=>applyTheme(e.target.value);
 matchMedia('(prefers-color-scheme: light)').addEventListener?.('change',()=>{if(themePref==='system')applyTheme('system')});
@@ -565,8 +565,25 @@ const stats=()=>{
   if(S.goal){const p=Math.min(1,w/S.goal);ring.style.strokeDashoffset=C*(1-p);ring.style.stroke=p>=1?'var(--ok)':'var(--acc)';tip+=` · goal ${w}/${S.goal}`}
   $('stat').title=tip+' · click to set a word goal';
 };
+// ---------- boxes under code blocks: live previews and the output of code that was run ----------
+// They are drawn in shadow roots and left out of saved notes, so a note's text is only ever the code block.
+const FENCE=Object.fromEntries(MODK.flatMap(k=>(MODS[k].fence||[]).map(l=>[l,k]))),PV=new WeakMap();
+const boxOf=pre=>{let v=PV.get(pre);if(!v){v=document.createElement('div');v.className='pv';v.contentEditable='false';v.attachShadow({mode:'open'});PV.set(pre,v)}return v};
+const syncPv=()=>{
+  const live=new Set();
+  for(const pre of ed.querySelectorAll('pre')){
+    const k=FENCE[pre.dataset.lang];if(k&&!on(k))offer(k);
+    const show=k&&on(k),v=show?boxOf(pre):PV.get(pre);if(!v||!show&&!v.keep)continue;
+    live.add(v);if(pre.nextElementSibling!==v)pre.after(v);if(!show)continue;
+    const t=codeText(pre),key=root.dataset.theme+t;if(v.key===key)continue;
+    clearTimeout(v.wait);v.wait=setTimeout(()=>need(k).then(m=>m.preview(t,v.shadowRoot)).catch(e=>{console.error(e);v.key=null;v.shadowRoot.textContent=MODS[k].n+' could not be loaded'}),v.key===undefined?0:350);v.key=key;
+  }
+  ed.querySelectorAll('.pv').forEach(v=>{if(!live.has(v)){v.shadowRoot?.stop?.();v.remove()}});
+};
+const output=pre=>{const v=boxOf(pre);v.keep=true;syncPv();fix();return v.shadowRoot};
+const closeOutput=pre=>{const v=PV.get(pre);if(v){v.keep=false;PV.delete(pre);v.remove()}};
 let rq=0;
-const refresh=()=>{rq=0;syncToc();syncNotes();ed.querySelectorAll('table').forEach(syncTable);applyFolds();analyze();hlAll();stats();if(on('links'))MX.links?.sync();emit('refresh')};
+const refresh=()=>{rq=0;syncToc();syncPv();syncNotes();ed.querySelectorAll('table').forEach(syncTable);applyFolds();analyze();hlAll();stats();if(on('links'))MX.links?.sync();emit('refresh')};
 const refreshSoon=()=>{if(!rq)rq=requestAnimationFrame(refresh)};
 $('stat').onclick=()=>{openPop($('set'),$('setBtn'));$('sGoal').focus();$('sGoal').select()};
 
@@ -758,7 +775,7 @@ const checkMenus=()=>{
 const clearBlock=b=>{selectNode(b,true);ex('delete');if(!b.isConnected)return;if(!b.firstChild||!b.textContent)b.innerHTML='<br>';caretTo(b,false)};
 
 // ---------- code blocks: highlighting + editor behaviour ----------
-const LANGS={js:{n:'JavaScript / TS',i:2,lc:'//'},py:{n:'Python',i:4,lc:'#'},java:{n:'Java',i:4,lc:'//'},c:{n:'C / C++',i:4,lc:'//'},cs:{n:'C#',i:4,lc:'//'},html:{n:'HTML / XML',i:2,lc:'<!--'},css:{n:'CSS',i:2,lc:'/*'},json:{n:'JSON',i:2,lc:''},sql:{n:'SQL',i:2,lc:'--'},sh:{n:'Bash / shell',i:2,lc:'#'},plain:{n:'Plain text',i:4,lc:''}};
+const LANGS={js:{n:'JavaScript / TS',i:2,lc:'//'},py:{n:'Python',i:4,lc:'#'},java:{n:'Java',i:4,lc:'//'},c:{n:'C / C++',i:4,lc:'//'},cs:{n:'C#',i:4,lc:'//'},html:{n:'HTML / XML',i:2,lc:'<!--'},css:{n:'CSS',i:2,lc:'/*'},json:{n:'JSON',i:2,lc:''},sql:{n:'SQL',i:2,lc:'--'},sh:{n:'Bash / shell',i:2,lc:'#'},diff:{n:'Diff',i:2,lc:''},mermaid:{n:'Mermaid diagram',i:2,lc:'%%'},plot:{n:'Graph',i:2,lc:'#'},plain:{n:'Plain text',i:4,lc:''}};
 const detect=t=>MX.code&&on('code')?MX.code.detect(t):'plain';
 const ptext=pre=>{let s='';for(const n of pre.childNodes)s+=n.nodeType===3?n.data:n.nodeName==='BR'?'\n':n.textContent;return s};
 const codeText=pre=>ptext(pre).replace(/\u200b/g,'').replace(/\n$/,'');
@@ -1019,6 +1036,7 @@ const grpOf=el=>{const g=[el];if(el.dataset.fold)for(let n=el.nextElementSibling
 const withCaret=fn=>{const s=sel(),[a,ao,f,fo]=[s.anchorNode,s.anchorOffset,s.focusNode,s.focusOffset];fn();try{if(a?.isConnected&&f?.isConnected)s.setBaseAndExtent(a,ao,f,fo)}catch{}};
 const blkEdit=fn=>{manual(()=>withCaret(fn));fix();schedule();refreshSoon()};
 const moveBlk=(d,el)=>{
+  ed.querySelectorAll('.pv').forEach(v=>v.remove());
   const li=!el&&up('LI');
   if(li){const o=d<0?li.previousElementSibling:li.nextElementSibling;if(o){blkEdit(()=>d<0?o.before(li):o.after(li));return}}
   let b=el||curBlock();if(!b)return;
@@ -1128,6 +1146,7 @@ const placeCbar=()=>{
   if(r.bottom<wr.top+40||r.top>wr.bottom-20){cbar.classList.remove('on');return}
   const l=pre.dataset.lang;
   $('clang').textContent=(l&&LANGS[l]?LANGS[l].n:'Auto · '+LANGS[detect(ptext(pre))].n)+' ▾';
+  const lg=langOf(pre),bs=MODK.filter(k=>MODS[k].code?.[2].includes(lg)).map(k=>`<button data-k="${k}" title="${esc(MODS[k].n+(on(k)?'':', turned off'))}">${MODS[k].code[0]}</button>`).join('');if($('cx').innerHTML!==bs)$('cx').innerHTML=bs;
   cbar.classList.add('on');cbar.style.top=Math.max(r.top,wr.top)+6+'px';cbar.style.left=Math.max(8,r.right-cbar.offsetWidth-8)+'px';
 };
 cbar.addEventListener('mousedown',e=>e.preventDefault());
@@ -1137,6 +1156,7 @@ $('clang').onclick=()=>{
     pick:x=>{manual(()=>{if(x[2]==='auto')delete pre.dataset.lang;else pre.dataset.lang=x[2]});hlPre(pre);flushHL();schedule();placeCbar();ed.focus({preventScroll:true})}};
   renderMenu();
 };
+$('cx').onclick=async e=>{const k=e.target.closest('[data-k]')?.dataset.k,pre=cbPre;if(!k||!pre)return;if(!on(k)){offer(k,true);return}call(k,MODS[k].code[1],pre)};
 $('cdel').onclick=()=>{if(cbPre)deleteBlock(cbPre,'Code block deleted')};
 $('ccopy').onclick=()=>{if(cbPre){const t=codeText(cbPre);(navigator.clipboard?.writeText(t)||Promise.reject()).then(()=>toast('Code copied'),()=>{const ta=document.createElement('textarea');ta.value=t;document.body.append(ta);ta.select();document.execCommand('copy');ta.remove();toast('Code copied')})}};
 
@@ -1162,7 +1182,7 @@ ed.addEventListener('keydown',e=>{
   hideGrip();
   {const pre=up('PRE');if(pre&&!(e.key==='Backspace'&&lastSc&&U[U.length-1]===lastSc&&lastSc.n===nat&&!ptext(pre).replace(/\n/g,''))&&codeKey(e,pre))return}
   if(!mod&&!e.shiftKey&&sel().isCollapsed&&/^(Backspace|Delete|ArrowUp|Enter)$/.test(e.key)){
-    const bl=blockEl(),top=topOf(sel().anchorNode),prev=top?.previousElementSibling,next=top?.nextElementSibling;
+    const bl=blockEl(),top=topOf(sel().anchorNode),prev=top?.previousElementSibling?.matches('.pv')?top.previousElementSibling.previousElementSibling:top?.previousElementSibling,next=top?.nextElementSibling;
     if(bl&&bl.tagName==='BLOCKQUOTE'&&((e.key==='Enter'&&!bl.textContent.replace(/\u200b/g,'').trim())||(e.key==='Backspace'&&atStart(bl)))){e.preventDefault();run('quote');return}
     if(e.key==='Backspace'&&top&&/^(P|H1|H2|H3)$/.test(top.tagName)&&prev&&/^(PRE|TABLE)$/.test(prev.tagName)&&atStart(top)){
       e.preventDefault();if(!top.textContent.replace(/\u200b/g,'').trim()&&!top.querySelector('.math,img'))manual(()=>top.remove());caretIntoBlock(prev,true);fix();schedule();return}
@@ -1369,7 +1389,8 @@ const fname=()=>(titleOf(doc()).replace(/[^\w\- ]/g,'').trim().slice(0,50)||'unt
 const saveBlob=(name,blob)=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1500)};
 const download=(ext,data,type='text/plain')=>saveBlob(fname()+'.'+ext,new Blob([data],{type:type+';charset=utf-8'}));
 const exportClone=async()=>{
-  const c=cleanClone();for(const a of ['id','contenteditable','spellcheck','class'])c.removeAttribute(a);
+  const c=cleanClone(),pres=[...ed.querySelectorAll('pre')];
+  [...c.querySelectorAll('pre')].forEach((p,i)=>{const s=FENCE[p.dataset.lang]&&PV.get(pres[i])?.shadowRoot.querySelector('svg');if(!s)return;const d=document.createElement('div'),cs=getComputedStyle(root);d.innerHTML=s.outerHTML.replace(/var\((--[\w-]+)\)/g,(m,k)=>cs.getPropertyValue(k).trim().replace(/"/g,"'"));p.replaceWith(d)});for(const a of ['id','contenteditable','spellcheck','class'])c.removeAttribute(a);
   c.querySelectorAll('[contenteditable]').forEach(n=>n.removeAttribute('contenteditable'));
   const hs=[...c.children].filter(n=>/^H[1-3]$/.test(n.tagName));
   c.querySelectorAll('[data-toc]').forEach(t=>{const u=document.createElement('ul');hs.forEach((h,i)=>{h.id='h-'+i;const l=document.createElement('li'),a=document.createElement('a');a.href='#h-'+i;a.textContent=cellText(h);l.append(a);l.style.marginLeft=(+h.tagName[1]-1)*1.2+'em';u.append(l)});t.replaceWith(u)});
@@ -1453,6 +1474,15 @@ const readZip=async buf=>{
   }
   return out;
 };
+// what modules keep outside notes that is worth backing up
+const LSDATA=['wb-exams','wb-results','wb-conf','wb-schemes','wb-days','wb-keys','wb-tasks','wb-prompts','wb-words'],MISCDATA=['cards'];
+const mergeData=async(text,made)=>{
+  let o;try{o=JSON.parse(text)}catch{return}const swap=v=>{let s=JSON.stringify(v);for(const [a,p] of Object.entries(o.ids||{}))if(/^\w{6,}$/.test(a)&&made.has(p))s=s.split(a).join(made.get(p));return JSON.parse(s)};
+  const mix=(a,b)=>Array.isArray(b)?[...new Map([...(Array.isArray(a)?a:[]),...b].map(x=>[JSON.stringify(x),x])).values()]:{...b,...a};
+  for(const k of LSDATA)if(o.ls?.[k]&&typeof o.ls[k]==='object')setJ(k,mix(getJ(k,null),swap(o.ls[k])));
+  for(const k of MISCDATA)if(o.misc?.[k]&&typeof o.misc[k]==='object')await store.misc.put(k,mix(await store.misc.get(k),swap(o.misc[k])));
+  MX.cards?.forget();emit('mods');
+};
 const buildBackup=async()=>{
   saveNow();const used=new Set(),clean=s=>s.replace(/[\\/:*?"<>|]/g,'').trim();
   const pathFor=(t,f)=>{const base=clean(t).slice(0,60)||'Untitled',dir=normF((f||'').split('/').map(clean).join('/')),pre=dir?dir+'/':'';let nm=pre+base,i=2;while(used.has(nm.toLowerCase()))nm=`${pre}${base} ${i++}`;used.add(nm.toLowerCase());return nm};
@@ -1462,6 +1492,9 @@ const buildBackup=async()=>{
   const md=(h,name)=>{const div=document.createElement('div');div.innerHTML=h;return {name:name+'.md',text:toMd(div,{file:true,names})}};
   const files=idx.filter(d=>!d.enc).map(d=>md(get('wb-d-'+d.id,''),paths.get(d.id))),notes=idx.length;
   const W=Object.fromEntries(idx.filter(d=>d.ws).map(d=>[d.enc?'.encrypted/'+d.id+'.json':paths.get(d.id)+'.md',d.ws]));if(Object.keys(W).length)files.push({name:'.workspaces.json',text:JSON.stringify(W)});
+  // schedules and results refer to notes by id, which changes on import, so the ids are listed with their files
+  const ls=Object.fromEntries(LSDATA.map(k=>[k,getJ(k,null)]).filter(x=>x[1])),misc={};for(const k of MISCDATA){const v=await store.misc.get(k).catch(()=>null);if(v)misc[k]=v}
+  if(Object.keys(ls).length||Object.keys(misc).length)files.push({name:'.data.json',text:JSON.stringify({ids:Object.fromEntries(idx.map(d=>[d.id,d.enc?'.encrypted/'+d.id+'.json':paths.get(d.id)+'.md'])),ls,misc})});
   // encrypted notes stay encrypted in the backup
   for(const d of idx.filter(d=>d.enc)){await store.settle();const x=(await need('vault')).exportNote(d.id);if(!x)throw new Error('No key details for an encrypted note');files.push({name:`.encrypted/${d.id}.json`,text:JSON.stringify({...x,name:d.name,folder:d.folder})})}
   T.forEach(t=>files.push(md(t.h,pathFor(t.n,'.templates'))));
@@ -1488,10 +1521,10 @@ const importFiles=async files=>{
         try{f=new File([await unsealFile(p,await f.arrayBuffer())],'backup.zip')}catch{toast('That password didn’t work, or the file is damaged');return}
       }
       if(/\.zip$/i.test(f.name)||f.type==='application/zip'){
-        const all=await readZip(await f.arrayBuffer()),WS=(()=>{try{return JSON.parse(all.find(x=>x.name==='.workspaces.json')?.text||'{}')}catch{return {}}})(),inWs=(x,had)=>{if(typeof WS[x]==='string'&&last!==had){const w=WS[x].slice(0,40),L=getJ('wb-ws',[]);doc(last).ws=w;if(!L.includes(w))setJ('wb-ws',[...L,w])}},im=all.filter(x=>/(^|\/)images\/[^/]+\.(png|jpe?g|gif)$/i.test(x.name)),map=[];
+        const all=await readZip(await f.arrayBuffer()),WS=(()=>{try{return JSON.parse(all.find(x=>x.name==='.workspaces.json')?.text||'{}')}catch{return {}}})(),made=new Map(),inWs=(x,had)=>{if(last!==had)made.set(x,last);if(typeof WS[x]==='string'&&last!==had){const w=WS[x].slice(0,40),L=getJ('wb-ws',[]);doc(last).ws=w;if(!L.includes(w))setJ('wb-ws',[...L,w])}},im=all.filter(x=>/(^|\/)images\/[^/]+\.(png|jpe?g|gif)$/i.test(x.name)),map=[];
         for(const x of im){const was=x.name.split('/').pop();try{const now=await (await need('images')).restore(was,x.data);if(now!==was)map.push([`(images/${was})`,`(images/${now})`])}catch{toast(`Couldn't read ${was}`)}}
         for(const x of all.filter(x=>/^\.encrypted\/[^/]+\.json$/.test(x.name))){try{const o=JSON.parse(x.text),h=await (await need('vault')).importNote(o);if(h===null)break;last=addDoc(h,String(o.name||''),normF(String(o.folder||'')));added.push(last);n++;inWs(x.name)}catch{toast('An encrypted note could not be opened');break}}
-        for(const x of all)if(!im.includes(x)&&!x.name.startsWith('.encrypted/')){const had=last;add(x.name,map.reduce((s,[a,b])=>s.split(a).join(b),x.text));inWs(x.name,had)}setJ('wb-index',idx)}
+        for(const x of all)if(!im.includes(x)&&!x.name.startsWith('.encrypted/')){const had=last;add(x.name,map.reduce((s,[a,b])=>s.split(a).join(b),x.text));inWs(x.name,had)}setJ('wb-index',idx);const data=all.find(x=>x.name==='.data.json');if(data)await mergeData(data.text,made)}
       else if(/\.(md|markdown|txt|text|csv|tsv)$/i.test(f.name)||f.type.startsWith('text/'))add(f.name,await f.text())}
     catch{toast(`Couldn't read ${f.name}`)}
   }
@@ -1602,7 +1635,7 @@ document.addEventListener('click',e=>{if(e.target.closest('a[href^="/"]')){saveN
 document.addEventListener('visibilitychange',()=>{if(document.hidden){saveNow();savePos()}});
 
 // ---------- init ----------
-const api={keep:()=>set('wb-d-'+cur,serialize()),get,plainBlocks,titleOf,linkKey,findNote,inTrash,addDoc,renderList:()=>renderList(),docs:()=>idx,nid,set,insBlock,restoreSel,$,esc,ask,manual,schedule,refreshSoon,refresh,colsOf,setCols,bodyRows,cellText,setCell,optsOf,caretTo,ed,S,MK,saveSet,doc,toMd,count,toast,copySync,keepSel,openPop,closePops,saveNow,store,on,need,setMod,view,load,titleUI,saveIndex:()=>setJ('wb-index',idx),buildBackup,backupAll,saveBlob,pickFiles:()=>fileIn.click(),hook,openPal,commandList,combo,renderMath,renderImages:r=>{if(on('images'))need('images').then(m=>m.hydrate(r),()=>{})},visible,folders,normF,delDoc:id=>delDoc(id),reload:()=>{dirty=false;loaded=false;load(cur)},codeText,mdToHtml,isMod:e=>e.ctrlKey||e.metaKey};
+const api={keep:()=>set('wb-d-'+cur,serialize()),get,plainBlocks,titleOf,linkKey,findNote,inTrash,addDoc,renderList:()=>renderList(),docs:()=>idx,nid,set,insBlock,restoreSel,$,esc,ask,manual,schedule,refreshSoon,refresh,colsOf,setCols,bodyRows,cellText,setCell,optsOf,caretTo,ed,S,MK,saveSet,doc,toMd,count,toast,copySync,keepSel,openPop,closePops,saveNow,store,on,need,setMod,view,load,titleUI,saveIndex:()=>setJ('wb-index',idx),buildBackup,backupAll,saveBlob,pickFiles:()=>fileIn.click(),hook,openPal,commandList,combo,renderMath,renderImages:r=>{if(on('images'))need('images').then(m=>m.hydrate(r),()=>{})},visible,folders,normF,delDoc:id=>delDoc(id),reload:()=>{dirty=false;loaded=false;load(cur)},codeText,mdToHtml,ex,langOf,output,closeOutput,makeZip,readZip,curTable,questions:()=>{analyze();return QS}};
 ed.dataset.k=MK+'+P';
 if(!Array.isArray(idx)||!idx.length){
   const oldH=get('writebox-dark-html'),oldT=get('writebox-dark');

@@ -28,6 +28,9 @@ const LANGS={
   json:{parts:[['prop',/"(?:\\.|[^"\\\n])*"(?=\s*:)/.source],['str',RX.dq],['lit',kw('true false null')],['num',/-?\b\d+(?:\.\d+)?(?:[eE][+-]?\d+)?\b/.source]]},
   sql:{flags:'i',parts:[['com',RX.cd],['com',RX.cb],['str',RX.sq],['str',RX.dq],['kw',kw(KW.sql)],['lit',kw(LIT.sql)],['ty',kw('int integer varchar char text date datetime timestamp boolean float real decimal numeric serial bigint')],['num',RX.num],['fn',RX.fn],['op',RX.op]]},
   sh:{parts:[['com',/(?:^|[ \t])#[^\n]*/.source],['str',RX.dq],['str',RX.sq],['prop',/\$\{?[\w@#?*!-]+\}?/.source],['kw',kw(KW.sh)],['ty',kw(TY.sh)],['lit',kw(LIT.sh)],['num',RX.num],['op',/[|&;<>]+/.source]]},
+  diff:{parts:[['fn',/^@@.*$/.source],['com',/^(?:---|\+\+\+|diff |index ).*$/.source],['str',/^\+.*$/.source],['tag',/^-.*$/.source]]},
+  mermaid:{parts:[['com',/%%.*$/.source],['str',RX.dq],['kw',/^\s*(?:flowchart|graph|sequenceDiagram|classDiagram|stateDiagram(?:-v2)?|erDiagram|gantt|pie|mindmap|timeline|gitGraph|journey|section|title|subgraph|end|participant|actor|loop|alt|else|note)\b/.source],['op',/[-=.<>|:]{2,}/.source]]},
+  plot:{parts:[['com',/#.*$/.source],['kw',/^\s*(?:x|y|title|xlabel|ylabel|points?|fit|slider)(?=\s*:)/.source],['num',RX.num],['fn',RX.fn],['op',RX.op]]},
   plain:{parts:[]}
 };
 const RE={};

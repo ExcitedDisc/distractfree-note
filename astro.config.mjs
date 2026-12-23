@@ -11,5 +11,11 @@ export default defineConfig({
     filter: (page) => !/\/(app|404)\/?$/.test(new URL(page).pathname),
     serialize: (item) => ({ ...item, lastmod: PAGE_DATES[new URL(item.url).pathname] }),
   })],
-  vite: { build: { target: 'es2022' } },
+  // Optional modules get a "mod-" prefix so the service worker can tell them from library files with the same name.
+  vite: {
+    build: { target: 'es2022' },
+    environments: { client: { build: { rolldownOptions: { output: {
+      chunkFileNames: (c) => `_astro/${/\/src\/scripts\/modules\//.test(c.facadeModuleId || '') ? 'mod-' : ''}[name].[hash].js`,
+    } } } } },
+  },
 })
