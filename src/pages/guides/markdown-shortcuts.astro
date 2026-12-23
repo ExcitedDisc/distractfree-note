@@ -17,6 +17,8 @@ const typing = [
   ['*text*', 'Italic', 'Formats when you type the closing *'],
   ['`text`', 'Inline code', 'Formats when you type the closing `'],
   ['~~text~~', 'Strikethrough', 'Formats when you type the closing ~~'],
+  ['[[', 'Link to another note', 'Pick a note, or keep typing to create one'],
+  ['#tag', 'Tag', 'No space after the #; click it in the sidebar to filter'],
   ['==text==', 'Highlight', 'Formats when you type the closing =='],
 ]
 
@@ -32,6 +34,8 @@ const keys = [
   ['Ctrl + \\', 'Show or hide the notes sidebar'],
   ['Ctrl + Shift + V', 'Paste without converting Markdown'],
   ['Ctrl + /', 'Show every shortcut (comments lines inside code)'],
+  ['Alt + ↑  /  Alt + ↓', 'Move the block, list item or table row'],
+  ['Alt + Shift + ↓', 'Duplicate the block'],
   ['Tab  /  Shift + Tab', 'Indent a list, or move between table cells'],
   ['Esc', 'Close menus, find, focus mode or self-test'],
 ]
@@ -50,6 +54,8 @@ const symbols = [['\\ohm', 'Ω'], ['\\micro', 'μ'], ['\\degree', '°'], ['\\squ
       <ol>
         <li><a href="#typing">Markdown you can type</a></li>
         <li><a href="#blocks">The / block menu</a></li>
+        <li><a href="#tables">Tables and boards</a></li>
+        <li><a href="#callouts">Callouts and toggles</a></li>
         <li><a href="#symbols">The \ symbol menu</a></li>
         <li><a href="#keys">Keyboard shortcuts</a></li>
         <li><a href="#paste">Pasting Markdown</a></li>
@@ -66,7 +72,24 @@ const symbols = [['\\ohm', 'Ω'], ['\\micro', 'μ'], ['\\degree', '°'], ['\\squ
     <p>Smart punctuation also turns straight quotes into curly ones, <code>--</code> into an en dash, <code>---</code> inside a sentence into an em dash, <code>-&gt;</code> into an arrow and <code>...</code> into an ellipsis. You can switch it off in Settings.</p>
 
     <h2 id="blocks">The / block menu</h2>
-    <p>Type <kbd>/</kbd> at the start of an empty line to open a menu of blocks: headings, lists, checklists, quotes, code blocks, tables, dividers, maths, symbols and exam questions. Keep typing to filter it, then press <kbd>Enter</kbd>.</p>
+    <p>Type <kbd>/</kbd> at the start of an empty line to open a menu of blocks: headings, lists, checklists, quotes, code blocks, tables, dividers, maths, symbols, exam questions, callouts, toggles, images, today’s date and a table of contents. Keep typing to filter it, then press <kbd>Enter</kbd>.</p>
+
+    <h2 id="tables">Tables and boards</h2>
+    <p>Paste cells from Excel or Google Sheets to make a table, or paste them into an existing one to fill it in. With the cursor in a table, choose <strong>More</strong> to sort, move or align a column, or to turn it into checkboxes, dates or a list of options.</p>
+    <p><strong>Open as board</strong> shows the same table as cards, grouped by an options column. Moving a card changes the table. Column types are saved in <code>.md</code> files as a comment, which other apps ignore.</p>
+
+    <h2 id="callouts">Callouts and toggles</h2>
+    <p>Both come from the <kbd>/</kbd> menu, or you can paste them as Markdown:</p>
+    <pre class="code">{`> [!TIP]
+> Always give the unit.
+
+<details>
+<summary>Show the answer</summary>
+
+R = V / I
+
+</details>`}</pre>
+    <p>Click a callout’s icon to change it to a note, tip, important or warning.</p>
 
     <h2 id="symbols">The \ symbol menu</h2>
     <p>Type a backslash followed by a name to insert a symbol, which is handy for science and maths notes. Press <kbd>Enter</kbd> or a space to insert it.</p>

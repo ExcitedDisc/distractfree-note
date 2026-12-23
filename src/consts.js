@@ -11,7 +11,7 @@ export const ORG_ID = `${SITE_URL}/#publisher`
 export const PUBLISHED = '2026-12-16'
 const UPDATED = '2026-12-23'
 
-export const PAGE_DATES = { '/': UPDATED, '/guides/': UPDATED, '/privacy/': PUBLISHED }
+export const PAGE_DATES = { '/': UPDATED, '/guides/': UPDATED, '/privacy/': UPDATED }
 
 export const GUIDES = [
   {
