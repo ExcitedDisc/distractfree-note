@@ -1,16 +1,16 @@
 ---
 import Site from '../../layouts/Site.astro'
 import GuideNext from '../../components/GuideNext.astro'
-import { GUIDES, articleLd, PUBLISHED } from '../../consts.js'
+import { GUIDES, articleLd } from '../../consts.js'
 
 const g = GUIDES[1]
 ---
-<Site title={g.title} description={g.description} type="article" published={PUBLISHED} modified={PUBLISHED}
+<Site title={g.title} description={g.description} type="article" published={g.published} modified={g.modified}
   crumbs={[{ name: 'Guides', path: '/guides/' }, { name: g.title, path: g.path }]} jsonld={[articleLd(g)]}>
   <article class="prose">
-    <h1>Practising exam questions</h1>
+    <h1>{g.title}</h1>
     <p class="meta">Guide · about 4 minutes</p>
-    <p class="lead">Distractfree Note understands exam-style questions. Write them the way they appear on the paper and it tracks how much you have written for each one, then lets you test yourself.</p>
+    <p class="lead">To practise an exam question, write it out with its marks, answer it without your notes, check you have made roughly one point per mark, then compare with the mark scheme and try again later. Distractfree Note helps by tracking how much you have written for each question and hiding your answers when you want to test yourself.</p>
 
     <nav class="toc" aria-label="On this page">
       <b>On this page</b>
@@ -62,7 +62,7 @@ const g = GUIDES[1]
     <h2 id="tips">Tips for better answers</h2>
     <ul>
       <li>Aim for one clear point per mark, and look at the command word: <em>state</em>, <em>describe</em> and <em>explain</em> ask for different things.</li>
-      <li>For calculations, write the equation, substitute the values, then give the answer with units. Type <code>\ohm</code> or <code>\squared</code> for symbols.</li>
+      <li>For calculations, write the equation, substitute the values, then give the answer with units. Type <code>\ohm</code> or <code>\squared</code> for symbols, or see <a href="/guides/latex-maths-notes/">how to write LaTeX maths</a> for full equations.</li>
       <li>For 6-mark questions, plan with a quick bullet list first, then write it up in full sentences.</li>
       <li>Use <strong>Version history</strong> to look back at an earlier attempt after you have improved an answer.</li>
     </ul>

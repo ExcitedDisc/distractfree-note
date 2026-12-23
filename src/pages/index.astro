@@ -1,7 +1,8 @@
 ---
 import Site from '../layouts/Site.astro'
 import Icon from '../components/Icon.astro'
-import { SITE_NAME, SITE_URL, PUBLISHER, DEFAULT_DESCRIPTION } from '../consts.js'
+import Faq from '../components/Faq.astro'
+import { SITE_NAME, SITE_URL, PUBLISHER, DEFAULT_DESCRIPTION, APP_ID, ORG_ID, TOPICS, faqLd } from '../consts.js'
 
 const features = [
   ['Type', 'Markdown as you type', 'Type # for a heading, - for a list or **bold** and it formats instantly. Paste Markdown and it converts.'],
@@ -27,17 +28,19 @@ const jsonld = [
   {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
+    '@id': `${SITE_URL}/#website`,
     name: SITE_NAME,
     url: `${SITE_URL}/`,
     description: DEFAULT_DESCRIPTION,
     inLanguage: 'en-GB',
-    publisher: { '@type': 'Organization', name: PUBLISHER },
+    publisher: { '@type': 'Organization', '@id': ORG_ID, name: PUBLISHER },
   },
   {
     '@context': 'https://schema.org',
     '@type': 'WebApplication',
+    '@id': APP_ID,
     name: SITE_NAME,
-    url: `${SITE_URL}/app/`,
+    url: `${SITE_URL}/`,
     description: DEFAULT_DESCRIPTION,
     applicationCategory: 'ProductivityApplication',
     applicationSubCategory: 'Note-taking and writing',
@@ -49,17 +52,14 @@ const jsonld = [
     screenshot: `${SITE_URL}/screenshot.webp`,
     image: `${SITE_URL}/og.png`,
     featureList: features.map((f) => f[1]),
-    publisher: { '@type': 'Organization', name: PUBLISHER },
+    sameAs: 'https://github.com/ExcitedDisc/distractfree-note',
+    publisher: { '@id': ORG_ID },
   },
-  {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
-  },
+  faqLd(faq),
 ]
 ---
 <Site
-  title="Distractfree Note: Free Distraction-Free Notes Editor"
+  title="Free Distraction-Free Writing App | Distractfree Note"
   rawTitle={true}
   description={DEFAULT_DESCRIPTION}
   path="/"
@@ -71,8 +71,8 @@ const jsonld = [
   <section class="hero">
     <div class="wrap">
       <div>
-        <h1>Distraction-free notes that stay out of your way</h1>
-        <p class="lead">A calm writing space in your browser with Markdown as you type, code highlighting, maths and exam-practice tools. No account. Your notes never leave your device.</p>
+        <h1>A distraction-free writing app in your browser</h1>
+        <p class="lead">A calm online notes editor with Markdown as you type, code highlighting, maths and exam-practice tools. No sign-up. Your notes never leave your device.</p>
         <div class="ctas">
           <a class="btn" href="/app/">Start writing, it’s free</a>
           <a class="btn ghost" href="/guides/">Read the guides</a>
@@ -82,6 +82,16 @@ const jsonld = [
       <figure class="shot">
         <img src="/screenshot.webp" width="1280" height="800" alt="The Distractfree Note editor showing physics exam answers with word-count badges and a highlighted Python code block" fetchpriority="high" decoding="async" />
       </figure>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="what">
+    <div class="wrap" style="max-width:860px">
+      <h2 id="what">What is Distractfree Note?</h2>
+      <p>Distractfree Note is a free, open-source writing app that runs in your web browser. It formats Markdown as you type, highlights code, renders LaTeX maths and tracks exam-style answers. There is no account: notes are saved in your own browser, work offline and export to Markdown, HTML, plain text or PDF.</p>
+      <ul>
+        {TOPICS.map((t) => <li><a href={t.path}>{t.title}</a></li>)}
+      </ul>
     </div>
   </section>
 
@@ -134,12 +144,7 @@ const jsonld = [
   <section class="faq" aria-labelledby="faq">
     <div class="wrap" style="max-width:860px">
       <h2 id="faq">Frequently asked questions</h2>
-      {faq.map(([q, a]) => (
-        <details>
-          <summary>{q}</summary>
-          <p>{a}</p>
-        </details>
-      ))}
+      <Faq items={faq} />
     </div>
   </section>
 

@@ -1,0 +1,76 @@
+---
+import 'katex/dist/katex.min.css'
+import katex from 'katex'
+import Site from '../../layouts/Site.astro'
+import GuideNext from '../../components/GuideNext.astro'
+import { GUIDES, articleLd } from '../../consts.js'
+
+const g = GUIDES.find((x) => x.path === '/guides/latex-maths-notes/')
+const tex = (t) => katex.renderToString(t)
+
+const basics = [
+  ['Fraction', '\\frac{V}{I}'],
+  ['Power', 'x^2'],
+  ['Longer power', '10^{-3}'],
+  ['Subscript', 'v_1'],
+  ['Square root', '\\sqrt{b^2 - 4ac}'],
+  ['Multiply', '3 \\times 10^8'],
+  ['Plus or minus', '\\pm 0.5'],
+  ['Not equal, at most', 'a \\neq b \\leq c'],
+  ['Greek letters', '\\alpha \\; \\theta \\; \\lambda \\; \\pi \\; \\Omega'],
+  ['Change in', '\\Delta T'],
+  ['Sum', '\\sum_{i=1}^{n} x_i'],
+  ['Integral', '\\int_0^1 x^2 \\, dx'],
+  ['Upright text and units', '12\\,\\text{m/s}'],
+]
+const equations = [
+  ['Quadratic formula', 'x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}'],
+  ['Kinetic energy', 'E_k = \\frac{1}{2} m v^2'],
+  ['Specific heat capacity', '\\Delta E = m c \\Delta \\theta'],
+  ['Pythagoras’ theorem', 'a^2 + b^2 = c^2'],
+  ['Photosynthesis', '6\\text{CO}_2 + 6\\text{H}_2\\text{O} \\rightarrow \\text{C}_6\\text{H}_{12}\\text{O}_6 + 6\\text{O}_2'],
+]
+---
+<Site title={g.title} description={g.description} type="article" published={g.published} modified={g.modified}
+  crumbs={[{ name: 'Guides', path: '/guides/' }, { name: g.title, path: g.path }]} jsonld={[articleLd(g)]}>
+  <article class="prose">
+    <h1>{g.title}</h1>
+    <p class="meta">Guide · about 3 minutes</p>
+    <p class="lead">To write maths in Distractfree Note, type <kbd>/</kbd> on an empty line, choose <strong>Maths</strong> and enter LaTeX such as <code>{'\\frac{V}{I}'}</code>. LaTeX is a text code for equations: a backslash starts a command, <code>^</code> raises, <code>_</code> lowers and curly brackets group things together.</p>
+
+    <h2 id="insert">Insert and edit an equation</h2>
+    <ol>
+      <li>Type <kbd>/</kbd> at the start of an empty line and choose <strong>Maths</strong>. In the middle of a sentence, press <kbd>Ctrl</kbd>+<kbd>P</kbd> and choose <strong>Insert maths</strong>.</li>
+      <li>Type your LaTeX and press <kbd>Enter</kbd>.</li>
+      <li>Click the equation to change it. Leave the box empty to remove it.</li>
+    </ol>
+    <p>If you paste or import Markdown with maths between single dollar signs, such as <code>$x^2$</code>, it becomes an equation.</p>
+
+    <h2 id="basics">LaTeX cheat sheet for notes</h2>
+    <table>
+      <thead><tr><th>For</th><th>Type</th><th>You get</th></tr></thead>
+      <tbody>{basics.map(([n, t]) => <tr><td>{n}</td><td><code>{t}</code></td><td set:html={tex(t)} /></tr>)}</tbody>
+    </table>
+
+    <h2 id="examples">Equations to copy</h2>
+    {equations.map(([n, t]) => (
+      <Fragment>
+        <h3>{n}</h3>
+        <p style="overflow-x:auto;overflow-y:hidden" set:html={tex(t)} />
+        <pre class="code">{t}</pre>
+      </Fragment>
+    ))}
+
+    <h2 id="symbols">Do I need LaTeX for a single symbol?</h2>
+    <p>No. For one symbol in a sentence, type a backslash and its name, such as <code>\ohm</code> for Ω or <code>\degree</code> for °. The <a href="/guides/markdown-shortcuts/#symbols">symbol menu</a> list has more.</p>
+
+    <h2 id="mistakes">Common mistakes</h2>
+    <ul>
+      <li><strong>Only the first character is raised.</strong> <code>10^-3</code> goes wrong. Use brackets: <code>{'10^{-3}'}</code>.</li>
+      <li><strong>Units look like variables.</strong> Letters are italic by default. Put units in <code>{'\\text{...}'}</code>.</li>
+      <li><strong>The equation shows in red.</strong> Look for a misspelt command or a missing curly bracket.</li>
+    </ul>
+
+    <GuideNext current={g.path} />
+  </article>
+</Site>

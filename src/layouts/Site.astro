@@ -2,7 +2,7 @@
 import '@fontsource-variable/nunito/wght.css'
 import '../styles/site.css'
 import Seo from '../components/Seo.astro'
-import { SITE_NAME, PUBLISHER } from '../consts.js'
+import { SITE_NAME, PUBLISHER, GUIDES, TOPICS } from '../consts.js'
 
 const { crumbs = [], jsonld = [], ...seo } = Astro.props
 const site = Astro.site
@@ -56,9 +56,7 @@ const year = new Date().getFullYear()
       <div class="wrap">
         <nav aria-label="Footer">
           <a href="/app/">Editor</a>
-          <a href="/guides/markdown-shortcuts/">Markdown shortcuts</a>
-          <a href="/guides/exam-practice/">Exam practice</a>
-          <a href="/guides/code-blocks/">Code blocks</a>
+          {[...TOPICS, ...GUIDES].map((p) => <a href={p.path}>{p.title}</a>)}
           <a href="/privacy/">Privacy</a>
         </nav>
         <p>© {year} {PUBLISHER}. Notes stay in your browser.</p>

@@ -25,6 +25,7 @@ Requires Node 20+.
 src/pages/index.astro          landing page (SEO, FAQ, structured data)
 src/pages/app/index.astro      the editor (noindex)
 src/pages/guides/              guide articles
+src/pages/{online-markdown-editor,offline-notepad,notes-for-programmers,compare}.astro   topic pages
 src/pages/privacy.astro        privacy page
 src/pages/404.astro            not-found page
 src/layouts/Site.astro         layout for content pages (header, breadcrumbs, footer)
@@ -32,14 +33,14 @@ src/components/Seo.astro       title, description, canonical, Open Graph, Twitte
 src/scripts/main.js            editor logic
 src/styles/style.css           editor styles and themes
 src/styles/site.css            content page styles
-src/consts.js                  site name, URL, guide list, shared metadata
+src/consts.js                  site name, URL, guide and topic lists, page dates, JSON-LD helpers
 public/                        robots.txt, llms.txt, _headers, manifest, service worker, icons, OG image
 ```
 
 ## SEO
 
 - Static HTML for every content page; the landing page ships no JavaScript apart from the theme and returning-user redirect
-- `@astrojs/sitemap` generates `sitemap-index.xml` (the editor and 404 are excluded); `robots.txt` points to it
+- `@astrojs/sitemap` generates `sitemap-index.xml` (the editor and 404 are excluded) with `lastmod` from `modified` in `src/consts.js`; bump it when a page's content changes; `robots.txt` points to it. Add new pages to `public/llms.txt` too
 - Canonical URLs with trailing slashes, Open Graph and Twitter cards with a 1200×630 image
 - JSON-LD: `WebSite`, `WebApplication`, `FAQPage`, `TechArticle`, `BreadcrumbList`, `CollectionPage`
 - `/app/` is `noindex, follow` so search engines rank the content pages, not the empty editor

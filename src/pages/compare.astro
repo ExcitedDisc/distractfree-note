@@ -1,0 +1,47 @@
+---
+import Topic from '../layouts/Topic.astro'
+import { TOPICS } from '../consts.js'
+
+const topic = TOPICS.find((t) => t.path === '/compare/')
+const heads = ['Distractfree Note', 'Dillinger', 'StackEdit', 'Obsidian']
+const rows = [
+  ['Where it runs', 'Browser', 'Browser', 'Browser', 'Installed app'],
+  ['Account to start', 'No', 'No', 'Not stated', 'No'],
+  ['Works offline', 'Yes, once stored by the browser', 'Yes, once loaded', 'Yes', 'Yes'],
+  ['Where notes are kept', 'Browser storage', 'Browser storage, or linked cloud services', 'Can sync to cloud services', 'Markdown files on your device'],
+  ['Sync between devices', 'No, manual backup only', 'GitHub, Dropbox, Google Drive, OneDrive, Bitbucket', 'Google Drive, Dropbox, GitHub', 'Paid add-on'],
+  ['Markdown view', 'Formats in place', 'Side-by-side preview', 'Live preview with scroll sync', 'Not stated'],
+  ['LaTeX maths', 'Yes, inline', 'Not stated', 'Yes', 'Not stated'],
+  ['Exam-answer word counts', 'Yes', 'Not stated', 'Not stated', 'Not stated'],
+  ['Price', 'Free', 'Free', 'Not stated', 'Free, sync from $4 a month'],
+]
+const faq = [
+  ['Which Markdown editor works without an account?', 'Distractfree Note, Dillinger and Obsidian all say you can start without an account. Dillinger asks you to connect one only if you want to sync files with a service such as GitHub or Dropbox.'],
+  ['What is a simple alternative to Obsidian?', 'If you do not need linked notes, plugins or sync, a browser editor is simpler because there is nothing to install. Distractfree Note exports Markdown files, so you can move to Obsidian later.'],
+  ['Which one should I use for revision?', 'Distractfree Note has tools made for it: word-count badges based on the marks for each question, and a self-test mode that hides your answers.'],
+]
+---
+<Topic topic={topic} faq={faq}>
+  <h1>Distractfree Note vs Dillinger, StackEdit and Obsidian</h1>
+  <p class="lead">Choose Distractfree Note for quick, private writing or revision in one browser with no sign-up. Choose Dillinger or StackEdit if you want a Markdown preview and cloud sync in the browser. Choose Obsidian for a large, long-term collection of notes in an installed app.</p>
+  <p class="note">We make Distractfree Note. Details about the other apps come from their own websites, checked on 23 December 2026. “Not stated” means we did not find it on the pages we checked, not that the feature is missing.</p>
+
+  <div style="overflow-x:auto" tabindex="0" role="region" aria-label="Comparison table">
+    <table style="min-width:720px">
+      <thead><tr><th scope="col">Feature</th>{heads.map((h) => <th scope="col">{h}</th>)}</tr></thead>
+      <tbody>{rows.map(([f, ...c]) => <tr><th scope="row">{f}</th>{c.map((x) => <td>{x}</td>)}</tr>)}</tbody>
+    </table>
+  </div>
+  <p>Sources: <a href="https://www.dillinger.io/">Dillinger</a>, <a href="https://stackedit.io/">StackEdit</a>, <a href="https://obsidian.md/">Obsidian</a> and <a href="https://obsidian.md/pricing">Obsidian pricing</a>.</p>
+
+  <h2>When should I choose Distractfree Note?</h2>
+  <p>When you want to open a page and write. Formatting appears in the text, the toolbar stays hidden until you need it, and code and maths work without any setup. It suits students in particular because of its <a href="/guides/exam-practice/">exam-practice tools</a>.</p>
+
+  <h2>When should I choose something else?</h2>
+  <ul>
+    <li><strong>You write on several devices.</strong> Distractfree Note does not sync, so moving notes means downloading and importing a backup.</li>
+    <li><strong>You want files saved straight to GitHub or Google Drive.</strong> Dillinger and StackEdit both connect to them.</li>
+    <li><strong>You want notes kept as ordinary files.</strong> Obsidian stores them as plain-text Markdown on your device.</li>
+    <li><strong>You need to work with other people.</strong> StackEdit offers shared workspaces.</li>
+  </ul>
+</Topic>

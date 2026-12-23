@@ -1,7 +1,7 @@
 ---
 import Site from '../../layouts/Site.astro'
 import GuideNext from '../../components/GuideNext.astro'
-import { GUIDES, articleLd, PUBLISHED } from '../../consts.js'
+import { GUIDES, articleLd } from '../../consts.js'
 
 const g = GUIDES[0]
 
@@ -38,12 +38,12 @@ const keys = [
 
 const symbols = [['\\ohm', 'Ω'], ['\\micro', 'μ'], ['\\degree', '°'], ['\\squared', '²'], ['\\cubed', '³'], ['\\times', '×'], ['\\divide', '÷'], ['\\approx', '≈'], ['\\plusminus', '±'], ['\\delta', 'Δ'], ['\\theta', 'θ'], ['\\lambda', 'λ'], ['\\pi', 'π'], ['\\arrow', '→']]
 ---
-<Site title={g.title} description={g.description} type="article" published={PUBLISHED} modified={PUBLISHED}
+<Site title={g.title} description={g.description} type="article" published={g.published} modified={g.modified}
   crumbs={[{ name: 'Guides', path: '/guides/' }, { name: g.title, path: g.path }]} jsonld={[articleLd(g)]}>
   <article class="prose">
-    <h1>Markdown and keyboard shortcuts</h1>
+    <h1>{g.title}</h1>
     <p class="meta">Guide · about 4 minutes</p>
-    <p class="lead">Distractfree Note formats your writing as you type, so you never have to reach for a toolbar. This page lists every shortcut in one place.</p>
+    <p class="lead">Markdown is a way to format plain text with symbols: <code>#</code> makes a heading, <code>**text**</code> makes bold, <code>-</code> starts a bullet list and three backticks start a code block. This cheat sheet lists the Markdown you can type in Distractfree Note, plus every keyboard shortcut.</p>
 
     <nav class="toc" aria-label="On this page">
       <b>On this page</b>
@@ -91,6 +91,13 @@ const symbols = [['\\ohm', 'Ω'], ['\\micro', 'μ'], ['\\degree', '°'], ['\\squ
 
     <h2 id="paste">Pasting Markdown</h2>
     <p>When you paste text that contains Markdown, such as notes copied from another app, it is converted into formatted text: headings, lists, tables, code blocks and bold all come through. Use <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd> to paste it exactly as written instead.</p>
+
+    <p>Links and tables work this way too. Paste either of these and it converts:</p>
+    <pre class="code">{`[Link text](https://example.com)
+
+| Quantity | Unit |
+| --- | --- |
+| Current | amps |`}</pre>
 
     <h2 id="undo">Undoing automatic formatting</h2>
     <p>Press <kbd>Backspace</kbd> straight after a shortcut to turn it back into the characters you typed. For example, <code>#</code> plus a space makes a heading, and Backspace turns it back into <code>#</code>. <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes any automatic change too.</p>
