@@ -1,0 +1,71 @@
+---
+import Site from '../../layouts/Site.astro'
+import GuideNext from '../../components/GuideNext.astro'
+import { GUIDES, articleLd } from '../../consts.js'
+
+const g = GUIDES.find((x) => x.path === '/guides/gcse-revision-notes/')
+---
+<Site title={g.title} description={g.description} type="article" published={g.published} modified={g.modified}
+  crumbs={[{ name: 'Guides', path: '/guides/' }, { name: g.title, path: g.path }]} jsonld={[articleLd(g)]}>
+  <article class="prose">
+    <h1>{g.title}</h1>
+    <p class="meta">Guide · about 4 minutes</p>
+    <p class="lead">To make good GCSE revision notes, take one topic from your exam board’s specification, write the key ideas from memory, fill the gaps from your textbook, then finish with exam questions. Keep each note short. The aim is to test what you know, not to copy the textbook out neatly.</p>
+
+    <nav class="toc" aria-label="On this page">
+      <b>On this page</b>
+      <ol>
+        <li><a href="#steps">Make a revision note in five steps</a></li>
+        <li><a href="#include">What to include</a></li>
+        <li><a href="#example">Example: a physics note</a></li>
+        <li><a href="#test">Test yourself with your notes</a></li>
+        <li><a href="#mistakes">Mistakes to avoid</a></li>
+      </ol>
+    </nav>
+
+    <h2 id="steps">Make a revision note in five steps</h2>
+    <ol>
+      <li><strong>Pick one small topic.</strong> “Series circuits” is a good size. “Electricity” is too big. The specification on your exam board’s website lists what can come up.</li>
+      <li><strong>Write what you remember first.</strong> Close the book and type everything you can. The gaps show you what to revise.</li>
+      <li><strong>Fill the gaps.</strong> Check your class notes or textbook and correct anything wrong, in your own words.</li>
+      <li><strong>Add questions.</strong> Put two or three past-paper questions at the bottom, with their marks.</li>
+      <li><strong>Come back to it.</strong> Try the questions again a few days later, then after a week or two.</li>
+    </ol>
+
+    <h2 id="include">What to include</h2>
+    <p>Click <strong>+</strong> next to “Notes” and choose <strong>Revision notes</strong> for a template with these sections:</p>
+    <ul>
+      <li><strong>Key ideas</strong>: a few bullet points, one fact in each.</li>
+      <li><strong>Key terms</strong>: a table of words and meanings. Exact definitions often earn marks.</li>
+      <li><strong>Equations</strong>: the equation, what each symbol means and its unit. See <a href="/guides/latex-maths-notes/">how to write equations</a>.</li>
+      <li><strong>Common mistakes</strong>: things you have lost marks for before.</li>
+      <li><strong>Check yourself</strong>: a checklist of what you should be able to do.</li>
+    </ul>
+    <p>Use the folder chip next to the title to group notes by subject.</p>
+
+    <h2 id="example">Example: a physics note</h2>
+    <blockquote>
+      <strong>Series circuits</strong><br /><br />
+      • The current is the same everywhere in the circuit.<br />
+      • The supply’s potential difference is shared between the components.<br />
+      • Total resistance is the sum of each resistance: R = R₁ + R₂<br /><br />
+      <strong>Common mistake:</strong> saying that current is “used up” by a bulb. Energy is transferred, but the current is the same on both sides.<br /><br />
+      <strong>Q1. (2 marks)</strong><br />
+      A 4 Ω and an 8 Ω resistor are in series with a 12 V battery. Calculate the current.<br /><br />
+      R = 4 + 8 = 12 Ω, so I = V ÷ R = 12 ÷ 12 = 1 A
+    </blockquote>
+
+    <h2 id="test">Test yourself with your notes</h2>
+    <p>Start each question with a line like <code>Q1. (2 marks)</code>. A badge then shows whether your answer looks short for the marks. Click the <strong>eye</strong> button to blur your answers, say or write each one from memory, then click to check. The <a href="/guides/exam-practice/">exam practice guide</a> explains this in full.</p>
+
+    <h2 id="mistakes">Mistakes to avoid</h2>
+    <ul>
+      <li><strong>Copying the textbook.</strong> It feels productive, but you can do it without thinking.</li>
+      <li><strong>Making notes on everything.</strong> Start with the topics you find hardest.</li>
+      <li><strong>Only rereading.</strong> Recognising a fact is easier than recalling it in an exam, so cover your notes and test yourself.</li>
+      <li><strong>Keeping one copy.</strong> Your notes live in your browser, so use <strong>Back up all</strong> every week.</li>
+    </ul>
+
+    <GuideNext current={g.path} />
+  </article>
+</Site>

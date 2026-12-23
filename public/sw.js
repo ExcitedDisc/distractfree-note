@@ -1,9 +1,45 @@
-const CACHE = 'dfn-v2'
+const CACHE = 'dfn-v4'
 const SHELL = ['/app/', '/manifest.webmanifest', '/favicon.svg', '/icon-192.png', '/icon-512.png']
+
+// Build files have hashed names, so find them by reading the editor page, then the files it loads.
+const read = async (cache, path) => (await cache.match(path, { ignoreVary: true }))?.text() ?? ''
+const paths = (found, from) => [...new Set(found.map((f) => new URL(f, new URL(from, location.origin)).pathname))]
+const refs = async (cache, path) => paths((await read(cache, path)).match(/(?:\/_astro\/|\.\/)[\w.-]+\.(?:js|css|woff2)\b/g) || [], path)
+const staticImports = async (cache, path) => paths([...(await read(cache, path)).matchAll(/(?:from|import)\s*["'](\.\/[\w.-]+\.js)["']/g)].map((m) => m[1]), path)
+
+// The editor itself. Optional modules are added by syncModules.
+const precache = async () => {
+  const cache = await caches.open(CACHE)
+  await cache.addAll(SHELL)
+  const direct = await refs(cache, '/app/')
+  await cache.addAll(direct)
+  for (const path of direct.filter((p) => p.endsWith('.js'))) await cache.addAll(await staticImports(cache, path))
+}
+
+// Keeps the files of modules the user has on, and drops the ones they turned off.
+const owner = (path, all) => (/\/(maths|katex)/i.test(path) ? 'maths' : all.find((k) => path.includes(`/${k}.`)))
+const syncModules = async ({ off, all }) => {
+  const cache = await caches.open(CACHE)
+  const queue = await refs(cache, '/app/')
+  const seen = new Set(queue)
+  while (queue.length) {
+    const path = queue.shift()
+    if (off.includes(owner(path, all)) || path.includes('/analytics.')) continue
+    try {
+      if (!(await cache.match(path, { ignoreVary: true }))) await cache.add(path)
+    } catch { continue }
+    if (/\.(js|css)$/.test(path)) for (const p of await refs(cache, path)) if (!seen.has(p)) { seen.add(p); queue.push(p) }
+  }
+  for (const req of await cache.keys()) if (off.includes(owner(new URL(req.url).pathname, all))) await cache.delete(req)
+}
+
+self.addEventListener('message', (e) => {
+  if (e.data?.type === 'modules') e.waitUntil(syncModules(e.data))
+})
 
 self.addEventListener('install', (e) => {
   self.skipWaiting()
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)))
+  e.waitUntil(precache())
 })
 
 self.addEventListener('activate', (e) => {
@@ -25,12 +61,12 @@ self.addEventListener('fetch', (e) => {
           if (res.ok) caches.open(CACHE).then((c) => c.put(req, copy))
           return res
         })
-        .catch(() => caches.match(req).then((hit) => hit || caches.match('/app/'))),
+        .catch(() => caches.match(req, { ignoreVary: true }).then((hit) => hit || caches.match('/app/'))),
     )
     return
   }
   e.respondWith(
-    caches.match(req).then((hit) => hit || fetch(req).then((res) => {
+    caches.match(req, { ignoreVary: true }).then((hit) => hit || fetch(req).then((res) => {
       if (res.ok) {
         const copy = res.clone()
         caches.open(CACHE).then((c) => c.put(req, copy))

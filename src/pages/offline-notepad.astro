@@ -1,0 +1,38 @@
+---
+import Topic from '../layouts/Topic.astro'
+import { TOPICS } from '../consts.js'
+
+const topic = TOPICS.find((t) => t.path === '/offline-notepad/')
+const faq = [
+  ['Can I use the notepad without Wi-Fi?', 'Yes, once you have opened it with a connection. Your browser keeps a copy of the app, so it opens and saves notes with no internet.'],
+  ['Will my notes sync to my phone?', 'No. Notes stay in the browser where you wrote them. To move them, download a backup with “Back up all” and import the .zip on the other device.'],
+  ['What happens if I clear my browser data?', 'Clearing this site’s data deletes the notes stored in that browser. Download a backup first. The app reminds you if you have not backed up for a week.'],
+  ['Are my notes uploaded anywhere?', 'Not unless you choose to send one, for example with the Send to AI button. Otherwise note text and titles stay on your device. The site collects anonymous usage analytics that never include what you write, and you can turn them off.'],
+]
+---
+<Topic topic={topic} faq={faq}>
+  <h1>An offline notepad that runs in your browser</h1>
+  <p class="lead">Distractfree Note is a free notepad that keeps working without an internet connection. Open it once while you are online and your browser stores the app. After that it opens offline and saves every note on your own device, with no account and nothing uploaded.</p>
+  <p><a class="btn" href="/app/">Open the notepad</a></p>
+
+  <h2>How do I set it up for offline use?</h2>
+  <ol>
+    <li>Open the <a href="/app/">editor</a> while you have a connection and give it a few seconds to finish loading.</li>
+    <li>Optionally, choose <strong>Install</strong> or <strong>Add to Home Screen</strong> in your browser’s menu to open it like an app.</li>
+    <li>Switch to flight mode and open it again to check.</li>
+  </ol>
+
+  <h2>Where are offline notes saved?</h2>
+  <p>They are saved in your browser’s local storage, along with version history. That keeps them private to that browser on that device, but it also means a different browser, a private window or another computer will not show them. Read the <a href="/privacy/">privacy page</a> for the details.</p>
+
+  <h2>How do I back up my notes?</h2>
+  <p>Click <strong>Back up all</strong> in the sidebar. You get a .zip with one Markdown file per note, which you can keep anywhere and open in other apps. Use <strong>Import</strong> to restore it. Folders, images and templates are included; notes in the trash are not.</p>
+
+  <h2>When is an offline notepad a good choice?</h2>
+  <ul>
+    <li>Writing on trains, on planes or in rooms with poor Wi-Fi</li>
+    <li>Revising without the distractions of being online</li>
+    <li>Quick notes on a computer where you would rather not sign in to anything</li>
+  </ul>
+  <p>If you need the same notes on several devices automatically, choose an app with sync instead. The <a href="/compare/">comparison page</a> lists some.</p>
+</Topic>

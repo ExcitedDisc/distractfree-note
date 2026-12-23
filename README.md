@@ -25,21 +25,29 @@ Requires Node 20+.
 src/pages/index.astro          landing page (SEO, FAQ, structured data)
 src/pages/app/index.astro      the editor (noindex)
 src/pages/guides/              guide articles
+src/pages/{online-markdown-editor,offline-notepad,notes-for-programmers,compare}.astro   topic pages
 src/pages/privacy.astro        privacy page
 src/pages/404.astro            not-found page
 src/layouts/Site.astro         layout for content pages (header, breadcrumbs, footer)
 src/components/Seo.astro       title, description, canonical, Open Graph, Twitter, JSON-LD
 src/scripts/main.js            editor logic
+src/scripts/modules/           optional features, loaded only when ticked in Settings → Modules and analytics
 src/styles/style.css           editor styles and themes
 src/styles/site.css            content page styles
-src/consts.js                  site name, URL, guide list, shared metadata
+src/consts.js                  site name, URL, guide and topic lists, page dates, JSON-LD helpers
 public/                        robots.txt, llms.txt, _headers, manifest, service worker, icons, OG image
 ```
+
+## Modules
+
+`MODS` in `main.js` lists the optional features. Each is a file in `src/scripts/modules/` loaded with `import()`; `eager` ones load at start, the rest on first use. Gate any UI for a module with `data-mod="name"` or `on('name')`. The page tells the service worker which modules are off, and it drops their files from the offline cache (matched by file name, so keep file and module names the same).
+
+Storage: notes and settings are in `localStorage` (`wb-*`), images in IndexedDB (`dfn-images`). Notes in the trash (`wb-trash`) keep their `wb-d-ID` and `wb-h-ID` keys until they are purged.
 
 ## SEO
 
 - Static HTML for every content page; the landing page ships no JavaScript apart from the theme and returning-user redirect
-- `@astrojs/sitemap` generates `sitemap-index.xml` (the editor and 404 are excluded); `robots.txt` points to it
+- `@astrojs/sitemap` generates `sitemap-index.xml` (the editor and 404 are excluded) with `lastmod` from `modified` in `src/consts.js`; bump it when a page's content changes; `robots.txt` points to it. Add new pages to `public/llms.txt` too
 - Canonical URLs with trailing slashes, Open Graph and Twitter cards with a 1200×630 image
 - JSON-LD: `WebSite`, `WebApplication`, `FAQPage`, `TechArticle`, `BreadcrumbList`, `CollectionPage`
 - `/app/` is `noindex, follow` so search engines rank the content pages, not the empty editor
@@ -54,7 +62,8 @@ To change the domain, edit `site` in `astro.config.mjs`, `SITE_URL` in `src/cons
 - Never sent: note text, titles, folder names, headings, search or find terms, download file names, IP addresses
 - On `/app/`: the page title is replaced with "Editor", click tracking is limited to the app's own controls with element text stripped, and form, file-download and frustration capture are off
 - Session Replay masks all text on `/app/` and blocks the editor, sidebar and dialogs
-- Disabled entirely by Global Privacy Control, Do Not Track, or the switch in Settings and on `/privacy/`
+- Disabled entirely by Global Privacy Control, Do Not Track, or the tick box in Settings → Modules and analytics and on `/privacy/`
+- Session Replay has its own tick box; when it is off, the recorder is never downloaded
 - One custom event: `Opened Editor`, on editor load
 
 Keep the Session Replay privacy settings in the Amplitude dashboard at least as strict as these: remote settings can override them.

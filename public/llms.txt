@@ -1,13 +1,34 @@
 # Distractfree Note
 
-> A free, distraction-free note editor that runs in the browser at https://notes.prolytex.com/app/. Markdown formatting as you type, syntax-highlighted code blocks (JavaScript/TypeScript, Python, Java, C/C++, C#, HTML, CSS, JSON, SQL, Bash), LaTeX maths, exam-practice word-count badges and a self-test mode. No account; notes are stored only in the user's browser and work offline.
+> A free, open-source, distraction-free writing app that runs in the browser at https://notes.prolytex.com/app/. Markdown formatting as you type, syntax-highlighted code blocks (JavaScript/TypeScript, Python, Java, C/C++, C#, HTML, CSS, JSON, SQL, Bash), LaTeX maths, exam-practice word-count badges and a self-test mode. No account; notes are stored only in the user's browser and work offline.
+
+Key facts:
+
+- Price: free, no paid tier. Licence: MIT. Source: https://github.com/ExcitedDisc/distractfree-note
+- Runs in: any modern browser; installable as a web app
+- Import: .md, .txt and .zip backups. Export: Markdown, Word (.docx), HTML, plain text, PDF (via print), .zip of all notes
+- Tables: paste from Excel or Google Sheets, .csv import, sorting, checkbox/date/select columns and a board view
+- Organising: [[note links]] with backlinks, #tags, nested folders, templates, daily notes and a 30-day trash
+- AI: one click opens a note in Claude, ChatGPT, Gemini or Perplexity; only when the user clicks
+- Modules: maths, code highlighting, exam practice, AI, Word export, images, links and boards can each be turned off so they are not downloaded
+- Limitations: no sync between devices, no collaboration, and clearing browser data deletes notes that are not backed up
+- Privacy: note content is never uploaded unless the user sends a note to another service; anonymous usage analytics and session recording can each be turned off
+
+## Use cases
+
+- [Online Markdown editor](https://notes.prolytex.com/online-markdown-editor/): formats in place instead of a split preview; supported syntax and file editing
+- [Offline notepad](https://notes.prolytex.com/offline-notepad/): offline setup, where notes are saved and how to back up
+- [Notes for programmers](https://notes.prolytex.com/notes-for-programmers/): code notes, command references and debugging logs
+- [Comparison](https://notes.prolytex.com/compare/): Distractfree Note vs Dillinger, StackEdit and Obsidian
 
 ## Guides
 
-- [Markdown and keyboard shortcuts](https://notes.prolytex.com/guides/markdown-shortcuts/): every typing shortcut, block command and keyboard shortcut
-- [Practising exam questions](https://notes.prolytex.com/guides/exam-practice/): question headers, word-count badges and self-test mode
-- [Writing code in your notes](https://notes.prolytex.com/guides/code-blocks/): supported languages and editing shortcuts
+- [Markdown cheat sheet and keyboard shortcuts](https://notes.prolytex.com/guides/markdown-shortcuts/): every typing shortcut, block command and keyboard shortcut
+- [How to practise exam questions](https://notes.prolytex.com/guides/exam-practice/): question headers, word-count badges and self-test mode
+- [Markdown code blocks](https://notes.prolytex.com/guides/code-blocks/): supported languages and editing shortcuts
+- [LaTeX maths in notes](https://notes.prolytex.com/guides/latex-maths-notes/): cheat sheet and equations to copy
+- [GCSE revision notes](https://notes.prolytex.com/guides/gcse-revision-notes/): five steps, what to include and a worked example
 
 ## Other
 
-- [Privacy](https://notes.prolytex.com/privacy/): notes are stored locally in the browser and never uploaded
+- [Privacy](https://notes.prolytex.com/privacy/): notes are stored locally in the browser, and what happens when a note is sent to an AI service

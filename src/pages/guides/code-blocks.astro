@@ -1,7 +1,7 @@
 ---
 import Site from '../../layouts/Site.astro'
 import GuideNext from '../../components/GuideNext.astro'
-import { GUIDES, articleLd, PUBLISHED } from '../../consts.js'
+import { GUIDES, articleLd } from '../../consts.js'
 
 const g = GUIDES[2]
 
@@ -29,12 +29,12 @@ const keys = [
   ['Backspace at the start, twice', 'Deletes the code block'],
 ]
 ---
-<Site title={g.title} description={g.description} type="article" published={PUBLISHED} modified={PUBLISHED}
+<Site title={g.title} description={g.description} type="article" published={g.published} modified={g.modified}
   crumbs={[{ name: 'Guides', path: '/guides/' }, { name: g.title, path: g.path }]} jsonld={[articleLd(g)]}>
   <article class="prose">
-    <h1>Writing code in your notes</h1>
+    <h1>{g.title}</h1>
     <p class="meta">Guide · about 3 minutes</p>
-    <p class="lead">Code blocks in Distractfree Note behave like a small code editor: syntax highlighting, line numbers, auto-indent and bracket pairing, without leaving your notes.</p>
+    <p class="lead">To write a Markdown code block, put three backticks and a language name, such as <code>```python</code>, on their own line before the code. In Distractfree Note, press Enter and the block behaves like a small code editor, with syntax highlighting, line numbers, auto-indent and bracket pairing.</p>
 
     <h2 id="create">Create a code block</h2>
     <p>Type three backticks and a language name at the start of a line, then press <kbd>Enter</kbd>:</p>

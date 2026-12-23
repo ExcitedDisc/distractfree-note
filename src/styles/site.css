@@ -77,3 +77,4 @@ section{padding:56px 0}
 .foot a{color:var(--btn);text-decoration:none}.foot a:hover{color:var(--hovInk)}
 @media (max-width:900px){.hero .wrap{grid-template-columns:1fr;gap:32px}.top nav a:not(.btn){display:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (max-width:600px){.prose table{display:block;overflow-x:auto}}

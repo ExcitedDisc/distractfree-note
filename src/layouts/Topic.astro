@@ -1,0 +1,20 @@
+---
+import Site from './Site.astro'
+import Faq from '../components/Faq.astro'
+import { TOPICS, topicLd, faqLd } from '../consts.js'
+
+const { topic, faq } = Astro.props
+const others = TOPICS.filter((t) => t.path !== topic.path)
+---
+<Site title={topic.seoTitle} description={topic.description} path={topic.path}
+  crumbs={[{ name: topic.title, path: topic.path }]} jsonld={[topicLd(topic), faqLd(faq)]}>
+  <article class="prose">
+    <slot />
+    <h2 id="faq">Frequently asked questions</h2>
+    <div class="faq"><Faq items={faq} /></div>
+    <nav class="next" aria-label="Related pages">
+      <a class="btn" href="/app/">Open the editor</a>
+      {others.map((t) => <a class="btn ghost" href={t.path}>{t.title}</a>)}
+    </nav>
+  </article>
+</Site>

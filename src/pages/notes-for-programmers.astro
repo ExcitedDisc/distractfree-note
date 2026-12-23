@@ -1,0 +1,38 @@
+---
+import Topic from '../layouts/Topic.astro'
+import { TOPICS } from '../consts.js'
+
+const topic = TOPICS.find((t) => t.path === '/notes-for-programmers/')
+const faq = [
+  ['Can it run my code?', 'No. It highlights and formats code but does not execute it. Use the Copy button on a block to paste the code into your editor or terminal.'],
+  ['Which languages are highlighted?', 'JavaScript and TypeScript, Python, Java, C and C++, C#, HTML and XML, CSS, JSON, SQL and Bash.'],
+  ['Can I put my notes on GitHub?', 'Yes. Save a note as Markdown and commit the .md file. Code blocks keep their language names, so GitHub highlights them.'],
+  ['Is Distractfree Note open source?', 'Yes. It is released under the MIT licence, and the source code is on GitHub.'],
+]
+---
+<Topic topic={topic} faq={faq}>
+  <h1>A note-taking app for programmers</h1>
+  <p class="lead">Distractfree Note is a free browser notes app with code blocks that behave like a small editor. You write in Markdown, type three backticks for a block, and get syntax highlighting, line numbers, auto-indent, bracket pairing and comment toggling. Notes export as standard Markdown files.</p>
+  <p><a class="btn" href="/app/">Start a code note</a></p>
+
+  <h2>What makes it useful for code notes?</h2>
+  <ul>
+    <li><strong>Real indentation.</strong> <kbd>Tab</kbd> and <kbd>Shift</kbd>+<kbd>Tab</kbd> work on several lines, and new lines keep their indent.</li>
+    <li><strong>Plain pasting.</strong> Pasting into a code block never changes your code or its spacing.</li>
+    <li><strong>Keyboard first.</strong> <kbd>Ctrl</kbd>+<kbd>P</kbd> opens a command palette for every action, note and heading.</li>
+    <li><strong>Portable files.</strong> Everything exports to <code>.md</code>, so your notes are not locked in.</li>
+  </ul>
+
+  <h2>What can I use it for?</h2>
+  <p><strong>A command reference.</strong> Keep the commands you always forget in one note, with a line on when to use each:</p>
+  <pre class="code" aria-label="Example Bash commands"><span class="c"># undo the last commit but keep the changes</span>
+git reset --soft HEAD~1
+
+<span class="c"># find what is using port 3000</span>
+lsof -i :3000</pre>
+  <p><strong>Debugging logs.</strong> Write down the error, what you tried and what fixed it. A checklist works well for the things left to rule out.</p>
+  <p><strong>Learning a language.</strong> Pair a short explanation with a small example you typed yourself. For computer science exams, add <a href="/guides/exam-practice/">practice questions</a> below it.</p>
+
+  <h2>How do I add a code block?</h2>
+  <p>Type <code>```sql</code>, or another language name, at the start of a line and press <kbd>Enter</kbd>. If you leave the language out, it is detected for you. The <a href="/guides/code-blocks/">code blocks guide</a> lists every language name and shortcut.</p>
+</Topic>

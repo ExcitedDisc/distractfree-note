@@ -1,0 +1,39 @@
+---
+import Topic from '../layouts/Topic.astro'
+import { TOPICS } from '../consts.js'
+
+const topic = TOPICS.find((t) => t.path === '/online-markdown-editor/')
+const faq = [
+  ['Do I need an account to use the Markdown editor?', 'No. Open the editor and start typing. Notes save automatically in your browser, and there is no sign-up.'],
+  ['Can I open an existing .md file?', 'Yes. Use Export, then “Open .md / .txt file…”, or drop the file onto the window. You can also import several files at once.'],
+  ['Does it show a side-by-side preview?', 'No. The formatting appears in the text itself as you type, so there is no second pane. If you prefer to see raw Markdown beside a preview, a split-pane editor such as Dillinger will suit you better.'],
+  ['Can I convert Markdown to HTML or PDF?', 'Yes. Paste or open the Markdown, then choose “Save as web page” for HTML or “Print / save as PDF” from the Export menu.'],
+]
+---
+<Topic topic={topic} faq={faq}>
+  <h1>Online Markdown editor with live formatting</h1>
+  <p class="lead">Distractfree Note is a free online Markdown editor that formats text in place as you type. Type <code>#</code> and a space for a heading or <code>**bold**</code> for bold, and the symbols turn into formatting straight away. It needs no sign-up, and you can export your work as Markdown, HTML, plain text or PDF.</p>
+  <p><a class="btn" href="/app/">Open the Markdown editor</a></p>
+
+  <h2>How is it different from a split-pane editor?</h2>
+  <p>Many online Markdown editors show source on the left and a preview on the right. That is useful when you are checking exact syntax, but it halves your writing space. Here you see one page: the finished formatting, where you typed it. Press <kbd>Backspace</kbd> straight after a shortcut to get the original characters back.</p>
+
+  <h2>Which Markdown does it support?</h2>
+  <ul>
+    <li>Headings (three levels), bold, italic, strikethrough and highlight</li>
+    <li>Bullet lists, numbered lists and checklists</li>
+    <li>Quotes, dividers, links, and tables with column alignment</li>
+    <li>Callouts (<code>&gt; [!NOTE]</code>), toggles (<code>&lt;details&gt;</code>) and <code>[[note links]]</code></li>
+    <li>Inline code and fenced code blocks with syntax highlighting</li>
+    <li>Inline LaTeX maths, including maths between single dollar signs in imported <code>.md</code> files</li>
+  </ul>
+  <p>Headings deeper than level three are converted to level three. See the <a href="/guides/markdown-shortcuts/">Markdown cheat sheet</a> for what to type.</p>
+
+  <h2>How do I edit a Markdown file online?</h2>
+  <ol>
+    <li>Open the <a href="/app/">editor</a> and drop in your <code>.md</code> file, or paste its contents.</li>
+    <li>Edit the formatted text.</li>
+    <li>Press <kbd>Ctrl</kbd>+<kbd>S</kbd> to save it as Markdown again, or pick another format from the Export menu.</li>
+  </ol>
+  <p>In Chrome and Edge on a computer you can also link a note to a file on disk, so changes save to it automatically.</p>
+</Topic>
